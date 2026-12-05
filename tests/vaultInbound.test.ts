@@ -40,6 +40,7 @@ vi.mock('stores/links', () => ({
   useLinksStore: () => ({
     links: linksState.links,
     fetchLinks: vi.fn(async () => undefined),
+    refreshLinksForMessaging: vi.fn(async () => undefined),
     updateLinkUnreadCount: vi.fn(),
   }),
 }));

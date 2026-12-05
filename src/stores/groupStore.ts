@@ -1254,11 +1254,17 @@ export const useGroupStore = defineStore('groups', {
       const working = cloneCheckpointClient(current, validator);
       const ciphertext = await operation.wait(() => working.encrypt(JSON.stringify(payload)));
       const history = await operation.wait(() => groupCheckpoints.history<GroupMessage>(groupId, operation));
-      history.messages = reduceGroupControl(history.messages, payload, operation.uid);
+      // Checkpoint the advanced ratchet before putting bytes on the wire, but
+      // keep the original bubble if the transport cannot send the delete.
+      if (payload.type !== 'delete') history.messages = reduceGroupControl(history.messages, payload, operation.uid);
       await operation.wait(() => this.persistMls(groupId, deviceId, working, operation, history));
       operation.assertCurrent();
       if (vault.transport !== transport) throw new Error('Vault transport changed before Suite control send');
       transport.sendGroupMessage(groupId, ciphertext, working.epoch);
+      if (payload.type === 'delete') {
+        history.messages = reduceGroupControl(history.messages, payload, operation.uid);
+        await operation.wait(() => this.persistMls(groupId, deviceId, working, operation, history));
+      }
 
       });
     },
