@@ -83,6 +83,22 @@ it('checks each Suite commit log once during reconnect catch-up', async () => {
   expect(vi.mocked(api.get).mock.calls.filter(([url]) => String(url).endsWith('/mls/commits'))).toHaveLength(1);
 });
 
+it('reconciles missed invites during catch-up without opening the Suite', async () => {
+  const store = useGroupStore();
+  store.myGroups = [
+    { id: 'owned', myRole: 'OWNER' }, { id: 'ordinary', myRole: 'USER' },
+    { id: 'left', myRole: 'ADMIN', isLeft: true }, { id: 'broken', myRole: 'ADMIN' },
+  ] as typeof store.myGroups;
+  vi.spyOn(store, 'fetchGroupDetails').mockResolvedValue(null);
+  vi.spyOn(store, 'fetchHistory').mockImplementation(async (id) => {
+    store.mlsState[id] = id === 'broken' ? 'unavailable' : 'ready';
+  });
+  const reconcile = vi.spyOn(store, 'reconcileMissingMembers').mockResolvedValue(undefined);
+  await store.syncOfflineMessages();
+  expect(store.activeGroupId).toBeNull();
+  expect(reconcile.mock.calls.map(([id]) => id)).toEqual(['owned']);
+});
+
 it('does not start history or membership writes when opening an unavailable Suite', async () => {
   vi.useFakeTimers();
   try {

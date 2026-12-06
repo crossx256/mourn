@@ -82,6 +82,8 @@ it('restores a fresh invitee via HTTP only, checkpoints the Welcome epoch, and d
   const laterAdd = await owner.addMember(later.publicPackageB64);
   expect(owner.epoch).toBe(2);
   const ciphertext = await owner.encrypt(JSON.stringify({ v: 1, type: 'message', id: 'message', text: 'after onboarding' }));
+  const laterCiphertext = await owner.encrypt(JSON.stringify({ v: 1, type: 'message', id: 'after-restart', text: 'after restart' }));
+  let restarted = false;
   const replayStarts: number[] = [];
   vi.mocked(api.get).mockImplementation(async (url, options) => {
     const route = String(url);
@@ -92,6 +94,9 @@ it('restores a fresh invitee via HTTP only, checkpoints the Welcome epoch, and d
       replayStarts.push(afterEpoch);
       return { data: { currentEpoch: 2, commits: afterEpoch < 2 ? [{ epoch: 2, commit: laterAdd.commitB64, senderDeviceId: devices[0] }] : [] } };
     }
+    if (route.endsWith('/messages') && restarted) return { data: { messages: options?.params.after === 'server-message' ? [
+      { id: 'later-server-message', senderId: 'owner', senderDeviceId: devices[0], epoch: 2, ciphertext: laterCiphertext, createdAt: '2026-01-02T00:00:00Z' },
+    ] : [] } };
     if (route.endsWith('/messages')) return { data: { messages: [
       { id: 'pre-join', senderId: 'owner', senderDeviceId: devices[0], epoch: 0, ciphertext: 'not decryptable', createdAt: '2025-12-31T00:00:00Z' },
       { id: 'server-message', senderId: 'owner', senderDeviceId: devices[0], epoch: 2, ciphertext, createdAt: '2026-01-01T00:00:00Z' },
@@ -107,4 +112,14 @@ it('restores a fresh invitee via HTTP only, checkpoints the Welcome epoch, and d
   expect(replayStarts[0]).toBe(1);
   expect(fixture.writes).toEqual([1, 2, 2]);
   expect(store.messages[groupId]?.map(message => message.content)).toEqual(['after onboarding']);
+
+  // Simulate a client restart while keeping the same device and durable checkpoint.
+  store.reset();
+  setActivePinia(createPinia());
+  restarted = true;
+  vi.mocked(api.get).mockClear();
+  const reopened = useGroupStore();
+  expect(await reopened.retryMlsRestore(groupId)).toBe(true);
+  expect(reopened.messages[groupId]?.map(message => message.content)).toEqual(['after onboarding', 'after restart']);
+  expect(vi.mocked(api.get).mock.calls.some(([url]) => String(url).endsWith('/mls/welcome'))).toBe(false);
 });

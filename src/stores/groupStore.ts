@@ -697,6 +697,10 @@ export const useGroupStore = defineStore('groups', {
           await operation.wait(() => this.fetchGroupDetails(group.id, operation));
           // History restores the client and replays commits before reading ciphertext.
           await operation.wait(() => this.fetchHistory(group.id, operation));
+          // An invite acceptance is durable even if its realtime hint was missed.
+          if ((group.myRole === 'OWNER' || group.myRole === 'ADMIN') && this.mlsState[group.id] === 'ready') {
+            await operation.wait(() => this.reconcileMissingMembers(group.id, operation));
+          }
         } catch (error) {
         operation.assertCurrent();
           console.warn('[GroupStore] offline Suite sync deferred', { groupId: group.id, error });
@@ -2075,7 +2079,9 @@ export const useGroupStore = defineStore('groups', {
           members: Array<{ userId: string; deviceId: string; role: GroupRole }>;
         }>(`/api/v1/groups/${groupId}/mls/active-members`));
         const members = data?.members ?? [];
-        const currentMember = members.find((member) => member.userId === currentUserId);
+        const currentMember = members.find((member) =>
+          member.userId === currentUserId && member.deviceId === operation.deviceId,
+        );
         if (currentMember?.role !== 'OWNER' && currentMember?.role !== 'ADMIN') return;
 
         const existingDeviceIds = new Set(client.listMemberDeviceIds());

@@ -1290,11 +1290,27 @@ export const useVaultStore = defineStore('vault', {
           // Re-request history backfill whenever the socket re-establishes. The
           // one-shot init request is fire-and-forget, so a flap or an offline
           // desktop at boot left the phone with an empty chat list forever.
+          let suiteCatchUp: Promise<void> | null = null;
           this.transport.onConnectionChange = (open: boolean) => {
             this.transportConnected = open;
             if (!open) callSignalTransports.get(this)?.handleDisconnect();
             if (open && isMobileAuthRuntime()) {
               void this.requestHistoryFromDesktop();
+            }
+            // A reconnect can follow a background suspension. Recover durable
+            // membership even when no Suite is open and no realtime hint survived.
+            if (open && this.isInitialized && !isStaleInit() && !suiteCatchUp) {
+              suiteCatchUp = import('stores/groupStore')
+                .then(async ({ useGroupStore }) => {
+                  if (isStaleInit()) return;
+                  const groups = useGroupStore();
+                  await waitForInit(() => groups.fetchGroups());
+                  await waitForInit(() => groups.syncOfflineMessages());
+                })
+                .catch((err) => {
+                  if (!isStaleInit()) console.warn('[Vault] Suite reconnect catch-up deferred', err);
+                })
+                .finally(() => { suiteCatchUp = null; });
             }
           };
           // Another one of this account's devices read a thread: drop the badge
