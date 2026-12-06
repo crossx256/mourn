@@ -24,7 +24,7 @@
         "resizable": true,
         "fullscreen": false,
         "shadow": true,
-        "devtools": false
+        "devtools": true
       },
       {
         "label": "tray-menu",

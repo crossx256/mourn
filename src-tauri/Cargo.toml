@@ -28,6 +28,7 @@ crate-type = [ "staticlib", "cdylib", "rlib" ]
 tauri-build = { version = "2", features = [] }
 
 [features]
+default = ["devtools"]
 custom-protocol = ["tauri/custom-protocol"]
 devtools = ["tauri/devtools"]
 

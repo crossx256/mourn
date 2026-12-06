@@ -150,7 +150,7 @@ const payload = () => ({
 });
 
 describe('ThemeTab interactions', () => {
-  it('uses native color pickers and rejects low-contrast accent changes atomically', async () => {
+  it('keeps the selected color in the native picker and explains accessible rendering', async () => {
     const ui = mount({ mobile: true });
     const accent = ui.field('theme-accent-picker');
     expect(accent.type).toBe('input');
@@ -158,13 +158,12 @@ describe('ThemeTab interactions', () => {
     accent.props.onInput({ target: { value: '#33ccaa' } });
     await Vue.nextTick();
     expect(ui.theme.prefs.accent).toBe('#33ccaa');
-    const before = preferences.clone(ui.theme.prefs);
-    ui.theme.preview.mockClear();
+
     ui.field('theme-accent-picker').props.onInput({ target: { value: '#010101' } });
     await Vue.nextTick();
-    expect(ui.theme.preview).not.toHaveBeenCalled();
-    expect(ui.theme.prefs).toEqual(before);
-    expect(ui.field('theme-accent-warning').text).toContain('3:1');
+    expect(ui.theme.prefs.accent).toBe('#010101');
+    expect(ui.field('theme-accent-picker').props.value).toBe('#010101');
+    expect(ui.field('theme-accent-warning').text).toContain('lightened');
     const effect = ui.field('theme-fx-color-picker');
     expect(effect.props.type).toBe('color');
     effect.props.onInput({ target: { value: '#33ccaa' } });
@@ -290,11 +289,19 @@ describe('ThemeTab interactions', () => {
     await ui.click(payload().name);
     expect(ui.theme.prefs.fx.pattern).toBe('rain');
   });
-  it('enforces donor and five-save caps and restores defaults for legacy snapshots', async () => {
-    const ui = mount({ donor: false });
-    await ui.model('theme-preset-name', 'test');
+  it.each([false, true])('allows exactly three new presets (donator: %s)', async (donor) => {
+    const ui = mount({ donor });
+    for (const name of ['first', 'second', 'third']) {
+      await ui.model('theme-preset-name', name);
+      expect(ui.button('save current as preset').props.disable).toBe(false);
+      await ui.click('save current as preset');
+    }
+    await ui.model('theme-preset-name', 'fourth');
+    expect(ui.button('save current as preset').props.disable).toBe(true);
     await ui.click('save current as preset');
-    expect(ui.theme.prefs.saved).toHaveLength(0);
+    expect(ui.theme.prefs.saved.map((saved) => saved.name)).toEqual(['first', 'second', 'third']);
+  });
+  it('keeps existing presets above the new cap and restores defaults for legacy snapshots', async () => {
     const donor = mount();
     donor.theme.prefs.saved = Array.from({ length: 5 }, (_, i) => ({
       id: String(i),

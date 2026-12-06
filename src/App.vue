@@ -30,6 +30,7 @@ import DeviceLoginDialog from 'src/components/DeviceLoginDialog.vue';
 import BackdropLayer from 'src/components/theme/BackdropLayer.vue';
 import CallOverlay from 'src/components/calls/CallOverlay.vue';
 import { installInterfaceHoverSounds } from 'src/utils/interfaceSounds';
+import { createDeveloperShortcut } from 'src/utils/developerShortcut';
 
 const $q = useQuasar();
 const router = useRouter();
@@ -90,6 +91,11 @@ const { start: startGlobalGlitch, stop: stopGlobalGlitch } = useTitleGlitch({
 let syncVaultFocusState: (() => void) | null = null;
 let trayNavigateUnlisten: (() => void) | null = null;
 let stopInterfaceHoverSounds: (() => void) | null = null;
+const handleDeveloperShortcut = createDeveloperShortcut(() => {
+  void import('@tauri-apps/api/core')
+    .then(({ invoke }) => invoke('open_desktop_devtools'))
+    .catch(() => $q.notify({ type: 'warning', message: 'Developer tools could not be opened.' }));
+});
 const handleNotificationClick = (event: Event) => {
   const linkId = (event as CustomEvent<{ linkId: string }>).detail?.linkId;
   if (!linkId) return;
@@ -206,6 +212,7 @@ onMounted(async () => {
   // the close handler knows the right behavior immediately.
   // NOTE: "open on startup" (OS autostart) was removed from the app.
   if (import.meta.env.QUASAR_CLIENT && isDesktopBuild) {
+    window.addEventListener('keydown', handleDeveloperShortcut);
     const [{ invoke }, { listen }] = await Promise.all([
       import('@tauri-apps/api/core'),
       import('@tauri-apps/api/event'),
@@ -232,6 +239,7 @@ onMounted(async () => {
 });
 
 onUnmounted(() => {
+  window.removeEventListener('keydown', handleDeveloperShortcut);
   window.removeEventListener('mourn:notification-click', handleNotificationClick);
   stopInterfaceHoverSounds?.();
   stopInterfaceHoverSounds = null;

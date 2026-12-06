@@ -45,6 +45,20 @@ const DISCORD_RP_BUTTON_URL: &str = "https://mourn.live/register";
 struct StayMinimizedState(Mutex<bool>);
 
 #[tauri::command]
+fn open_desktop_devtools(window: tauri::WebviewWindow) -> Result<(), &'static str> {
+    if window.label() != "main" {
+        return Err("Developer tools are only available in the main window.");
+    }
+    #[cfg(any(debug_assertions, feature = "devtools"))]
+    {
+        window.open_devtools();
+        Ok(())
+    }
+    #[cfg(not(any(debug_assertions, feature = "devtools")))]
+    Err("Developer tools are unavailable in this build.")
+}
+
+#[tauri::command]
 fn set_stay_minimized(state: State<'_, StayMinimizedState>, enabled: bool) -> Result<(), String> {
     let mut guard = state
         .0
@@ -799,6 +813,7 @@ pub fn run() {
 
     builder
         .invoke_handler(tauri::generate_handler![
+            open_desktop_devtools,
             send_to_ghost_engine,
             get_system_status,
             set_hardware_acceleration_preference,

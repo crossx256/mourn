@@ -34,7 +34,8 @@ html[data-client-theme='on'][data-backdrop-active] {
 @mixin frosted-surfaces {
   html[data-client-theme='on'][data-frosted='on']
     body.theme-frosted
-    :is(.dashboard-page .dash-card, .dashboard-sidebar, .vault-left, .vault-input-area) {
+    :is(.dashboard-page .dash-card, .dashboard-workspace, .dashboard-sidebar, .vault-left,
+      .vault-input-area, .group-chat-header, .group-chat-input) {
     @content;
   }
 }
@@ -47,6 +48,8 @@ html[data-client-theme='on'][data-backdrop-active] {
 @supports ((backdrop-filter: blur(12px)) or (-webkit-backdrop-filter: blur(12px))) {
   @include frosted-surfaces {
     background: rgb(var(--m-surface-rgb) / 0.88) !important;
+    // Keep the finish visible even behind a flat, non-animated backdrop.
+    background-image: linear-gradient(rgb(var(--m-text-rgb) / 0.08), transparent) !important;
     -webkit-backdrop-filter: blur(12px);
     backdrop-filter: blur(12px);
   }

@@ -126,7 +126,16 @@ html[data-client-theme='on'] body {
   background: rgb(var(--m-bg-rgb));
 }
 html[data-client-theme='on']:not([data-density='comfortable']) {
-  .dashboard-page .dash-setting,
+  .dashboard-page .dashboard-workspace__bar {
+    min-height: calc(12px + var(--m-row-h));
+  }
+  .dashboard-content .dash-card > .q-card__section {
+    padding-block: calc(14px + var(--m-space-unit));
+
+    @media (max-width: 760px) {
+      padding-block: calc(10px + var(--m-space-unit));
+    }
+  }
   .dashboard-page .toggle-item.compact,
   .master-nav-link,
   .messaging-nav-item,

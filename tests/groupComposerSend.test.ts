@@ -39,6 +39,16 @@ function composer() {
   const scrollToBottom = vi.fn();
   const scope = effectScope();
   scopes.push(scope);
+  const emojiAutocomplete = {
+    listId: 'emoji-list',
+    suggestions: computed(() => []),
+    activeIndex: ref(0),
+    inputAttrs: {},
+    inputEvents: {},
+    onKeydown: vi.fn(() => false),
+    choose: vi.fn(),
+    reset: vi.fn(),
+  };
   const bindings = {
     ref,
     computed,
@@ -51,6 +61,9 @@ function composer() {
     onBeforeUnmount: vi.fn(),
     showEmojiPicker: ref(false),
     showGifPicker: ref(false),
+    useEmojiShortcodeAutocomplete: () => emojiAutocomplete,
+    isSendEnter: (event: { key: string; shiftKey: boolean; isComposing: boolean; keyCode?: number }) =>
+      event.key === 'Enter' && !event.shiftKey && !event.isComposing && event.keyCode !== 229,
   };
   const mounted = scope.run(() =>
     new Function(

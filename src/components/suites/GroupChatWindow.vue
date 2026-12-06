@@ -446,6 +446,12 @@
           </div>
 
           <q-form class="group-chat-input-form" @submit.prevent="handleSendMessage">
+            <EmojiShortcodeSuggestions
+              :list-id="emojiListId"
+              :suggestions="emojiSuggestions"
+              :active-index="emojiActiveIndex"
+              @choose="emojiAutocomplete.choose"
+            />
             <input ref="fileInputRef" type="file" class="hidden" @change="handleFileSelected" />
             <button
               type="button"
@@ -478,6 +484,8 @@
               autocapitalize="sentences"
               spellcheck="true"
               :input-style="{ maxHeight: '120px', overflow: 'auto', resize: 'none' }"
+              v-bind="emojiInputAttrs"
+              v-on="emojiAutocomplete.inputEvents"
               @keydown="onInputKeydown"
               @paste="onComposerPaste"
             />
@@ -728,6 +736,9 @@ import { scrollToHighlightedMessage } from 'src/composables/useMessageNavigation
 import { usePlatform } from 'src/composables/usePlatform';
 import { hapticSuccess } from 'src/composables/useHaptics';
 import { ALL_EMOJIS, QUICK_EMOJIS, messagingEmojiUrl } from 'src/utils/messagingEmoji';
+import EmojiShortcodeSuggestions from 'src/components/messaging/EmojiShortcodeSuggestions.vue';
+import { isSendEnter } from 'src/components/messaging/uiSafety';
+import { useEmojiShortcodeAutocomplete } from 'src/composables/useEmojiShortcodeAutocomplete';
 import { useVaultBlobAttachments } from 'src/composables/useVaultBlobAttachments';
 import { encryptAndUploadBlob, formatBlobSize, type BlobAttachment } from 'src/crypto/blobTransfer';
 import { resolveUploadFileName } from 'src/utils/fileNames';
@@ -792,6 +803,8 @@ const canTogglePanel = computed(() => $q.screen.width > 1280);
 const messagesScrollRef = ref<InstanceType<typeof QScrollArea> | null>(null);
 const messageInputRef = ref<InstanceType<typeof QInput> | null>(null);
 const draftMessage = ref('');
+const emojiAutocomplete = useEmojiShortcodeAutocomplete(draftMessage);
+const { listId: emojiListId, suggestions: emojiSuggestions, activeIndex: emojiActiveIndex, inputAttrs: emojiInputAttrs } = emojiAutocomplete;
 const isSending = ref(false);
 const isRateLimited = computed(() => groupStore.isRateLimited());
 const replyingTo = ref<GroupReplyReference | null>(null);
@@ -819,6 +832,7 @@ onBeforeUnmount(() => {
 });
 const hoveredMessageId = ref<string | null>(null);
 const showEmojiPicker = ref(false);
+watch([showEmojiPicker, () => groupStore.activeGroupId, () => groupStore.canSendMessages, () => authStore.authOperationGeneration], emojiAutocomplete.reset, { flush: 'sync' });
 const showGifPicker = ref(false);
 /**
  * Active tab of the unified composer picker. Only the MOBILE composer shows the
@@ -1373,7 +1387,8 @@ async function handleSendMessage() {
 }
 
 function onInputKeydown(event: KeyboardEvent) {
-  if (event.key === 'Enter' && !event.shiftKey && !event.isComposing) {
+  if (emojiAutocomplete.onKeydown(event)) return;
+  if (isSendEnter(event)) {
     event.preventDefault();
     void handleSendMessage();
   }
@@ -1951,6 +1966,7 @@ async function pickReaction(emoji: string) {
   font: 12px monospace;
 }
 .group-chat-input-form {
+  position: relative;
   display: flex;
   align-items: flex-end;
   gap: 6px;

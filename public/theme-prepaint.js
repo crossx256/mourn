@@ -128,11 +128,29 @@
   }
   function validLook(value) {
     if (typeof value.preset !== 'string' || !Object.hasOwn(presets, value.preset)) return false;
-    if (value.accent === null) return true;
-    if (!validHex(value.accent)) return false;
-    var accent = luminance(value.accent);
-    var background = luminance(presets[value.preset].bg || defaults.bg);
-    return (Math.max(accent, background) + 0.05) / (Math.min(accent, background) + 0.05) >= 3;
+    return value.accent === null || validHex(value.accent);
+  }
+  // Mirror the runtime's lightening of custom accents before hydration.
+  function readableAccent(hex, bg) {
+    var background = luminance(bg);
+    function passes(color) {
+      var accent = luminance(color);
+      return (Math.max(accent, background) + 0.05) / (Math.min(accent, background) + 0.05) >= 4.5;
+    }
+    if (passes(hex)) return hex;
+    var rgb = [1, 3, 5].map(function (i) { return parseInt(hex.slice(i, i + 2), 16); });
+    function mix(step) {
+      return '#' + rgb.map(function (n) {
+        return Math.round(n + ((255 - n) * step) / 255).toString(16).padStart(2, '0');
+      }).join('');
+    }
+    var low = 1, high = 255;
+    while (low < high) {
+      var mid = Math.floor((low + high) / 2);
+      if (passes(mix(mid))) high = mid;
+      else low = mid + 1;
+    }
+    return mix(low);
   }
   function validFx(fx) {
     return (
@@ -263,7 +281,7 @@
       )
         return;
       var colors = Object.assign({}, defaults, presets[p.preset]),
-        accent = p.accent || colors.accent;
+        accent = p.accent ? readableAccent(p.accent, colors.bg) : colors.accent;
       colors.accent = accent;
       if (p.preset !== 'crimson' || p.accent) {
         colors.accentAlt = colors.accentAlt2 = accent;

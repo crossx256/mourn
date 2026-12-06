@@ -41,6 +41,29 @@ describe('opt-in theme surface cascade', () => {
       expect(rule.selector).not.toContain('.auth');
     }
   });
+  it('applies interface density to the active dashboard workspace and card sections', () => {
+    const density = rules().filter((r) => r.selector.includes('[data-density=comfortable]'));
+    const workspace = density.find((r) => r.selector.endsWith(' .dashboard-workspace__bar'));
+    const sections = density.filter((r) => r.selector.endsWith(' .dash-card > .q-card__section'));
+    expect(workspace && declaration(workspace, 'min-height')).toMatchObject({
+      value: 'calc(12px + var(--m-row-h))',
+    });
+    expect(sections.map((r) => declaration(r, 'padding-block')?.value)).toEqual([
+      'calc(14px + var(--m-space-unit))',
+      'calc(10px + var(--m-space-unit))',
+    ]);
+  });
+  it('frosts the active workspace and Suite chrome without requiring an animated backdrop', () => {
+    const frost = rules().find((r) =>
+      r.selector.includes('body.theme-frosted') &&
+      declaration(r, 'backdrop-filter')?.value === 'blur(12px)',
+    );
+    expect(frost?.selector).not.toContain('[data-backdrop-active]');
+    for (const surface of ['.dashboard-workspace', '.group-chat-header', '.group-chat-input']) {
+      expect(frost?.selector).toContain(surface);
+    }
+    expect(frost && declaration(frost, 'background-image')?.value).toContain('linear-gradient');
+  });
   it('uses body.theme-frosted with explicit opaque unsupported fallback', () => {
     const frost = rules().filter((r) => r.selector.includes('body.theme-frosted'));
     expect(frost.length).toBeGreaterThanOrEqual(3);

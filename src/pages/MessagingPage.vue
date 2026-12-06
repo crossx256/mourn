@@ -1621,6 +1621,12 @@
 
               <!-- Normal input -->
               <q-form v-else @submit.prevent="sendVaultMessage" class="vault-input-form">
+                <EmojiShortcodeSuggestions
+                  :list-id="emojiListId"
+                  :suggestions="emojiSuggestions"
+                  :active-index="emojiActiveIndex"
+                  @choose="emojiAutocomplete.choose"
+                />
                 <!-- Attachment button (+) -->
                 <div class="vault-attach-wrap">
                   <button
@@ -1702,6 +1708,8 @@
                   spellcheck="true"
                   :disable="isChatUnavailable"
                   :input-style="{ maxHeight: '120px', overflow: 'auto', resize: 'none' }"
+                  v-bind="emojiInputAttrs"
+                  v-on="emojiAutocomplete.inputEvents"
                   @keydown="onInputKeydown"
                   @paste="onComposerPaste"
                 />
@@ -3682,6 +3690,8 @@ import { resolveUploadFileName } from 'src/utils/fileNames';
 import { DeliveryPollTracker, startDeliveryPolling } from 'src/composables/useDeliveryPolling';
 import { normalizeMediaUrl } from 'src/utils/mediaUrls';
 import { ALL_EMOJIS, QUICK_EMOJIS, messagingEmojiUrl } from 'src/utils/messagingEmoji';
+import EmojiShortcodeSuggestions from 'src/components/messaging/EmojiShortcodeSuggestions.vue';
+import { useEmojiShortcodeAutocomplete } from 'src/composables/useEmojiShortcodeAutocomplete';
 import { invoke } from '@tauri-apps/api/core';
 import { capturePhoto } from 'src/services/mobileMedia';
 
@@ -4388,6 +4398,9 @@ function isVaultReplyToMe(message: VaultMsgView): boolean {
 }
 
 const draftMessage = ref('');
+const emojiAutocomplete = useEmojiShortcodeAutocomplete(draftMessage);
+const { listId: emojiListId, suggestions: emojiSuggestions, activeIndex: emojiActiveIndex, inputAttrs: emojiInputAttrs } = emojiAutocomplete;
+watch([() => selectedLink.value?.id, () => authStore.authOperationGeneration], emojiAutocomplete.reset, { flush: 'sync' });
 let draftRevision = 0;
 watch([draftMessage, replyingTo], () => { ++draftRevision; }, { flush: 'sync' });
 
@@ -5812,6 +5825,7 @@ const gifLoading = ref(false);
 
 // ── Emoji Picker (composer) ─────────────────────────────────────────────
 const showEmojiPicker = ref(false);
+watch(showEmojiPicker, emojiAutocomplete.reset, { flush: 'sync' });
 /**
  * Active tab of the unified composer picker. Only the MOBILE composer exposes
  * the tab bar (emoji | GIF); on desktop the tabs are hidden and this stays
@@ -5978,6 +5992,7 @@ watch(showGifPicker, (open) => {
 // ── Textarea key handling (Enter to send, Shift+Enter for newline) ──────
 
 function onInputKeydown(e: KeyboardEvent) {
+  if (emojiAutocomplete.onKeydown(e)) return;
   if (isSendEnter(e)) {
     e.preventDefault();
     void sendVaultMessage();
@@ -9738,6 +9753,7 @@ $vault-warning: #ffaa00;
 }
 
 .vault-input-form {
+  position: relative;
   display: flex;
   align-items: flex-end;
   gap: 6px;

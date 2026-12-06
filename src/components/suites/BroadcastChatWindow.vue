@@ -88,8 +88,13 @@
         </div>
         <template v-else>
           <q-form class="group-chat-input-form" @submit.prevent="handleSend">
+            <EmojiShortcodeSuggestions
+              :list-id="emojiListId"
+              :suggestions="emojiSuggestions"
+              :active-index="emojiActiveIndex"
+              @choose="emojiAutocomplete.choose"
+            />
             <q-input
-              ref="messageInputRef"
               v-model="draft"
               dense
               outlined
@@ -103,6 +108,8 @@
               hide-bottom-space
               autocomplete="off"
               :input-style="{ maxHeight: '120px', overflow: 'auto', resize: 'none' }"
+              v-bind="emojiInputAttrs"
+              v-on="emojiAutocomplete.inputEvents"
               @keydown="onInputKeydown"
             />
 
@@ -128,6 +135,9 @@ import { useAuthStore } from 'src/stores/auth';
 import { useVaultStore } from 'src/stores/vault';
 import { useBroadcastStore, type BroadcastMessage } from 'src/stores/broadcastStore';
 import MournLogoInline from 'src/components/icons/MournLogoInline.vue';
+import EmojiShortcodeSuggestions from 'src/components/messaging/EmojiShortcodeSuggestions.vue';
+import { isSendEnter } from 'src/components/messaging/uiSafety';
+import { useEmojiShortcodeAutocomplete } from 'src/composables/useEmojiShortcodeAutocomplete';
 import { usePlatform } from 'src/composables/usePlatform';
 
 const emit = defineEmits<{
@@ -147,6 +157,9 @@ const canSend = computed(() => broadcastStore.canSend);
 
 const messagesScrollRef = ref<InstanceType<typeof QScrollArea> | null>(null);
 const draft = ref('');
+const emojiAutocomplete = useEmojiShortcodeAutocomplete(draft);
+const { listId: emojiListId, suggestions: emojiSuggestions, activeIndex: emojiActiveIndex, inputAttrs: emojiInputAttrs } = emojiAutocomplete;
+watch([canSend, () => broadcastStore.activeChannelSlug, () => authStore.authOperationGeneration], emojiAutocomplete.reset, { flush: 'sync' });
 const isSending = ref(false);
 
 function isOwn(message: BroadcastMessage): boolean {
@@ -215,7 +228,8 @@ async function handleSend() {
 }
 
 function onInputKeydown(event: KeyboardEvent) {
-  if (event.key === 'Enter' && !event.shiftKey && !event.isComposing) {
+  if (emojiAutocomplete.onKeydown(event)) return;
+  if (isSendEnter(event)) {
     event.preventDefault();
     void handleSend();
   }
@@ -460,6 +474,7 @@ async function toggleMuted() {
   font: 12px monospace;
 }
 .group-chat-input-form {
+  position: relative;
   display: flex;
   align-items: flex-end;
   gap: 6px;

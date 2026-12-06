@@ -279,7 +279,7 @@ describe('theme contract and tokens', () => {
     for (const x of [
       null,
       {},
-      { ...defaults(), accent: '#123456' },
+      { ...defaults(), accent: '#12345g' },
       { ...defaults(), css: 'x' },
       { ...defaults(), extras: {} },
       { ...defaults(), updatedAt: 'yesterday' },

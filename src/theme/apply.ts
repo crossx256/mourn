@@ -20,6 +20,34 @@ export function luminance(hex: string) {
     })
     .reduce((a, x, i) => a + x * ([0.2126, 0.7152, 0.0722][i] ?? 0), 0);
 }
+export function contrast(a: string, b: string): number {
+  const x = luminance(a);
+  const y = luminance(b);
+  return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
+}
+// All shipped palettes have dark backgrounds. Nudge custom colors toward white
+// only as much as needed, without rewriting preferences. Mirror in prepaint.
+function readableAccent(hex: string, background: string): string {
+  if (contrast(hex, background) >= 4.5) return hex;
+  const rgb = hexToTriplet(hex).split(' ').map(Number);
+  const mix = (step: number) =>
+    '#' +
+    rgb
+      .map((n) =>
+        Math.round(n + ((255 - n) * step) / 255)
+          .toString(16)
+          .padStart(2, '0'),
+      )
+      .join('');
+  let low = 1;
+  let high = 255;
+  while (low < high) {
+    const mid = Math.floor((low + high) / 2);
+    if (contrast(mix(mid), background) >= 4.5) high = mid;
+    else low = mid + 1;
+  }
+  return mix(low);
+}
 export function deriveAccent(hex: string) {
   const rgb = hexToTriplet(hex).split(' ').map(Number);
   const mix = (n: number) =>
@@ -33,7 +61,7 @@ export function deriveAccent(hex: string) {
 }
 export function resolveTheme(p: ThemePrefs): Record<ColorToken, string> {
   const colors: Record<ColorToken, string> = { ...DEFAULT_THEME, ...PRESETS[p.preset] };
-  if (p.accent) colors.accent = p.accent;
+  if (p.accent) colors.accent = readableAccent(p.accent, colors.bg);
   if (p.preset !== 'crimson' || p.accent) {
     colors.accentStrong =
       '#' +

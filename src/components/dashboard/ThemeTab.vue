@@ -49,12 +49,11 @@
             id="theme-accent-picker"
             data-field="theme-accent-picker"
             type="color"
-            :value="resolvedColors.accent"
-            :aria-invalid="!!accentWarning"
+            :value="theme.prefs.accent ?? resolvedColors.accent"
             aria-describedby="theme-accent-warning"
             @input="edit({ accent: ($event.target as HTMLInputElement).value })"
           />
-          <span>{{ resolvedColors.accent }}</span>
+          <span>{{ theme.prefs.accent ?? resolvedColors.accent }}</span>
         </div>
         <p
           id="theme-accent-warning"
@@ -63,7 +62,9 @@
           data-field="theme-accent-warning"
         >
           {{
-            accentWarning || 'Choose any color with at least 3:1 contrast against the background.'
+            accentAdjusted
+              ? `Shown as ${resolvedColors.accent}, lightened for readability. Your selected color is kept.`
+              : 'Choose any color. The app lightens dark accents when needed for readability.'
           }}
         </p>
       </q-card-section></q-card
@@ -302,10 +303,7 @@
     </q-card>
     <q-card flat bordered dark class="dash-card mb-5"
       ><q-card-section>
-        <div class="dash-section-title">
-          personal presets
-          <span v-if="!dashboard.isDonator" class="dash-premium-badge">donator</span>
-        </div>
+        <div class="dash-section-title">personal presets</div>
         <label class="theme-field-label" for="theme-preset-name">preset name</label>
         <q-input
           id="theme-preset-name"
@@ -321,11 +319,15 @@
           class="mt-3"
           outline
           label="save current as preset"
-          :disable="!dashboard.isDonator || theme.prefs.saved.length >= 5 || !validName"
+          :disable="!canAddPreset"
           @click="addPreset"
         />
         <p class="text-muted text-xs">
-          Up to five. Preset changes are committed with Save theme below.
+          {{ theme.prefs.saved.length }} saved · {{ MAX_PERSONAL_PRESETS }} slots.
+          <span v-if="theme.prefs.saved.length >= MAX_PERSONAL_PRESETS">
+            Delete a preset to make room before adding another.
+          </span>
+          Preset changes are committed with Save theme below.
         </p>
         <div v-for="saved in theme.prefs.saved" :key="saved.id" class="flex gap-2 mb-2">
           <q-btn
@@ -379,17 +381,22 @@ import { computed, ref, onMounted, onBeforeUnmount } from 'vue';
 import { useQuasar } from 'quasar';
 import { useDevicePreferencesStore } from 'src/stores/devicePreferences';
 import { useThemeStore } from 'src/stores/theme';
-import { useDashboardStore } from 'src/stores/dashboard';
 import { PRESETS } from 'src/theme/presets';
 import { ACCENTS } from 'src/theme/ramp';
-import { luminance, resolveTheme } from 'src/theme/apply';
-import { clone, defaults, type BackdropPattern, type ThemePrefs } from 'src/theme/preferences';
+import { resolveTheme } from 'src/theme/apply';
+import {
+  clone,
+  defaults,
+  MAX_PERSONAL_PRESETS,
+  validatePrefs,
+  type BackdropPattern,
+  type ThemePrefs,
+} from 'src/theme/preferences';
 import { decodeThemeCode, encodeThemeCode, validThemeName } from 'src/theme/codes';
 import { isDesktopBuild } from 'src/utils/platform';
 import { isHapticsEnabled, setHapticsEnabled } from 'src/composables/useHaptics';
-const theme = useThemeStore(),
-  dashboard = useDashboardStore(),
-  name = ref('');
+const theme = useThemeStore();
+const name = ref('');
 const $q = useQuasar();
 const device = useDevicePreferencesStore();
 const systemReducedMotion = ref(false);
@@ -449,12 +456,12 @@ function importCode() {
   }
   const { name: importedName, ...snapshot } = decoded;
   if (!edit(snapshot)) {
-    codeStatus.value = accentWarning.value;
+    codeStatus.value = 'This look could not be previewed. Nothing was changed.';
     return;
   }
   name.value = importedName;
 
-  codeStatus.value = `Previewing ${importedName}. Save it as a personal preset below (donator, up to five), or Save theme to keep this look.`;
+  codeStatus.value = `Previewing ${importedName}. Use Save theme below to keep this look, or add it to your personal presets if you have room.`;
 }
 async function exportCode() {
   exportedCode.value = '';
@@ -472,7 +479,7 @@ async function exportCode() {
     });
   } catch {
     codeStatus.value =
-      'This look cannot be exported. Check the name and choose an accent with sufficient contrast.';
+      'This look cannot be exported. Check the preset name and try again.';
     return;
   }
   try {
@@ -488,24 +495,16 @@ function onHapticsToggle(event: Event) {
   setHapticsEnabled(next);
   hapticsEnabled.value = next;
 }
-const validName = computed(() => validThemeName(name.value));
+const canAddPreset = computed(
+  () => theme.prefs.saved.length < MAX_PERSONAL_PRESETS && validThemeName(name.value),
+);
 const resolvedColors = computed(() => resolveTheme(theme.prefs));
-const accentWarning = ref('');
+const accentAdjusted = computed(
+  () => theme.prefs.accent !== null && theme.prefs.accent !== resolvedColors.value.accent,
+);
 function edit(patch: Partial<ThemePrefs>) {
   const next = { ...clone(theme.prefs), ...patch };
-  if (next.accent && !/^#[0-9a-f]{6}$/i.test(next.accent)) {
-    accentWarning.value = 'Choose a valid six-digit hex color. Nothing was changed.';
-    return false;
-  }
-  const colors = resolveTheme(next);
-  const accent = luminance(colors.accent);
-  const background = luminance(colors.bg);
-  if ((Math.max(accent, background) + 0.05) / (Math.min(accent, background) + 0.05) < 3) {
-    accentWarning.value =
-      'Accent needs at least 3:1 contrast against the background. Nothing was changed.';
-    return false;
-  }
-  accentWarning.value = '';
+  if (!validatePrefs(next)) return false;
   theme.preview(next);
   if (patch.fx && !effectsDisabled.value) warnBattery(patch.fx.pattern);
   return true;
@@ -514,7 +513,7 @@ function extras(patch: Partial<ThemePrefs['extras']>) {
   edit({ extras: { ...theme.prefs.extras, ...patch } });
 }
 function addPreset() {
-  if (!dashboard.isDonator || theme.prefs.saved.length >= 5 || !validName.value) return;
+  if (!canAddPreset.value) return;
   const p = theme.prefs;
   edit({
     saved: [

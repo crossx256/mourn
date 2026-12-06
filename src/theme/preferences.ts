@@ -1,6 +1,8 @@
 import { PRESETS, type Preset } from './presets';
-import { hasAccentContrast, isAllowedAccent } from './ramp';
-import { DEFAULT_THEME } from './tokens';
+import { isAllowedAccent } from './ramp';
+export const MAX_PERSONAL_PRESETS = 3;
+// Already-saved lists from older releases may contain up to five snapshots.
+const LEGACY_MAX_PERSONAL_PRESETS = 5;
 export type Density = 'compact' | 'comfortable' | 'spacious';
 export type BackdropPattern =
   | 'none'
@@ -64,9 +66,7 @@ const closed = (x: object, keys: string[]) => Object.keys(x).every((k) => keys.i
 const look = (p: SavedTheme | ThemePrefs) =>
   typeof p.preset === 'string' &&
   Object.hasOwn(PRESETS, p.preset) &&
-  (p.accent === null ||
-    (isAllowedAccent(p.accent) &&
-      hasAccentContrast(p.accent, { ...DEFAULT_THEME, ...PRESETS[p.preset] }.bg)));
+  (p.accent === null || isAllowedAccent(p.accent));
 const patterns: BackdropPattern[] = [
   'none',
   'dots',
@@ -139,7 +139,7 @@ export function validatePrefs(x: unknown): x is ThemePrefs {
           /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$/.test(p.updatedAt) &&
           Number.isFinite(Date.parse(p.updatedAt)))) &&
       Array.isArray(p.saved) &&
-      p.saved.length <= 5 &&
+      p.saved.length <= LEGACY_MAX_PERSONAL_PRESETS &&
       new Set(p.saved.map((s) => s.id)).size === p.saved.length &&
       p.saved.every(
         (s) =>

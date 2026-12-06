@@ -273,13 +273,14 @@ describe('prepaint runtime parity', () => {
     }
   });
 
-  it('validates saved accent contrast against the saved preset rather than the active preset', () => {
+  it('prepaints adjusted dark accents exactly like the runtime, while validating saved choices', () => {
     for (const preset of Object.keys(PRESETS) as Preset[]) {
       for (const accent of ['#010101', '#123456', '#595959', '#5a5a5a', '#33ccaa']) {
-        const prefs = { ...defaults(), saved: [{ id: 'custom', name: 'Custom', preset, accent }] };
+        const prefs = { ...defaults(), preset, accent, saved: [{ id: 'custom', name: 'Custom', preset, accent }] };
         const result = run(cache(prefs));
-        expect(result.vars).toEqual(validatePrefs(prefs) ? expectedVars(prefs) : {});
-        expect(result.dataset.clientTheme).toBe(validatePrefs(prefs) ? 'on' : undefined);
+        expect(validatePrefs(prefs)).toBe(true);
+        expect(result.vars).toEqual(expectedVars(prefs));
+        expect(result.dataset.themeAccent).toBe(accent);
       }
     }
   });
@@ -379,7 +380,7 @@ describe('prepaint runtime parity', () => {
         { v: 2 },
         { preset: '__proto__' },
         { preset: 'constructor' },
-        { accent: '#123456' },
+        { accent: '#12345g' },
         { accent: 'red; --evil: url(x)' },
         { density: 'invalid' },
         { scale: 2 },

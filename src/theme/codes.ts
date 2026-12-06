@@ -1,5 +1,5 @@
 import { defaults, validatePrefs, type ThemePrefs } from './preferences';
-import { luminance, resolveTheme } from './apply';
+import { contrast, resolveTheme } from './apply';
 
 export type ThemeCode = Pick<
   ThemePrefs,
@@ -54,11 +54,6 @@ function validateCode(value: unknown): ThemeCode | null {
   return { ...snapshot, name: p.name.trim() };
 }
 
-function contrast(a: string, b: string): number {
-  const x = luminance(a),
-    y = luminance(b);
-  return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
-}
 export function encodeThemeCode(value: ThemeCode): string {
   const valid = validateCode(value);
   if (!valid) throw new Error('Invalid theme code');

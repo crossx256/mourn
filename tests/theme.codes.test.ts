@@ -2,6 +2,8 @@ import { describe, expect, it, vi } from 'vitest';
 import * as apply from '../src/theme/apply';
 import * as codes from '../src/theme/codes';
 import { defaults, validatePrefs } from '../src/theme/preferences';
+import { PRESETS } from '../src/theme/presets';
+import { ACCENTS } from '../src/theme/ramp';
 
 const payload = () => ({
   v: 1 as const,
@@ -113,11 +115,23 @@ describe('theme codes', () => {
       ).toThrow();
     }
   });
-  it('rejects contrast failures instead of silently fixing an imported accent', () => {
-    expect(codes.decodeThemeCode(wire({ ...payload(), accent: '#8000ff' }))).toBeNull();
-    expect(() => codes.encodeThemeCode({ ...payload(), accent: '#8000ff' })).toThrow();
-    expect(codes.decodeThemeCode(wire({ ...payload(), accent: '#0080ff' }))?.accent).toBe(
-      '#0080ff',
-    );
+  it('round trips every palette and swatch, including colors that need accessible rendering', () => {
+    for (const preset of Object.keys(PRESETS) as (keyof typeof PRESETS)[]) {
+      for (const accent of [null, ...ACCENTS, '#000000', '#123456', '#5a5a5a']) {
+        const input = { ...payload(), preset, accent };
+        const code = codes.encodeThemeCode(input);
+        expect(codes.decodeThemeCode(code)).toEqual(input);
+        expect(codes.decodeThemeCode(wire(input))).toEqual(input);
+        expect(codes.encodeThemeCode(codes.decodeThemeCode(code)!)).toBe(code);
+        const colors = apply.resolveTheme({ ...defaults(), preset, accent });
+        const contrast = (a: string, b: string) => {
+          const values = [apply.luminance(a), apply.luminance(b)];
+          return (Math.max(...values) + 0.05) / (Math.min(...values) + 0.05);
+        };
+        expect(contrast(colors.accent, colors.bg)).toBeGreaterThanOrEqual(4.5);
+        expect(contrast(colors.onAccent, colors.accent)).toBeGreaterThanOrEqual(4.5);
+        if (accent && contrast(accent, colors.bg) >= 4.5) expect(colors.accent).toBe(accent);
+      }
+    }
   });
 });

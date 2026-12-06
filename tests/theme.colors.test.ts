@@ -13,13 +13,13 @@ describe('custom theme colors', () => {
   it('retains readable custom accents across every palette', () => {
     for (const preset of Object.keys(PRESETS) as Preset[]) {
       expect(validatePrefs({ ...defaults(), preset, accent: '#33ccaa' })).toBe(true);
-      expect(validatePrefs({ ...defaults(), preset, accent: '#010101' })).toBe(false);
+      expect(validatePrefs({ ...defaults(), preset, accent: '#010101' })).toBe(true);
       for (const accent of ACCENTS) expect(validatePrefs({ ...defaults(), preset, accent })).toBe(true);
     }
   });
-  it('permits dark effect colors without permitting unreadable text accents', () => {
+  it('accepts dark effect and accent selections in preferences and snapshots', () => {
     expect(validatePrefs({ ...defaults(), fx: { ...defaults().fx, color: '#010101' } })).toBe(true);
     expect(validatePrefs({ ...defaults(), saved: [{ id: 'custom', name: 'Custom', preset: 'ice', accent: '#33ccaa' }] })).toBe(true);
-    expect(validatePrefs({ ...defaults(), saved: [{ id: 'dark', name: 'Dark', preset: 'ice', accent: '#010101' }] })).toBe(false);
+    expect(validatePrefs({ ...defaults(), saved: [{ id: 'dark', name: 'Dark', preset: 'ice', accent: '#010101' }] })).toBe(true);
   });
 });
