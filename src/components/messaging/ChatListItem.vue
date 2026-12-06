@@ -541,6 +541,9 @@ function onRowClick(): void {
   font-family: monospace;
   font-size: 10px;
   color: rgb(var(--m-textDim-rgb));
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .vault-chat-side {

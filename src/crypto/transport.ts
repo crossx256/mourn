@@ -12,6 +12,7 @@ type DeleteNotice = {
   tombstoneId: string;
   linkId: string;
   targetMessageId: string;
+  senderUserId?: string;
 };
 
 // Example WebSocket Transport Wrapper
@@ -376,10 +377,14 @@ export class VaultTransport {
           }
 
           if (payload.type === 'DELETE_NOTICE') {
+            if (![payload.tombstoneId, payload.linkId, payload.targetMessageId].every(
+              (value) => typeof value === 'string' && value.length > 0,
+            )) return;
             const notice: DeleteNotice = {
               tombstoneId: payload.tombstoneId,
               linkId: payload.linkId,
               targetMessageId: payload.targetMessageId,
+              senderUserId: typeof payload.senderUserId === 'string' ? payload.senderUserId : undefined,
             };
             if (this.onDeleteNotice) this.onDeleteNotice(notice);
             else {

@@ -406,6 +406,7 @@ interface VaultState {
   tempSafetyUntil: Record<string, number | null>;
   lastPartnerDevices: Record<string, string | null>;
   deletedMessageIds: Record<string, string[]>;
+  relayDeletes: Record<string, Array<{ id: string; senderId: string }>>;
   lastDecryptFailureAt: Record<string, number>;
   decryptQueueByEngine: Map<string, Promise<void>>;
   decryptFailureCountByMessageId: Record<string, number>;
@@ -540,6 +541,7 @@ export const useVaultStore = defineStore('vault', {
     tempSafetyUntil: {},
     lastPartnerDevices: {},
     deletedMessageIds: {},
+    relayDeletes: {},
     lastDecryptFailureAt: {},
     decryptQueueByEngine: new Map(),
     decryptFailureCountByMessageId: {},
@@ -1508,16 +1510,11 @@ export const useVaultStore = defineStore('vault', {
           this.transport.onMessageNack = this.handleMessageNack.bind(this);
 
           // Handle delete-for-everyone notices (both real-time and queued on reconnect)
-          this.transport.onDeleteNotice = ({
-            linkId,
-            targetMessageId,
-          }: {
-            tombstoneId: string;
-            linkId: string;
-            targetMessageId: string;
-          }) => {
-            this.trackDeletedMessage(linkId, targetMessageId);
-            void this.deleteMessageById(linkId, targetMessageId);
+          this.transport.onDeleteNotice = ({ linkId, targetMessageId, senderUserId }) => {
+            if (!senderUserId) return;
+            void this.applyDeleteNotice(linkId, targetMessageId, senderUserId).catch(() => {
+              console.warn('[Vault] Could not persist a relay deletion');
+            });
           };
           this.transport.flushPendingEvents();
 
@@ -2381,13 +2378,19 @@ export const useVaultStore = defineStore('vault', {
       }
 
       const settings = await operation.wait(() => this.loadChatSettings(linkId));
-      const deleted = new Set(this.deletedMessageIds[linkId] ?? []);
       const durable = settings?.mode === 'ephemeral_session' ? [] : saved;
-      this.messages[linkId] = this.mergeMessageLists(this.messages[linkId] ?? [], durable)
-        .filter((message) => !deleted.has(message.id));
+      // Relay notices may arrive before storage hydration or pending ciphertext.
+      const merged = this.mergeMessageLists(this.messages[linkId] ?? [], durable);
+      this.messages[linkId] = merged.filter((message) => !this.wasMessageDeleted(linkId, message.id, message.senderId));
       this.messages[linkId] = this.dedupeHistoryDuplicates(this.messages[linkId]);
       this.messageLoadState[linkId] = 'ready';
       await this.persistMessages(linkId, operation);
+      const uid = operation.uid;
+      for (const message of merged) {
+        if (this.wasMessageDeleted(linkId, message.id, message.senderId)) {
+          await operation.wait(() => purgeAttachmentMessage(uid, linkId, message.id));
+        }
+      }
       await operation.wait(() => this.backfillLegacySenderIds(linkId));
     },
 
@@ -2854,6 +2857,7 @@ export const useVaultStore = defineStore('vault', {
       this.tempSafetyUntil = {};
       this.lastPartnerDevices = {};
       this.deletedMessageIds = {};
+      this.relayDeletes = {};
       this.lastDecryptFailureAt = {};
       this.decryptQueueByEngine = new Map();
       this.decryptFailureCountByMessageId = {};
@@ -3248,56 +3252,20 @@ export const useVaultStore = defineStore('vault', {
       }
 
       try {
-        const linksStore = (await import('stores/links')).useLinksStore();
-        if (linksStore.links.length === 0) {
-          console.log('[Vault] Loading links because none in store');
-          await linksStore.fetchLinks();
-        }
-        console.log('[Vault] Available links:', linksStore.links.length);
-
-        let matched = packet.linkId
-          ? linksStore.links.find((l) => l.id === packet.linkId)
-          : undefined;
-
-        // A self-sync copy (`outgoing`) comes FROM one of our own devices, so it
-        // is never listed in the link's partner device lists — and not always in
-        // the lists at all. Matching it by device identity is what produced
-        // "NO MATCHING LINK" and silently dropped own-device frames (no ACK, no
-        // NACK, no redelivery). Its link is the one the relay row names.
-        // Typed from the store's own link shape, so a narrowing mistake in the
-        // caller is a type error here instead of a runtime "cannot read devices".
-        const deviceMatchesLink = (l: Link) =>
-          [...(l.sender.devices || []), ...(l.receiver.devices || [])].some(
-            (d) => d.id === packet.senderDeviceId,
+        const operation = captureAccountOperation(authStore);
+        const linksStore = (await operation.wait(() => import('stores/links'))).useLinksStore();
+        const deviceMatchesLink = (link: Link) =>
+          [...(link.sender.devices || []), ...(link.receiver.devices || [])].some(
+            (device) => device.id === packet.senderDeviceId,
           );
-        const acceptMatch = <T extends Link>(l: T | undefined): T | undefined =>
-          l && (packet.outgoing === true || deviceMatchesLink(l)) ? l : undefined;
-
-        matched = acceptMatch(matched);
-
-        if (!matched) {
-          matched = linksStore.links.find(
-            (l) =>
-              (l.sender.devices || []).some((d) => d.id === packet.senderDeviceId) ||
-              (l.receiver.devices || []).some((d) => d.id === packet.senderDeviceId),
-          );
-        }
-
-        // Stale-link recovery: force refresh once before dropping the packet.
-        if (!matched) {
-          await linksStore.fetchLinks();
-          matched = acceptMatch(packet.linkId
-            ? linksStore.links.find((l) => l.id === packet.linkId)
-            : undefined);
-
-          if (!matched) {
-            matched = linksStore.links.find(
-              (l) =>
-                (l.sender.devices || []).some((d) => d.id === packet.senderDeviceId) ||
-                (l.receiver.devices || []).some((d) => d.id === packet.senderDeviceId),
-            );
-          }
-        }
+        const matchLink = () => packet.linkId
+          ? linksStore.links.find((link) => link.id === packet.linkId &&
+            (packet.outgoing === true || link.status === 'SEVERED' || deviceMatchesLink(link)))
+          : linksStore.links.find(deviceMatchesLink);
+        // A missing/rotated device is a reason to bypass the freshness window.
+        // Ordinary arrivals share a silent refresh instead of reloading the list.
+        await operation.wait(() => linksStore.refreshLinksForMessaging({ missingPeer: !matchLink() }));
+        const matched = matchLink();
 
         if (!matched) {
           console.warn('[Vault] NO MATCHING LINK found for incoming message', {
@@ -3334,49 +3302,12 @@ export const useVaultStore = defineStore('vault', {
 
         const linkId = matched.id;
 
-        // SECURITY: Refresh link data before extracting sender device public key
-        // Ensures we have current device list when creating decryption engine
-        // Prevents SK mismatch if sender added new device or device pub changed
-        let cachedSenderDevice: { id: string; devicePub: string } | undefined;
-        try {
-          // Capture cached version first for comparison
-          cachedSenderDevice = [
-            ...(matched.sender.devices || []),
-            ...(matched.receiver.devices || []),
-          ].find((d) => d.id === packet.senderDeviceId);
 
-          await linksStore.fetchLinks();
-          // Re-fetch the matched link after refresh to get current device info
-          matched = linksStore.links.find((l) => l.id === linkId);
-          if (!matched) {
-            console.warn('[Vault] Link disappeared after refresh', { linkId });
-            return;
-          }
-
-          // Log if device pub changed
-          const refreshedSenderDevice = [
-            ...(matched.sender.devices || []),
-            ...(matched.receiver.devices || []),
-          ].find((d) => d.id === packet.senderDeviceId);
-
-          if (cachedSenderDevice?.devicePub !== refreshedSenderDevice?.devicePub) {
-            console.warn('[Vault] Device pub mismatch detected at receive point', {
-              cached: cachedSenderDevice?.devicePub?.slice(0, 16) + '...',
-              refreshed: refreshedSenderDevice?.devicePub?.slice(0, 16) + '...',
-              senderDeviceId: packet.senderDeviceId,
-            });
-          }
-        } catch (refreshErr) {
-          console.warn('[Vault] Failed to refresh links before decrypt', refreshErr);
-          // Continue with stale link data (graceful degradation)
-        }
-
-        // At this point matched is guaranteed to be non-null (either from before or from refresh)
         let senderDevice:
           | { id: string; devicePub: string; identityPub?: string | null }
           | undefined = [
-          ...(matched!.sender.devices || []),
-          ...(matched!.receiver.devices || []),
+          ...(matched.sender.devices || []),
+          ...(matched.receiver.devices || []),
         ].find((d) => d.id === packet.senderDeviceId);
 
         if (!senderDevice?.devicePub && packet.outgoing !== true) {
@@ -3387,8 +3318,7 @@ export const useVaultStore = defineStore('vault', {
           return;
         }
 
-        const authStore = (await import('stores/auth')).useAuthStore();
-        const myId = authStore.user?.id;
+        const myId = operation.uid;
 
         if (!senderDevice?.devicePub && packet.outgoing === true) {
           // The sending device is another device of THIS account. When the link
@@ -3413,10 +3343,10 @@ export const useVaultStore = defineStore('vault', {
         // so this narrowing is the real invariant, not an assertion shortcut.
         if (!senderDevice?.devicePub) return;
         const sender = senderDevice;
-        const senderIsInitiator = (matched!.sender.devices || []).some(
+        const senderIsInitiator = (matched.sender.devices || []).some(
           (d) => d.id === sender.id,
         );
-        const senderUserId = senderIsInitiator ? matched!.senderId : matched!.receiverId;
+        const senderUserId = senderIsInitiator ? matched.senderId : matched.receiverId;
         // A self-sync copy is by definition written by this account, whatever the
         // device lists say (the other own device may not be listed yet).
         const isFromPartner = packet.outgoing === true ? false : senderUserId !== myId;
@@ -4382,6 +4312,12 @@ const decryptingEngine = engine;
 
         await this.appendMessage(linkId, clientMsg, operation);
         if (!await commitReceipt()) return;
+        if (this.wasMessageDeleted(linkId, resolvedMessageId, clientMsg.senderId)) {
+          try { this.transport?.ackMessage(packet.id); } catch (error) {
+            console.warn('[Vault] Could not ACK deleted ciphertext', error);
+          }
+          return;
+        }
 
         const isActiveConversation = this.activeLinkId === linkId && this.appFocused;
         if (isActiveConversation) {
@@ -4933,6 +4869,7 @@ const decryptingEngine = engine;
       this.unreadMessageCounts = { ...this.unreadMessageCounts };
       this.quarantinedMessages = { ...this.quarantinedMessages };
       delete this.deletedMessageIds[linkId];
+      delete this.relayDeletes[linkId];
       this.deletedMessageIds = { ...this.deletedMessageIds };
       void this.persistUnreadState();
       void this.syncUnreadBadge();
@@ -4966,6 +4903,7 @@ const decryptingEngine = engine;
       delete this.tempSafetyUntil[linkId];
       delete this.lastPartnerDevices[linkId];
       delete this.deletedMessageIds[linkId];
+      delete this.relayDeletes[linkId];
       this.messages = { ...this.messages };
       this.compromisedLinks = { ...this.compromisedLinks };
       this.overrideSecurity = { ...this.overrideSecurity };
@@ -5161,6 +5099,8 @@ const decryptingEngine = engine;
       this.messages[linkId] ??= [];
 
       operation.assertCurrent();
+      if (this.wasMessageDeleted(linkId, msg.id, msg.senderId)) return;
+
       // Duplicate prevention. Three cases, because history backfill and live
       // delivery can arrive in EITHER order:
       //   1. same id                      → exact replay, drop.
@@ -5195,18 +5135,8 @@ const decryptingEngine = engine;
         }
       }
 
-      // Chat-list ordering: every appended message (sent OR received) moves its
-      // conversation to the top, independent of whether it is currently open.
+      // Only visible messages move the conversation to the top.
       this.noteLinkActivity(linkId, msg.timestamp);
-
-      if (this.wasMessageDeleted(linkId, msg.id)) {
-        console.debug('[Vault] Skipping append for message tombstoned by delete control', {
-          linkId,
-          messageId: msg.id,
-        });
-        return;
-      }
-
       this.messages[linkId].push(msg);
       // Sort by absolute UTC epoch time to ensure correct chronological order
       // across timezones, skewed local clocks, reconnects, and pending queues.
@@ -5490,20 +5420,38 @@ const decryptingEngine = engine;
       this.deletedMessageIds = { ...this.deletedMessageIds };
     },
 
-    wasMessageDeleted(linkId: string, messageId: string): boolean {
-      return (this.deletedMessageIds[linkId] || []).includes(messageId);
+    wasMessageDeleted(linkId: string, messageId: string, senderId?: string): boolean {
+      return (this.deletedMessageIds[linkId] || []).includes(messageId) ||
+        (this.relayDeletes[linkId] ?? []).some((item) => item.id === messageId && item.senderId === senderId);
+    },
+
+    async applyDeleteNotice(linkId: string, messageId: string, senderId: string): Promise<void> {
+      const operation = captureAccountOperation();
+      const uid = operation.uid;
+      if (!uid || !senderId) return;
+      const existing = this.relayDeletes[linkId] ?? [];
+      if (!existing.some((item) => item.id === messageId && item.senderId === senderId)) {
+        this.relayDeletes[linkId] = [...existing, { id: messageId, senderId }].slice(-500);
+      }
+      if (this.messageLoadState[linkId] !== 'ready') {
+        await operation.wait(() => this.loadMessages(linkId));
+      }
+      const messages = this.messages[linkId] ?? [];
+      const remaining = messages.filter((message) => message.id !== messageId || message.senderId !== senderId);
+      if (remaining.length !== messages.length) {
+        this.messages[linkId] = remaining;
+        await this.persistMessages(linkId, operation);
+        await operation.wait(() => purgeAttachmentMessage(uid, linkId, messageId));
+      }
     },
 
     /**
      * Delete one or more messages for everyone in a link.
      *
 
-     * - Batches all IDs into a single encrypted control message and a single
-     *   comma-separated deleteTargetMessageId field so the server writes one
-     *   tombstone batch per send instead of N individual WS frames.
-     * - Deletes locally first for instant UI feedback.
-     *
-     * Returns the number of messages deleted.
+     * Sends each batch before removing it locally. If the transport rejects
+     * a batch, the original messages are still available to retry.
+     * A successful return means socket hand-off, not peer confirmation.
      */
     async deleteMessagesForEveryone(
       linkId: string,
@@ -5513,42 +5461,29 @@ const decryptingEngine = engine;
     ): Promise<number> {
       const operation = captureAccountOperation();
       if (!operation.uid) throw new Error('Authentication required');
-      const eligible = messageIds.filter((id) => this.messages[linkId]?.some((message) => message.id === id && message.senderId === operation.uid));
-
+      const eligible = [...new Set(messageIds)].filter((id) => this.messages[linkId]?.some((message) => message.id === id && message.senderId === operation.uid));
       if (eligible.length === 0) return 0;
+      if (partnerDevices.length === 0) throw new Error('NO_PARTNER_DEVICES');
 
-      // Delete from local store immediately
-      for (const id of eligible) {
-        await operation.wait(() => this.deleteMessageById(linkId, id, operation));
-      }
-
-      if (partnerDevices.length === 0) throw new Error('Deleted locally only: no recipient devices were available');
-
-      // Send in batches of 50 to keep individual frames manageable
-      const BATCH_SIZE = 50;
-      for (let i = 0; i < eligible.length; i += BATCH_SIZE) {
-        const batch = eligible.slice(i, i + BATCH_SIZE);
-        // Encrypted control message carries the full list for the ratchet chain
-        const controlMsg = JSON.stringify({ v: 1, type: 'delete_batch', targets: batch });
-        // deleteTargetMessageId carries the comma-joined list for the server tombstone path
-        const deleteTargetMessageId = batch.join(',');
-        try {
-          await this.sendMessage(linkId, partnerUserId, partnerDevices, controlMsg, {
+      const batchSize = 50;
+      for (let i = 0; i < eligible.length; i += batchSize) {
+        const batch = eligible.slice(i, i + batchSize);
+        await operation.wait(() => this.sendMessage(linkId, partnerUserId, partnerDevices,
+          JSON.stringify({ v: 1, type: 'delete_batch', targets: batch }), {
             persistLocal: false,
-            deleteTargetMessageId,
-          });
-        } catch (err) {
-          operation.assertCurrent();
-          throw new Error('Deleted locally, but remote deletion was not confirmed', { cause: err });
-        }
-        operation.assertCurrent();
+            deleteTargetMessageId: batch.join(','),
+          }));
+        for (const id of batch) await operation.wait(() => this.deleteMessageById(linkId, id, operation));
       }
-
       return eligible.length;
     },
 
     async deleteMessageById(linkId: string, messageId: string, operation = captureAccountOperation()) {
       operation.assertCurrent();
+      if (!operation.uid) throw new Error('Authentication required');
+      if (this.messageLoadState[linkId] !== 'ready') {
+        await operation.wait(() => this.loadMessages(linkId));
+      }
       this.trackDeletedMessage(linkId, messageId);
 
       const msgs = this.messages[linkId];

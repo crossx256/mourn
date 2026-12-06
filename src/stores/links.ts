@@ -18,6 +18,14 @@ import { encodeLinksPayload, decodeLinksPayload } from 'src/utils/offlineLinksCo
 
 /** Offline vault id for the cached links snapshot (desktop only). */
 const OFFLINE_LINKS_ID = 'links_snapshot';
+const MESSAGING_LINKS_FRESH_MS = 15_000;
+const messagingRefresh = new WeakMap<object, {
+  uid: string;
+  generation: number;
+  freshUntil: number;
+  missRefreshUntil: number;
+  pending?: Promise<void>;
+}>();
 
 export interface LinksState {
   links: Link[];
@@ -89,6 +97,7 @@ export const useLinksStore = defineStore('links', {
 
   actions: {
     clearState() {
+      messagingRefresh.delete(this);
       const authStore = useAuthStore();
       const uid = authStore.user?.id;
       if (uid) {
@@ -202,6 +211,31 @@ export const useLinksStore = defineStore('links', {
       } finally {
         this.searchLoading = false;
       }
+    },
+
+    /** Shared hot path for send/receive; explicit list refreshes still fetch immediately. */
+    async refreshLinksForMessaging({ force = false, missingPeer = false }: { force?: boolean; missingPeer?: boolean } = {}): Promise<void> {
+      const operation = captureAccountOperation();
+      if (!operation.uid) return;
+      let entry = messagingRefresh.get(this);
+      if (!entry || entry.uid !== operation.uid || entry.generation !== operation.generation) {
+        entry = { uid: operation.uid, generation: operation.generation, freshUntil: 0, missRefreshUntil: 0 };
+        messagingRefresh.set(this, entry);
+      }
+      const current = entry;
+      if (current.pending) return operation.wait(() => current.pending);
+      const now = Date.now();
+      const recoverPeer = missingPeer && now >= current.missRefreshUntil;
+      if (!force && !recoverPeer && !this.offline && !this.error && now < current.freshUntil) return;
+      if (missingPeer) current.missRefreshUntil = now + MESSAGING_LINKS_FRESH_MS;
+      current.freshUntil = 0;
+      const request = this.fetchLinks({ silent: true }).then(() => {
+        if (operation.isCurrent() && !this.offline && !this.error) {
+          current.freshUntil = Date.now() + MESSAGING_LINKS_FRESH_MS;
+        }
+      }).finally(() => { delete current.pending; });
+      current.pending = request;
+      await operation.wait(() => request);
     },
 
     // ───── Fetch all links ─────

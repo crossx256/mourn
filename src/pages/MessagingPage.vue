@@ -42,7 +42,7 @@
           ------------------------------------------------------------------- -->
         <aside
           class="vault-left"
-          :style="isMobile ? null : { width: sidebarWidth + 'px' }"
+          :style="isMobile || sidebarWidth === null ? null : { width: sidebarWidth + 'px' }"
           @touchstart.passive="tabSwipeHandlers.onTouchstart"
           @touchmove.passive="tabSwipeHandlers.onTouchmove"
           @touchend="tabSwipeHandlers.onTouchend"
@@ -1632,7 +1632,7 @@
                   <button
                     type="button"
                     class="vault-input-action-btn vault-attach-btn"
-                    :disabled="isChatUnavailable"
+                    :disabled="!canAttachFiles"
                     @click="onAttachClick"
                   >
                     <q-icon name="mdi-plus" size="20px" />
@@ -5286,17 +5286,12 @@ async function ctxDeleteForEveryone() {
   if (owned?.senderId !== snapshot.accountId) return;
   closeContextMenu();
   try {
-    await refreshLinks();
+    await refreshLinks({ skipSessionCheck: true });
     if (!currentConversation(snapshot)) return;
     const devices = recipientDevices(snapshot);
-    if (!devices.length) throw new Error('Partner has no active devices; deletion was not sent');
-    await vaultStore.sendMessage(snapshot.linkId, snapshot.recipientId, devices,
-      JSON.stringify({ v: 1, type: 'delete', targetId: msg.id }),
-      { persistLocal: false, deleteTargetMessageId: msg.id });
-    if (!currentAccount(snapshot)) return;
-    await vaultStore.deleteMessageById(snapshot.linkId, msg.id);
-    if (currentConversation(snapshot)) {
-      $q.notify({ type: 'info', message: 'Deletion sent to partner devices', timeout: 2000 });
+    const deleted = await vaultStore.deleteMessagesForEveryone(snapshot.linkId, snapshot.recipientId, devices, [msg.id]);
+    if (deleted > 0 && currentConversation(snapshot)) {
+      $q.notify({ type: 'info', message: 'Delete request sent', timeout: 2000 });
     }
   } catch (error) {
     if (currentAccount(snapshot)) handleSendError(error);
@@ -5431,7 +5426,7 @@ async function addReaction(msgId: string, emoji: string) {
   if (!message) return;
   const remove = message.reactions?.[emoji]?.includes(snapshot.accountId) ?? false;
   try {
-    await refreshLinks();
+    await refreshLinks({ skipSessionCheck: true });
     if (!currentConversation(snapshot)) return;
     const devices = recipientDevices(snapshot);
     if (!devices.length) throw new Error('Partner has no active devices');
@@ -5671,8 +5666,11 @@ function onAttachClick() {
  * unsupported, which is not an error.
  */
 async function pickPhoto(source: 'camera' | 'photos') {
+  const snapshot = conversationSnapshot();
+  if (!snapshot || !canAttachFiles.value) return;
+  attachMenuOpen.value = false;
   const shot = await capturePhoto(source);
-  if (!shot) return;
+  if (!shot || !currentConversation(snapshot)) return;
   await sendVaultFiles([new File([shot.blob], shot.filename, { type: shot.mimetype })]);
 }
 
@@ -5681,7 +5679,8 @@ async function pickPhoto(source: 'camera' | 'photos') {
 // picker uses, so there is only one upload/announce path to keep secure.
 
 /** Files may only be attached while the composer itself accepts messages. */
-const canAttachFiles = computed(() => Boolean(selectedLink.value) && !isSendBlocked.value);
+const isUploadingAttachment = ref(false);
+const canAttachFiles = computed(() => Boolean(selectedLink.value) && !isSendBlocked.value && !isUploadingAttachment.value);
 
 /** True while a file drag is hovering the conversation pane. */
 const dragActive = ref(false);
@@ -5779,20 +5778,23 @@ function attachmentFileName(file: File): string {
  */
 async function sendVaultFiles(picked: File[]) {
   const snapshot = conversationSnapshot();
-  if (!snapshot || !canExchangeMessages.value || !picked.length) return;
+  if (!snapshot || !canAttachFiles.value || !picked.length) return;
   const files = picked.filter((file) => file.size <= MAX_ATTACHMENT_BYTES);
   if (files.length !== picked.length) $q.notify({ type: "negative", message: "Maximum attachment size is 100 MB" });
+  if (!files.length) return;
   const randomize = dashboardStore.randomizeFileNames;
+  isUploadingAttachment.value = true;
   try {
     await vaultStore.initialize();
     if (!currentConversation(snapshot)) return;
-    await refreshLinks();
-    if (!currentConversation(snapshot)) return;
+    await refreshLinks({ silent: true, skipSessionCheck: true });
+    if (!currentConversation(snapshot) || isChatUnavailable.value) return;
     await authStore.fetchCsrfToken();
     if (!currentConversation(snapshot)) return;
     const csrf = authStore.csrfToken;
     const devices = recipientDevices(snapshot);
-    if (!csrf || !devices.length) throw new Error("Upload authorization unavailable");
+    if (!devices.length) throw new Error('NO_PARTNER_DEVICES');
+    if (!csrf) throw new Error('Upload authorization unavailable');
     for (const file of files) {
       if (!currentConversation(snapshot)) return;
       const name = resolveUploadFileName(attachmentFileName(file), randomize);
@@ -5804,10 +5806,14 @@ async function sendVaultFiles(picked: File[]) {
       await vaultStore.sendMessage(snapshot.linkId, snapshot.recipientId, devices, envelope, { persistLocal: true, localMessageId: id });
       if (!currentConversation(snapshot)) return;
       const context = vaultAttachmentContext(attachment, id, Date.now());
-      if (context) await cacheAttachmentBlob(attachment.blobId, upload, attachment, context);
+      if (context) await cacheAttachmentBlob(attachment.blobId, upload, attachment, context).catch(() => {});
       if (currentConversation(snapshot)) pinToBottom();
     }
-  } catch (error) { if (currentAccount(snapshot)) handleSendError(error); }
+  } catch (error) {
+    if (currentAccount(snapshot)) handleSendError(error);
+  } finally {
+    isUploadingAttachment.value = false;
+  }
 }
 
 const activeTransfers = computed(() => Object.values(blobTransfers));
@@ -6076,7 +6082,12 @@ async function refreshLinks(options: { silent?: boolean; skipSessionCheck?: bool
   // the open thread without even redirecting to login. Skip it on the hot path.
   if (!options.skipSessionCheck) await authStore.checkSession();
   if (!currentAccount(account)) return;
-  await linksStore.fetchLinks({ silent: options.silent });
+  if (options.skipSessionCheck) {
+    const conversation = conversationSnapshot();
+    await linksStore.refreshLinksForMessaging({ missingPeer: Boolean(conversation && !recipientDevices(conversation).length) });
+  } else {
+    await linksStore.fetchLinks({ silent: options.silent });
+  }
   if (!currentAccount(account)) return;
   syncSelectedLinkFromStore();
   linksFetchedAt.value = Date.now();
@@ -6209,9 +6220,8 @@ const anchoringId = ref<string | null>(null);
 const now = ref(Date.now());
 
 //  Resizable sidebar
-const SIDEBAR_MIN = 240;
-const SIDEBAR_DEFAULT = 300;
-const sidebarWidth = ref(SIDEBAR_DEFAULT);
+const SIDEBAR_MIN = 320;
+const sidebarWidth = ref<number | null>(null);
 
 let isResizing = false;
 let resizeStartX = 0;
@@ -6220,7 +6230,7 @@ let resizeStartWidth = 0;
 function startResize(e: MouseEvent) {
   isResizing = true;
   resizeStartX = e.clientX;
-  resizeStartWidth = sidebarWidth.value;
+  resizeStartWidth = (e.currentTarget as HTMLElement).previousElementSibling?.getBoundingClientRect().width ?? SIDEBAR_MIN;
   window.addEventListener('mousemove', onResizeMove);
   window.addEventListener('mouseup', stopResize);
 }
@@ -8975,6 +8985,10 @@ $vault-warning: #ffaa00;
   height: 100%;
 }
 
+.vault-tabs-pane > .vault-scroll :deep(.q-scrollarea__content) {
+  width: 100%;
+}
+
 /* A conversation that moves to the top must SNAP. This used to be a FLIP `move`
    transition, so every row in the list animated whenever ONE chat changed
    position — incoming messages read as the whole chats tab reloading instead of
@@ -10013,6 +10027,7 @@ $vault-warning: #ffaa00;
      gesture bar), so the inset alone does the work; the extra 28px that used to sit
      on top of it was pure padding and is what made the strip look blown out. */
   .vault-input-area {
+    --vault-composer-height: 40px;
     padding: 4px 6px;
     padding-bottom: calc(4px + env(safe-area-inset-bottom, 0px));
   }
@@ -10058,9 +10073,9 @@ $vault-warning: #ffaa00;
   .vault-input-form > .vault-input-action-btn,
   .vault-input-form > .vault-send-btn,
   .vault-input-form > .vault-attach-wrap > .vault-input-action-btn {
-    width: 40px;
-    height: 40px;
-    min-height: 40px;
+    width: var(--vault-composer-height);
+    height: var(--vault-composer-height);
+    min-height: var(--vault-composer-height);
     border: 0;
     background: transparent;
   }
@@ -10069,13 +10084,13 @@ $vault-warning: #ffaa00;
     border: 0 !important;
     background: rgba(255, 255, 255, 0.05) !important;
     border-radius: 20px !important;
-    min-height: 38px !important;
+    min-height: var(--vault-composer-height) !important;
     padding: 0 14px !important;
   }
 
   .vault-input-field :deep(.q-field__native),
   .vault-input-field :deep(textarea.q-field__native) {
-    min-height: 34px !important;
+    min-height: var(--vault-composer-height) !important;
     padding-top: 7px !important;
     padding-bottom: 7px !important;
   }

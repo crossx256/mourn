@@ -3,7 +3,8 @@ import { createPinia, setActivePinia } from 'pinia';
 import type { MlsGroupRecord } from '../src/crypto/mlsDb';
 
 const f = vi.hoisted(() => ({ record: null as MlsGroupRecord | null, failWrite: false, failure: null as 'cas' | 'lost-ack' | null, after: [] as Array<string | undefined> }));
-vi.mock('../src/stores/vault', () => ({ useVaultStore: () => ({ deviceId: 'own-device' }) }));
+const socket = vi.hoisted(() => ({ sendGroupMessage: vi.fn() }));
+vi.mock('../src/stores/vault', () => ({ useVaultStore: () => ({ deviceId: 'own-device', transport: socket, ensureTransportConnected: async () => {} }) }));
 vi.mock('../src/crypto/mlsDb', () => ({
   getGroupState: async () => structuredClone(f.record),
   putGroupState: async (record: MlsGroupRecord, _uid: string, assertCurrent: () => void, revision: string | null) => {
@@ -31,6 +32,7 @@ vi.mock('../src/crypto/mlsGroup', () => {
     static cloneWithValidator(client: Client) { return new Client(client.received); }
     serialize() { return String(this.received); }
     async decrypt(ciphertext: string) { this.received++; return ciphertext; }
+    async encrypt(plaintext: string) { this.received++; return plaintext; }
   }
   return { MlsGroupClient: Client, mlsCiphersuite: async () => ({}), makeCredentialValidator: () => ({}), mlsGroupIdBytes: vi.fn(), generateGroupSafetyNumber: vi.fn() };
 });
@@ -59,6 +61,21 @@ beforeEach(() => {
   });
 });
 afterEach(() => { useGroupStore().reset(); vi.restoreAllMocks(); vi.unstubAllGlobals(); });
+
+it('keeps a Suite message available to retry when the delete control cannot reach the socket', async () => {
+  const store = useGroupStore();
+  const own = { id: 'own', senderId: 'alice', reactions: {} };
+  f.record!.checkpoint!.messages = [own];
+  store.activeGroupId = 'group';
+  await store.loadMlsClient('group');
+  vi.spyOn(store, 'canSendMessages', 'get').mockReturnValue(true);
+  socket.sendGroupMessage.mockImplementationOnce(() => { throw new Error('socket closed'); });
+  await expect(store.deleteGroupMessageForEveryone('group', 'own')).rejects.toThrow('socket closed');
+  expect(f.record?.checkpoint?.messages).toEqual([own]);
+  expect(store.messages.group.map((message) => message.id)).toEqual(['own']);
+  await store.deleteGroupMessageForEveryone('group', 'own');
+  expect(f.record?.checkpoint?.messages).toEqual([]);
+});
 
 it('does not spend the shared sync budget on roster reads when nothing needs validation', async () => {
   vi.mocked(api.get).mockReset().mockImplementation(async (url) => {
