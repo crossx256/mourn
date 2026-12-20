@@ -84,6 +84,7 @@ export const useCallsStore = defineStore('calls', () => {
   let epoch = 0;
   let loadingEpoch = 0;
   let accountId = '';
+  let notificationPermissionAsked = false;
   let lastAccountId = '';
   let teardown: Promise<void> = Promise.resolve();
   let nativeQueue: Promise<void> = Promise.resolve();
@@ -100,6 +101,15 @@ export const useCallsStore = defineStore('calls', () => {
     () => enabled.value && supported.value && ready.value && !busy.value,
   );
   const relayKey = () => `mourn_calls_relay_${accountId}`;
+  // Android 13+ needs POST_NOTIFICATIONS before an incoming call can ring. Older
+  // native builds lack the method; the in-app ringtone still covers foreground.
+  async function requestNotificationPermission(force = false) {
+    const plugin = AndroidCalls as unknown as { requestNotificationPermission?: () => Promise<{ granted: boolean }> };
+    if (typeof plugin.requestNotificationPermission !== 'function') return;
+    if (!force && notificationPermissionAsked) return;
+    notificationPermissionAsked = true;
+    try { await plugin.requestNotificationPermission(); } catch { /* prompt refused or backgrounded */ }
+  }
   function setAlwaysRelay(value: boolean) {
     alwaysRelay.value = value;
     try {
@@ -225,7 +235,10 @@ export const useCallsStore = defineStore('calls', () => {
       enabled.value = config.enabled && config.protocolVersion === 1 && config.signallingPolicy === 'memory-only-v1';
       await active.setEnabled(enabled.value && supported.value);
       if (android) await nativeFor(current, async () => {
-        if (request === configRevision && active === manager.value) await AndroidCalls.setIncomingEnabled(nativeEligibility(enabled.value && supported.value));
+        if (request === configRevision && active === manager.value) {
+          await AndroidCalls.setIncomingEnabled(nativeEligibility(enabled.value && supported.value));
+          if (enabled.value && supported.value) await requestNotificationPermission();
+        }
       });
     } catch {
       if (current === epoch && request === configRevision && active === manager.value) {
@@ -387,6 +400,7 @@ export const useCallsStore = defineStore('calls', () => {
     focusMuted = false;
     minimized.value = false;
     accountId = '';
+    notificationPermissionAsked = false;
     micDeviceId.value = '';
     microphones.value = [];
     microphoneLoading.value = false;

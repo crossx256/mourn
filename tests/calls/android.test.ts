@@ -38,7 +38,7 @@ describe('Android call bridge contract', () => {
     const methods = [...java('CallsPlugin').matchAll(/@PluginMethod public void (\w+)\(/g)].map((match) => match[1]).sort();
     expect(methods).toEqual([
       'cancelIncoming', 'getAudioDevices', 'getPendingActions', 'requestBluetoothPermission',
-      'requestMicPermission', 'resetCallState', 'setIncomingEnabled', 'setAudioRoute', 'setMuted', 'showIncoming', 'startCallService', 'stopCallService',
+      'requestMicPermission', 'requestNotificationPermission', 'resetCallState', 'setIncomingEnabled', 'setAudioRoute', 'setMuted', 'showIncoming', 'startCallService', 'stopCallService',
     ].sort());
   });
   it('FCM delegates normal notifications and token refresh, but never starts the microphone', () => {

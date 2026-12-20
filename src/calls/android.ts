@@ -27,6 +27,8 @@ export interface AndroidServiceState {
 export interface AndroidCallsPlugin {
   requestMicPermission(): Promise<{ granted: boolean }>;
   requestBluetoothPermission(): Promise<{ granted: boolean }>;
+  /** Android 13+: prompt for POST_NOTIFICATIONS so the incoming call notification can ring. */
+  requestNotificationPermission(): Promise<{ granted: boolean }>;
   /** Must follow a foreground user dial/accept + server authorization, BEFORE getUserMedia.
    * Resolves only after microphone FGS and audio focus are ready. No media capture itself.
    * On any later error/hangup, close WebRTC tracks then stopCallService in finally.

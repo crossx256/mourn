@@ -22,7 +22,8 @@ import java.lang.ref.WeakReference;
 
 @CapacitorPlugin(name = "MournCalls", permissions = {
     @Permission(alias = "microphone", strings = {Manifest.permission.RECORD_AUDIO}),
-    @Permission(alias = "bluetooth", strings = {Manifest.permission.BLUETOOTH_CONNECT})
+    @Permission(alias = "bluetooth", strings = {Manifest.permission.BLUETOOTH_CONNECT}),
+    @Permission(alias = "notifications", strings = {Manifest.permission.POST_NOTIFICATIONS})
 })
 public final class CallsPlugin extends Plugin {
     private static WeakReference<CallsPlugin> current = new WeakReference<>(null);
@@ -90,6 +91,21 @@ public final class CallsPlugin extends Plugin {
         });
     }
     @PermissionCallback private void micResult(PluginCall call) { call.resolve(new JSObject().put("granted", getPermissionState("microphone") == PermissionState.GRANTED)); }
+    /** Android 13+ gates the ringing CallStyle notification behind POST_NOTIFICATIONS. */
+    @PluginMethod public void requestNotificationPermission(PluginCall call) {
+        ui(call, () -> {
+            if (Build.VERSION.SDK_INT < 33 || getPermissionState("notifications") == PermissionState.GRANTED) {
+                call.resolve(new JSObject().put("granted", true));
+            } else if (!resumed) {
+                call.reject("Visible activity required", "ACTIVITY_NOT_VISIBLE");
+            } else {
+                requestPermissionForAlias("notifications", call, "notificationsResult");
+            }
+        });
+    }
+    @PermissionCallback private void notificationsResult(PluginCall call) {
+        call.resolve(new JSObject().put("granted", Build.VERSION.SDK_INT < 33 || getPermissionState("notifications") == PermissionState.GRANTED));
+    }
     @PluginMethod public void requestBluetoothPermission(PluginCall call) {
         ui(call, () -> {
             if (!resumed) { call.reject("Visible activity required", "ACTIVITY_NOT_VISIBLE"); return; }
