@@ -148,7 +148,7 @@ describe('calls store lifecycle', () => {
     events.onConnectionState('connected', 1);
     await vi.waitFor(() => expect(store.state.phase).toBe('ACTIVE'));
     events.onStats({ rttMs: 600, jitterMs: 90, lossPct: 8, relayed: true, qualityBucket: 'poor', address: 'sensitive' });
-    expect(store.stats).toEqual({ rttMs: 600, jitterMs: 90, lossPct: 8, relayed: true, qualityBucket: 'poor' });
+    expect(store.stats).toEqual({ rttMs: 600, jitterMs: 90, lossPct: 8, relayed: true, qualityBucket: 'poor', level: 0 });
     await store.hangup();
     expect(f.api.end).toHaveBeenCalledWith('call', expect.any(String), { relayed: true, qualityBucket: 'poor' });
     events.onStats({ rttMs: 5, jitterMs: 1, lossPct: 0, relayed: false, qualityBucket: 'good' });

@@ -44,14 +44,17 @@ describe('browser media boundary', () => {
     await media.close();
     expect(b.track.stop).toHaveBeenCalledTimes(1);
   });
-  it('queues early candidates and never applies non-relay candidates in relay mode', async () => {
+  it('relay mode keeps our own candidates relay-only but accepts the peer candidates', async () => {
     const b = boundary(); const media = new BrowserMedia({ alwaysRelay: true, events: b.events }, b.deps);
     const relay = { candidate: 'candidate:1 1 udp 1 192.0.2.1 1234 typ relay', sdpMid: '0' };
-    await media.addIce({ candidate: 'candidate:2 1 udp 1 192.0.2.2 1234 typ host', sdpMid: '0' });
+    const host = { candidate: 'candidate:2 1 udp 1 192.0.2.2 1234 typ host', sdpMid: '0' };
+    await media.addIce(host);
     await media.addIce(relay); await media.addIce(null);
     expect(b.pc.addIceCandidate).not.toHaveBeenCalled();
     await media.acceptOffer(SDP, [], 1);
-    expect(b.pc.addIceCandidate.mock.calls).toEqual([[relay], [null]]);
+    // A peer that is not itself on relay only ever offers host/srflx candidates;
+    // dropping them left ICE with no remote candidate and the call never connected.
+    expect(b.pc.addIceCandidate.mock.calls).toEqual([[host], [relay], [null]]);
     await media.close();
   });
   it('stops permission results that arrive after hangup and closes idempotently', async () => {
@@ -108,7 +111,7 @@ describe('browser media boundary', () => {
     ]));
     const media = new BrowserMedia({ alwaysRelay: false, events: b.events }, b.deps);
     await media.startOutgoing([], 1);
-    expect(await media.getStats()).toEqual({ rttMs: 200, jitterMs: 100, lossPct: 10, relayed: true, qualityBucket: 'poor' });
+    expect(await media.getStats()).toEqual({ rttMs: 200, jitterMs: 100, lossPct: 10, relayed: true, qualityBucket: 'poor', level: 0 });
     await media.close();
   });
 });

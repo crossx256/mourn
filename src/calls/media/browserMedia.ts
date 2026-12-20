@@ -6,6 +6,8 @@ export interface CallStats {
   lossPct: number | null;
   relayed: boolean;
   qualityBucket: QualityBucket;
+  /** Peer inbound audio level, 0..1, for local visual feedback only. */
+  level: number;
 }
 export interface BrowserMediaEvents {
   onIce(candidate: RTCIceCandidateInit | null, attempt: number): void;
@@ -155,7 +157,9 @@ export class BrowserMedia {
   }
   async addIce(candidate: RTCIceCandidateInit | null): Promise<void> {
     if (this.closed) return;
-    if (candidate && this.options.alwaysRelay && !/\btyp relay\b/.test(candidate.candidate ?? '')) return;
+    // Remote candidates are always accepted: "Always relay" restricts our own
+    // candidates (policy + local filter), but the peer may legitimately offer
+    // host/srflx candidates and relay-only calls need them to connect.
     if (!this.pc?.remoteDescription) {
       if (this.pendingIce.length >= 256) throw new Error('ICE_QUEUE_FULL');
       this.pendingIce.push(candidate); return;
@@ -193,11 +197,14 @@ export class BrowserMedia {
     const report = await this.current().getStats();
     let rttMs: number | null = null; let jitterMs: number | null = null;
     let lost = 0; let received = 0; let relayed = false;
+    let level = 0;
     const candidatePairs: RTCStats[] = [];
     report.forEach(row => {
       if (row.type === 'inbound-rtp' && (row.kind === 'audio' || row.mediaType === 'audio')) {
         lost += Math.max(0, Number(row.packetsLost) || 0); received += Math.max(0, Number(row.packetsReceived) || 0);
         if (Number.isFinite(row.jitter)) jitterMs = row.jitter * 1000;
+        const audioLevel = Number(row.audioLevel);
+        if (Number.isFinite(audioLevel)) level = Math.max(level, Math.min(1, Math.max(0, audioLevel)));
       }
       if (row.type === 'remote-inbound-rtp' && Number.isFinite(row.roundTripTime)) rttMs = row.roundTripTime * 1000;
       if (row.type === 'candidate-pair' && (row.nominated || row.selected) && row.state === 'succeeded') candidatePairs.push(row);
@@ -210,7 +217,7 @@ export class BrowserMedia {
     const lossPct = lost + received > 0 ? lost / (lost + received) * 100 : null;
     const qualityBucket: QualityBucket = (lossPct ?? 0) > 5 || (rttMs ?? 0) > 500 || (jitterMs ?? 0) > 80 ? 'poor'
       : (lossPct ?? 0) > 2 || (rttMs ?? 0) > 250 || (jitterMs ?? 0) > 30 ? 'fair' : 'good';
-    return { rttMs, jitterMs, lossPct, relayed, qualityBucket };
+    return { rttMs, jitterMs, lossPct, relayed, qualityBucket, level };
   }
   async close(): Promise<void> {
     if (this.closed) return;

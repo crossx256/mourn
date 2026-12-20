@@ -74,6 +74,12 @@
                   icon: 'mdi-bell-ring-outline',
                   badge: incomingCount,
                 },
+                {
+                  key: 'calls',
+                  label: 'CALLS',
+                  icon: 'sym_o_call',
+                  badge: missedCallCount,
+                },
               ]"
               :key="tab.key"
               :class="['vault-nav-btn', { active: activeTab === tab.key }]"
@@ -111,10 +117,6 @@
               <template v-if="navMenuOpen">
                 <div class="vault-nav-menu-backdrop" @click="navMenuOpen = false" />
                 <div class="vault-nav-menu bg-black">
-                  <button v-if="callsStore.enabled" type="button" class="vault-nav-menu-item" @click="navMenuOpen = false; $router.push('/calls')">
-                    <q-icon name="sym_o_call" size="16px" />
-                    <span>Calls</span>
-                  </button>
                   <button
                     type="button"
                     class="vault-nav-menu-item"
@@ -620,6 +622,11 @@
                     </div>
                   </template>
                 </q-scroll-area>
+              </div>
+
+              <!-- CALLS Panel -->
+              <div class="vault-left-body vault-tabs-pane">
+                <CallsList @select="openCallChat" />
               </div>
             </div>
           </div>
@@ -3640,6 +3647,7 @@ import { useLinksStore } from 'stores/links';
 import { useCallsStore } from 'src/stores/calls';
 import { canOfferVoiceCall } from 'src/calls/eligibility';
 import CallSettings from 'src/components/calls/CallSettings.vue';
+import CallsList from 'src/components/calls/CallsList.vue';
 const callsStore = useCallsStore();
 import { useAuthStore } from 'stores/auth';
 import { useNotificationsStore } from 'stores/notifications';
@@ -3813,7 +3821,7 @@ const messageSearchQuery = ref('');
 const searchResults = ref<VaultMsgView[]>([]);
 const searchCurrentIndex = ref(0);
 
-type MessagingTab = 'chats' | 'suites' | 'signals';
+type MessagingTab = 'chats' | 'suites' | 'signals' | 'calls';
 const activeTab = ref<MessagingTab>('chats');
 const selectedLink = ref<Link | null>(null);
 const showCallButton = computed(() => {
@@ -3822,6 +3830,14 @@ const showCallButton = computed(() => {
   return canOfferVoiceCall(link, authStore.user?.id, callsStore, vaultStore.currentServerEpochMs(),
     link ? vaultStore.quarantinedDevices[link.id] : undefined);
 });
+const missedCallCount = computed(() => {
+  const me = authStore.user?.id;
+  return callsStore.history.filter((call) => call.callerId !== me && (call.state === 'MISSED' || call.endReason === 'timeout')).length;
+});
+function openCallChat(linkId: string) {
+  const link = linksStore.links.find((row) => row.id === linkId);
+  if (link) void openChat(link as Link);
+}
 const lastSelectedLinkId = ref<string | null>(null);
 const lastSelectedGroupId = ref<string | null>(null);
 let tabTransitionVersion = 0;
@@ -3928,7 +3944,7 @@ function onChatBack(): void {
 }
 
 /** Tab order for the swipe gesture — must match the tab bar. */
-const MESSAGING_TAB_ORDER = ['chats', 'suites', 'signals'] as const;
+const MESSAGING_TAB_ORDER = ['chats', 'suites', 'signals', 'calls'] as const;
 
 /** Live finger-follow offset of the pane track, in px. */
 const tabDragOffset = ref(0);
@@ -4170,6 +4186,8 @@ async function restoreSelectionForTab(tab: MessagingTab): Promise<void> {
     return;
   }
 
+  if (tab === 'calls') return;
+
   if (tab === 'chats') {
     groupStore.setActiveGroup(null);
     broadcastActive.value = false;
@@ -4201,7 +4219,7 @@ async function restoreSelectionForTab(tab: MessagingTab): Promise<void> {
 }
 
 function selectMessagingTab(value: string): void {
-  if (value !== 'chats' && value !== 'suites' && value !== 'signals') return;
+  if (value !== 'chats' && value !== 'suites' && value !== 'signals' && value !== 'calls') return;
   if (activeTab.value === value) {
     void restoreSelectionForTab(value);
     return;
@@ -7484,6 +7502,12 @@ watch(activeTab, async (tab: MessagingTab) => {
       groupStore.fetchMyJoinRequests(),
       notificationsStore.fetchNotifications(),
     ]);
+    return;
+  }
+
+  if (tab === 'calls') {
+    void callsStore.loadHistory(true).catch(() => {});
+    await refreshLinks({ silent: true });
     return;
   }
 

@@ -237,3 +237,60 @@ body,
 }
 
 @import "./theme-tokens.scss";
+
+/* Quasar portals (menus, selects, popups) render outside the page tree, so they
+   never inherit the app's surface tokens and fell back to Quasar's white menu.
+   Theme every menu-like surface globally instead of patching each component. */
+.q-menu,
+.q-menu.q-position-engine {
+  background: rgb(var(--m-surface-rgb)) !important;
+  color: rgb(var(--m-text-rgb)) !important;
+  border: 1px solid rgb(var(--m-borderStrong-rgb)) !important;
+  border-radius: 0 !important;
+  font-family: monospace;
+}
+.q-menu .q-item {
+  color: rgb(var(--m-text-rgb)) !important;
+  font-family: monospace;
+}
+.q-menu .q-item__label,
+.q-menu .q-item__section {
+  color: rgb(var(--m-text-rgb)) !important;
+}
+.q-menu .q-item__label--caption {
+  color: rgb(var(--m-textMuted-rgb)) !important;
+}
+.q-menu .q-item:hover,
+.q-menu .q-item--active,
+.q-menu .q-item--focus {
+  background: rgb(var(--m-hover-rgb)) !important;
+  color: rgb(var(--m-text-rgb)) !important;
+}
+.q-menu .q-separator {
+  background: rgb(var(--m-border-rgb)) !important;
+}
+.q-menu .q-item__section--side {
+  color: rgb(var(--m-textMuted-rgb)) !important;
+}
+/* Selects inside dialogs/drawers and their field chrome */
+.q-field--outlined .q-field__control {
+  color: rgb(var(--m-text-rgb));
+  border: 1px solid rgb(var(--m-borderStrong-rgb));
+  background: rgb(var(--m-bg-rgb));
+}
+.q-field--outlined .q-field__control:before {
+  border-color: rgb(var(--m-borderStrong-rgb)) !important;
+}
+.q-field--outlined .q-field__control:after {
+  border-color: rgb(var(--m-accent-rgb)) !important;
+}
+.q-field__native,
+.q-field__input,
+.q-field__selected {
+  color: rgb(var(--m-text-rgb)) !important;
+}
+.q-field__label,
+.q-field__prefix,
+.q-field__suffix {
+  color: rgb(var(--m-textMuted-rgb)) !important;
+}

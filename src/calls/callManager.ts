@@ -461,7 +461,7 @@ export class CallManager {
         const rank = { good: 0, fair: 1, poor: 2 };
         const qualityBucket = this.quality && rank[this.quality.qualityBucket] > rank[stats.qualityBucket] ? this.quality.qualityBucket : stats.qualityBucket;
         this.quality = { relayed: !!stats.relayed || !!this.quality?.relayed, qualityBucket };
-        this.options.onStats?.({ rttMs: stats.rttMs, jitterMs: stats.jitterMs, lossPct: stats.lossPct, relayed: !!stats.relayed, qualityBucket: stats.qualityBucket });
+        this.options.onStats?.({ rttMs: stats.rttMs, jitterMs: stats.jitterMs, lossPct: stats.lossPct, relayed: !!stats.relayed, qualityBucket: stats.qualityBucket, level: stats.level ?? 0 });
       },
       onIce: (candidate, attempt) => {
         if (!current()) return;
