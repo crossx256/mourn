@@ -987,14 +987,14 @@
                    re-init, or a teardown mid-send) used to render the empty state
                    over a chat that has messages — the "chats show empty" report. -->
               <div
-                v-if="vaultMessages.length === 0 && !messagesReady"
+                v-if="chatTimeline.length === 0 && !messagesReady"
                 class="vault-messages-loading"
               >
                 <q-spinner color="primary" size="26px" />
               </div>
 
               <!-- Empty chat -->
-              <div v-else-if="vaultMessages.length === 0" class="vault-messages-empty">
+              <div v-else-if="chatTimeline.length === 0" class="vault-messages-empty">
                 <div class="vault-lock-icon">
                   <q-icon :name="vaultEnrollmentNeeded ? 'mdi-shield-lock-outline' : 'mdi-lock-outline'" size="40px" />
                 </div>
@@ -1015,16 +1015,26 @@
 
               <!-- Message List -->
               <div v-else ref="messageListRef" class="vault-message-list">
-                <template v-for="(msg, idx) in vaultMessages" :key="msg.id">
+                <template v-for="(msg, idx) in chatTimeline" :key="msg.id">
                   <!-- Day separator -->
                   <div
-                    v-if="isDifferentDay(vaultMessages[idx - 1]?.timestamp, msg.timestamp)"
+                    v-if="isDifferentDay(chatTimeline[idx - 1]?.timestamp, msg.timestamp)"
                     class="vault-day-sep"
                   >
                     <span class="vault-day-sep-label">{{ formatDaySeparator(msg.timestamp) }}</span>
                   </div>
 
+                  <ChatCallRow
+                    v-if="msg.call"
+                    :call="msg.call"
+                    :time="formatDiscordLikeTimestamp(msg.timestamp)"
+                    :callable="Boolean(selectedLink && callableLink(selectedLink.id))"
+                    :disabled="!callsStore.canCall"
+                    @call-back="redialFromChat"
+                  />
+
                   <div
+                    v-else
                     :data-msg-id="msg.id"
                     :class="[
                       'vault-msg',
@@ -3648,6 +3658,8 @@ import { useCallsStore } from 'src/stores/calls';
 import { canOfferVoiceCall } from 'src/calls/eligibility';
 import CallSettings from 'src/components/calls/CallSettings.vue';
 import CallsList from 'src/components/calls/CallsList.vue';
+import ChatCallRow from 'src/components/calls/ChatCallRow.vue';
+import type { ServerCall } from 'src/calls/types';
 const callsStore = useCallsStore();
 import { useAuthStore } from 'stores/auth';
 import { useNotificationsStore } from 'stores/notifications';
@@ -3834,6 +3846,21 @@ const missedCallCount = computed(() => {
   const me = authStore.user?.id;
   return callsStore.history.filter((call) => call.callerId !== me && (call.state === 'MISSED' || call.endReason === 'timeout')).length;
 });
+function callableLink(linkId: string): boolean {
+  return (linksStore.activeChains as Link[]).some((link) => link.id === linkId);
+}
+function redialFromChat() {
+  const link = selectedLink.value;
+  if (!link || !callsStore.canCall || !callableLink(link.id)) return;
+  void callsStore.dial(link.id);
+}
+watch(
+  [() => selectedLink.value?.id, () => callsStore.enabled] as const,
+  ([linkId, enabled]) => {
+    if (linkId && enabled) void callsStore.loadLinkHistory(linkId, true);
+  },
+  { immediate: true },
+);
 function openCallChat(linkId: string) {
   const link = linksStore.links.find((row) => row.id === linkId);
   if (link) void openChat(link as Link);
@@ -4294,6 +4321,8 @@ interface VaultMsgView {
   reactions: Record<string, string[]>;
   status?: MessageStatus;
   senderTimezone?: MessageTimezone;
+  /** Inline call-history row merged into the thread (never stored as a message). */
+  call?: ServerCall;
 }
 
 // NOTE: `isDesktopBuild` / `isNativeShellBuild` used to be read here for the
@@ -4404,6 +4433,34 @@ const vaultMessages = computed<VaultMsgView[]>(() => {
     }
   }
   return views.sort(
+    (a, b) => a.timestamp - b.timestamp || String(a.id).localeCompare(String(b.id)),
+  );
+});
+
+const linkCallHistory = computed<ServerCall[]>(() => {
+  const id = selectedLink.value?.id;
+  return id ? (callsStore.linkHistory[id] ?? []) : [];
+});
+
+const chatTimeline = computed<VaultMsgView[]>(() => {
+  const messages = vaultMessages.value;
+  const calls = linkCallHistory.value;
+  if (!calls.length) return messages;
+  const rows: VaultMsgView[] = [...messages];
+  for (const call of calls) {
+    const parsed = Date.parse(call.endedAt ?? call.createdAt);
+    rows.push({
+      id: `call-${call.id}`,
+      text: '',
+      isSender: false,
+      timestamp: Number.isFinite(parsed) ? parsed : Date.now(),
+      isUnsafe: false,
+      replyTo: null,
+      reactions: {},
+      call,
+    });
+  }
+  return rows.sort(
     (a, b) => a.timestamp - b.timestamp || String(a.id).localeCompare(String(b.id)),
   );
 });
@@ -6363,7 +6420,7 @@ function warmBlobAttachmentCacheForMessages(messages: VaultMsgView[]) {
 // (that is the "renders empty, then populates without scrolling" fix); an
 // incoming message only auto-scrolls when the user was already at the bottom.
 const stopWatchMessages = watch(
-  () => vaultMessages.value.length,
+  () => chatTimeline.value.length,
   async (newLength: number, oldLength: number) => {
     // Defer scroll to next tick to allow DOM to update
     await nextTick();
@@ -7705,9 +7762,11 @@ function isDifferentDay(prevTs: number | undefined, ts: number): boolean {
  */
 function isStreakStart(idx: number): boolean {
   if (idx <= 0) return true;
-  const current = vaultMessages.value[idx];
-  const prev = vaultMessages.value[idx - 1];
+  const current = chatTimeline.value[idx];
+  const prev = chatTimeline.value[idx - 1];
   if (!current || !prev) return true;
+  if (current.call) return false;
+  if (prev.call) return true;
   if (prev.isSender !== current.isSender) return true;
   return isDifferentDay(prev.timestamp, current.timestamp);
 }

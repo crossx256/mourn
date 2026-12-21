@@ -21,9 +21,13 @@ async function write<T>(method: 'post' | 'delete', path: string, body?: unknown)
     })
   ).data;
 }
+export interface CallsHistoryQuery {
+  before?: string;
+  linkId?: string;
+}
 export const callsApi: CallsApi & {
   config(): Promise<CallsConfig>;
-  history(before?: string): Promise<CallPage<ServerCall>>;
+  history(query?: CallsHistoryQuery): Promise<CallPage<ServerCall>>;
   clearHistory(id?: string): Promise<void>;
 } = {
   create: (linkId) =>
@@ -41,12 +45,12 @@ export const callsApi: CallsApi & {
     await write('post', `/calls/${id}/decline`, { reason: 'declined' });
   },
   config: async () => (await api.get<CallsConfig>('/api/v1/config/calls')).data,
-  history: async (before) =>
-    (
-      await api.get<CallPage<ServerCall>>('/api/v1/calls/history', {
-        params: before ? { before, limit: '50' } : { limit: '50' },
-      })
-    ).data,
+  history: async (query) => {
+    const params: Record<string, string> = { limit: '50' };
+    if (query?.before) params.before = query.before;
+    if (query?.linkId) params.linkId = query.linkId;
+    return (await api.get<CallPage<ServerCall>>('/api/v1/calls/history', { params })).data;
+  },
   clearHistory: async (id) => {
     await write('delete', `/calls/history${id ? `/${id}` : ''}`);
   },

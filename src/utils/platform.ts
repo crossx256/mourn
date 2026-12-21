@@ -96,6 +96,21 @@ export function nativeShell(): NativeShell {
 }
 
 /**
+ * True inside the dedicated Tauri call window (route `/call`).
+ *
+ * That webview loads the same SPA bundle, so boot files, route guards and the
+ * root App component must skip main-window side effects (auth restore, vault,
+ * sockets, updater) there. Checked from the URL because it runs before the
+ * router exists.
+ */
+export function isCallWindowLocation(): boolean {
+  if (!hasWindow()) return false;
+  const path = window.location.pathname.replace(/\/+$/, '') || '/';
+  const hashPath = window.location.hash.replace(/^#/, '').split('?')[0];
+  return path === '/call' || hashPath === '/call';
+}
+
+/**
  * True when this build targets a native shell AND that shell is actually
  * attached. Use this to gate behaviour that must never run on the website
  * (e.g. auto-login from the OS keychain, Vault transport) while still being

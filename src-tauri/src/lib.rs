@@ -44,6 +44,140 @@ const DISCORD_RP_BUTTON_URL: &str = "https://mourn.live/register";
 #[derive(Default)]
 struct StayMinimizedState(Mutex<bool>);
 
+/// Latest serializable call state mirrored to the standalone call window.
+/// Kept in Rust so the call window can hydrate even when it finishes loading
+/// after the latest JS event was emitted.
+#[derive(Default)]
+struct CallWindowMirror(Mutex<Option<serde_json::Value>>);
+
+const CALL_WINDOW_COMMANDS: [&str; 6] = ["accept", "decline", "hangup", "mute", "speaker", "dismiss"];
+
+fn ensure_call_window(app: &tauri::AppHandle) -> Result<tauri::WebviewWindow, String> {
+    if let Some(window) = app.get_webview_window("call") {
+        return Ok(window);
+    }
+    // `index.html#/call` resolves against the dev server URL in development and
+    // the bundled tauri:// asset root in production. The native router is hash
+    // based, so the fragment selects the standalone call route.
+    tauri::WebviewWindowBuilder::new(
+        app,
+        "call",
+        tauri::WebviewUrl::App(std::path::PathBuf::from("index.html#/call")),
+    )
+    .title("Mourn Call")
+    .inner_size(360.0, 580.0)
+    .min_inner_size(320.0, 76.0)
+    .decorations(false)
+    .always_on_top(true)
+    .resizable(false)
+    .shadow(true)
+    .visible(false)
+    .center()
+    .build()
+    .map_err(|e| format!("create call window: {e}"))
+}
+
+fn show_call_window(window: &tauri::WebviewWindow) -> Result<(), String> {
+    window
+        .show()
+        .map_err(|e| format!("show call window: {e}"))?;
+    let _ = window.unminimize();
+    let _ = window.set_always_on_top(true);
+    window
+        .set_focus()
+        .map_err(|e| format!("focus call window: {e}"))
+}
+
+#[tauri::command]
+fn open_call_window(
+    app: tauri::AppHandle,
+    store: State<'_, CallWindowMirror>,
+    snapshot: serde_json::Value,
+) -> Result<(), String> {
+    *store
+        .0
+        .lock()
+        .map_err(|e| format!("call window state lock: {e}"))? = Some(snapshot.clone());
+    if let Some(window) = app.get_webview_window("call") {
+        let _ = app.emit_to("call", "call-window-state", snapshot);
+        show_call_window(&window)?;
+        return Ok(());
+    }
+    ensure_call_window(&app)?;
+    Ok(())
+}
+
+#[tauri::command]
+fn update_call_window_state(
+    app: tauri::AppHandle,
+    store: State<'_, CallWindowMirror>,
+    snapshot: serde_json::Value,
+) -> Result<(), String> {
+    *store
+        .0
+        .lock()
+        .map_err(|e| format!("call window state lock: {e}"))? = Some(snapshot.clone());
+    if app.get_webview_window("call").is_some() {
+        let _ = app.emit_to("call", "call-window-state", snapshot);
+    }
+    Ok(())
+}
+
+#[tauri::command]
+fn get_call_window_state(store: State<'_, CallWindowMirror>) -> Result<Option<serde_json::Value>, String> {
+    let guard = store
+        .0
+        .lock()
+        .map_err(|e| format!("call window state lock: {e}"))?;
+    Ok(guard.clone())
+}
+
+#[tauri::command]
+fn call_window_ready(app: tauri::AppHandle) -> Result<(), String> {
+    if let Some(window) = app.get_webview_window("call") {
+        show_call_window(&window)?;
+        let _ = app.emit_to("main", "call-window-ready", true);
+    }
+    Ok(())
+}
+
+#[tauri::command]
+fn set_call_window_compact(app: tauri::AppHandle, compact: bool) -> Result<(), String> {
+    let window = app
+        .get_webview_window("call")
+        .ok_or_else(|| "call window is unavailable".to_string())?;
+    let height = if compact { 96.0 } else { 580.0 };
+    window
+        .set_size(tauri::Size::Logical(tauri::LogicalSize::new(360.0, height)))
+        .map_err(|e| format!("resize call window: {e}"))
+}
+
+#[tauri::command]
+fn call_window_command(app: tauri::AppHandle, action: String) -> Result<(), String> {
+    if !CALL_WINDOW_COMMANDS.contains(&action.as_str()) {
+        return Err("unsupported call window command".to_string());
+    }
+    app.emit_to("main", "call-window-command", action)
+        .map_err(|e| format!("emit call window command: {e}"))
+}
+
+#[tauri::command]
+fn call_window_dismiss(app: tauri::AppHandle) -> Result<(), String> {
+    if let Some(window) = app.get_webview_window("call") {
+        let _ = window.hide();
+    }
+    let _ = app.emit_to("main", "call-window-command", "dismiss");
+    Ok(())
+}
+
+#[tauri::command]
+fn close_call_window(app: tauri::AppHandle) -> Result<(), String> {
+    if let Some(window) = app.get_webview_window("call") {
+        let _ = window.hide();
+    }
+    Ok(())
+}
+
 #[tauri::command]
 fn open_desktop_devtools(window: tauri::WebviewWindow) -> Result<(), &'static str> {
     if window.label() != "main" {
@@ -814,6 +948,14 @@ pub fn run() {
     builder
         .invoke_handler(tauri::generate_handler![
             open_desktop_devtools,
+            open_call_window,
+            update_call_window_state,
+            get_call_window_state,
+            call_window_ready,
+            set_call_window_compact,
+            call_window_command,
+            call_window_dismiss,
+            close_call_window,
             send_to_ghost_engine,
             get_system_status,
             set_hardware_acceleration_preference,
@@ -848,8 +990,21 @@ pub fn run() {
         ])
         .manage(expiry::ExpiryNotifications::default())
         .manage(StayMinimizedState::default())
+        .manage(CallWindowMirror::default())
         .manage(DiscordRpcState::default())
         .on_window_event(|window, event| {
+            if window.label() == "call" {
+                if let tauri::WindowEvent::CloseRequested { api, .. } = event {
+                    api.prevent_close();
+                    let _ = window.hide();
+                    // Closing the call window is a hangup request for the window
+                    // that owns the call engine (and its media).
+                    let _ = window
+                        .app_handle()
+                        .emit_to("main", "call-window-command", "dismiss");
+                }
+                return;
+            }
             if window.label() == "tray-menu" {
                 match event {
                     tauri::WindowEvent::Focused(false) => {

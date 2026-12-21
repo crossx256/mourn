@@ -69,6 +69,10 @@ export default defineRouter(function (/* { store, ssrContext } */) {
 
   // Navigation guard for protected routes
   Router.beforeEach(async (to) => {
+    // The standalone desktop call window renders from IPC state only: it has
+    // no session of its own and must not run auto-login/session refresh.
+    if (to.name === 'call-window') return true;
+
     const authStore = useAuthStore();
 
     // The Vault/messaging surface exists only inside a native shell (Tauri

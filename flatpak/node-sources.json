@@ -863,6 +863,14 @@
     "type": "archive",
     "archive-type": "tar-gzip",
     "strip-components": 1,
+    "url": "https://registry.npmjs.org/@oxc-project/types/-/types-0.163.0.tgz",
+    "sha512": "aa1ae75ff09a01ee619837f345e5a96627c9ee127b85f4780a1b03177e791a3ca8400263076c17cb9685bc9aa9342bb5b047af50ee3944497b260b45d57fb2f3",
+    "dest": "node_modules/@rolldown/binding-wasm32-wasi/node_modules/@oxc-project/types"
+  },
+  {
+    "type": "archive",
+    "archive-type": "tar-gzip",
+    "strip-components": 1,
     "url": "https://registry.npmjs.org/@rolldown/pluginutils/-/pluginutils-1.0.1.tgz",
     "sha512": "da3f5b1ade4987c863faf3ed8333ed97bda3d324711c0cae9a8a3a4cd7c08ec2c1d3852da52bcf6cf703701331cfb9fef42601d1cd46c501716118368e29aa1b",
     "dest": "node_modules/@rolldown/pluginutils"
@@ -1299,8 +1307,8 @@
     "type": "archive",
     "archive-type": "tar-gzip",
     "strip-components": 1,
-    "url": "https://registry.npmjs.org/minimatch/-/minimatch-11.0.9.tgz",
-    "sha512": "2821647f28ea7ab3654acb6396120635720a64603fe8ee15e1196167e0ecafadb548f3f0d26ce5ca913d0fd64ea0f89579f1c80fe8fbfd7b8c325a9f0ff17ad1",
+    "url": "https://registry.npmjs.org/minimatch/-/minimatch-11.0.10.tgz",
+    "sha512": "2f7fdc8e143913a95fb74542a7fda63b721cef8467bad2b2debcfb886c29ffac3584a70edbada0dab6df69c172c3a7818a0e4e748d27bb93e9b80d3f590b3d4f",
     "dest": "node_modules/@typescript-eslint/typescript-estree/node_modules/minimatch"
   },
   {
@@ -2251,8 +2259,8 @@
     "type": "archive",
     "archive-type": "tar-gzip",
     "strip-components": 1,
-    "url": "https://registry.npmjs.org/cross-spawn/-/cross-spawn-7.0.6.tgz",
-    "sha512": "b95d903963f69d6ceccb668ca7c69189b862f5d9731791e0879487681f4e893184c834e2249cb1d2ecb9d505ddc966ed00736e6b85c9cd429c6b73b3294777bc",
+    "url": "https://registry.npmjs.org/cross-spawn/-/cross-spawn-7.1.2.tgz",
+    "sha512": "f013cadabfac2960bcb038a74702f0ac532ada55d3041c33618101f4b882ce77ccbab3a2e053af41f96add738b186f873dd3125697be93fb3debe02d0c43a03e",
     "dest": "node_modules/cross-spawn"
   },
   {
@@ -2387,8 +2395,8 @@
     "type": "archive",
     "archive-type": "tar-gzip",
     "strip-components": 1,
-    "url": "https://registry.npmjs.org/dompurify/-/dompurify-3.4.17.tgz",
-    "sha512": "07fa52958547439f24a88483ff20e3b89d727f3237e26d60178940a1dd9bc1246188de0ae429771fc01fee1a81d8f9932fdd75b5d12e7679d79f9167851a33d3",
+    "url": "https://registry.npmjs.org/dompurify/-/dompurify-3.5.2.tgz",
+    "sha512": "46fac9b82ebabeb8688fea97eca24233c6f8f37d566246afd0d6a4459867013dbcdc22016137e5f3bc0092a3baafd38f2890e868d70c7b13504480d6f786b33a",
     "dest": "node_modules/dompurify"
   },
   {
@@ -4123,8 +4131,8 @@
     "type": "archive",
     "archive-type": "tar-gzip",
     "strip-components": 1,
-    "url": "https://registry.npmjs.org/semver/-/semver-7.8.5.tgz",
-    "sha512": "63bfca0ec6fc2e3a28669c1aa86cae94ee8342592c8029dc7211c693eb19218e1206f52870c044147e54af57c8e1d57e26f974c3a723bee71a222e34a6e462a0",
+    "url": "https://registry.npmjs.org/semver/-/semver-7.8.6.tgz",
+    "sha512": "f65a52494e0c972de6aedaeec0bb3578b2bafa0cdbcea78117044d8c88c4fbd2ee0e959d61cb6b4254377a3d489608bb8249e9b134673e82cff03a421ea1c827",
     "dest": "node_modules/semver"
   },
   {
@@ -4363,8 +4371,8 @@
     "type": "archive",
     "archive-type": "tar-gzip",
     "strip-components": 1,
-    "url": "https://registry.npmjs.org/terser/-/terser-5.51.2.tgz",
-    "sha512": "6d69e348db1c9ae23e189cdee99ba99c73fc1bf71372c245f9b5c279092793648742c81b3499cbaea887f636765b84933d55c7da60ca2915f78b03e173d0a7fd",
+    "url": "https://registry.npmjs.org/terser/-/terser-5.51.4.tgz",
+    "sha512": "54f8b50a40ef0962c6515213a1cb4d046f8d7476d25f038f8c7267437a5d0745e49da95d9c8efac1290014e1b157665d93338fe5dea0a50e5ce7c5ef0e0851bf",
     "dest": "node_modules/terser"
   },
   {
@@ -4683,8 +4691,8 @@
     "type": "archive",
     "archive-type": "tar-gzip",
     "strip-components": 1,
-    "url": "https://registry.npmjs.org/vite/-/vite-8.3.5.tgz",
-    "sha512": "cf56298e2789f60d1e6d3990a4b06ffe8abd13717d10894e7beecb6a15bc4ab1372d3886dee7414545d03a56173fd6fe202daada9847795c63f711a5c37e0e11",
+    "url": "https://registry.npmjs.org/vite/-/vite-8.4.5.tgz",
+    "sha512": "0f5a411a602abee604570f73dd52be3ba7c97c1c2be7f0bc0c5a3ba1396cefdcb481fde52f25c8d731a7f13d6640c7a766d75c48fb6c07a6a0d15b17dec2c084",
     "dest": "node_modules/vite"
   },
   {
@@ -4710,6 +4718,74 @@
     "url": "https://registry.npmjs.org/readdirp/-/readdirp-4.1.2.tgz",
     "sha512": "18387090b7f2c162f6b3abc48f286b8be79799f1fa8f52fb244dbb5a1a8b798ce887f0370c16981848f61ff1c56429ff90c7e29bbdc55f11094f0d3a5adc50c2",
     "dest": "node_modules/vite-plugin-checker/node_modules/chokidar/node_modules/readdirp"
+  },
+  {
+    "type": "archive",
+    "archive-type": "tar-gzip",
+    "strip-components": 1,
+    "url": "https://registry.npmjs.org/postcss/-/postcss-8.5.35.tgz",
+    "sha512": "05c3b60084eb99c2cc4fd13a78f31e3c5d9bf3320eddb0d0af07288e7099167709d15e5c7484d2d3d4ce493ee68f5c26fe508230f9b0918517de4639cdd2e27c",
+    "dest": "node_modules/vite/node_modules/postcss"
+  },
+  {
+    "type": "archive",
+    "archive-type": "tar-gzip",
+    "strip-components": 1,
+    "url": "https://registry.npmjs.org/rolldown/-/rolldown-1.5.1.tgz",
+    "sha512": "296cadd137d82a685d9c6424d7e7d74f6296ac7e9bc1d04bde16d4938a2bda103934ede955a292638f74e42c339ed662d695c8a7db5c28d6b3be2aa59b4240c1",
+    "dest": "node_modules/vite/node_modules/rolldown"
+  },
+  {
+    "type": "archive",
+    "archive-type": "tar-gzip",
+    "strip-components": 1,
+    "url": "https://registry.npmjs.org/@oxc-project/types/-/types-0.163.0.tgz",
+    "sha512": "aa1ae75ff09a01ee619837f345e5a96627c9ee127b85f4780a1b03177e791a3ca8400263076c17cb9685bc9aa9342bb5b047af50ee3944497b260b45d57fb2f3",
+    "dest": "node_modules/vite/node_modules/rolldown/node_modules/@oxc-project/types"
+  },
+  {
+    "type": "archive",
+    "archive-type": "tar-gzip",
+    "strip-components": 1,
+    "url": "https://registry.npmjs.org/@rolldown/binding-linux-arm64-gnu/-/binding-linux-arm64-gnu-1.5.1.tgz",
+    "sha512": "bef9beb157d876796f392e1d9f041c6dbd3bdd4a1f2974ffcca91ec577cea68d49bd87cb8d0672a5f42828d2c29ae7edd7e4f8baf70dbe624a5403e8c768176d",
+    "dest": "node_modules/vite/node_modules/rolldown/node_modules/@rolldown/binding-linux-arm64-gnu",
+    "only-arches": [
+      "aarch64"
+    ]
+  },
+  {
+    "type": "archive",
+    "archive-type": "tar-gzip",
+    "strip-components": 1,
+    "url": "https://registry.npmjs.org/@rolldown/binding-linux-arm64-musl/-/binding-linux-arm64-musl-1.5.1.tgz",
+    "sha512": "25281bf23e10816ae0cbb8c06a1c978bdaf30ceecd05655c52cb905e6f83ec40cc8a2dba9a65333e01dd107907b928a844f32bdbde33630ea513b6e204cef4c1",
+    "dest": "node_modules/vite/node_modules/rolldown/node_modules/@rolldown/binding-linux-arm64-musl",
+    "only-arches": [
+      "aarch64"
+    ]
+  },
+  {
+    "type": "archive",
+    "archive-type": "tar-gzip",
+    "strip-components": 1,
+    "url": "https://registry.npmjs.org/@rolldown/binding-linux-x64-gnu/-/binding-linux-x64-gnu-1.5.1.tgz",
+    "sha512": "cb3052df37b35b624dcf6afbc9a30d69f7b903a6c9f939e8fd968a3ec34317a2a8728afb2a6f87a26f8e04ec34d05c2dc1f153eddd2e2254feed2f324fe0f8e5",
+    "dest": "node_modules/vite/node_modules/rolldown/node_modules/@rolldown/binding-linux-x64-gnu",
+    "only-arches": [
+      "x86_64"
+    ]
+  },
+  {
+    "type": "archive",
+    "archive-type": "tar-gzip",
+    "strip-components": 1,
+    "url": "https://registry.npmjs.org/@rolldown/binding-linux-x64-musl/-/binding-linux-x64-musl-1.5.1.tgz",
+    "sha512": "91d8d542331c6b5ed84083410017e003c5538c3f93f7d0c4b48aaf45f6fb4523aeccdbb52f45fb4aa3c9d39b80564317f54dd375d7d607874688184dc19a358e",
+    "dest": "node_modules/vite/node_modules/rolldown/node_modules/@rolldown/binding-linux-x64-musl",
+    "only-arches": [
+      "x86_64"
+    ]
   },
   {
     "type": "archive",
@@ -4827,8 +4903,8 @@
     "type": "archive",
     "archive-type": "tar-gzip",
     "strip-components": 1,
-    "url": "https://registry.npmjs.org/ws/-/ws-8.22.0.tgz",
-    "sha512": "61d82073df3bf913b40275ad67fed6abd16d36f72b2f56ff44ed2e77d9968d43e00ebb00030412179d6c9b6866d57a1f6d4ff88e4a4612c2c5b1967153ed433a",
+    "url": "https://registry.npmjs.org/ws/-/ws-8.23.4.tgz",
+    "sha512": "7c2bc15bde74b023d0771b7d867c4cbc135f12ea155feca85f8ec07c557596b3641f65156b9d5e93d338e0c6cd62a27cc8be9a901dc935dcd26068de0efdc333",
     "dest": "node_modules/ws"
   },
   {

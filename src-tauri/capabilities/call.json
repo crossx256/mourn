@@ -1,0 +1,16 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "call",
+  "description": "Standalone desktop call window: IPC view/control surface only",
+  "windows": ["call"],
+  "permissions": [
+    "core:default",
+    "core:window:allow-start-dragging",
+    "core:window:allow-set-focus",
+    "allow-call-window-command",
+    "allow-call-window-dismiss",
+    "allow-call-window-ready",
+    "allow-get-call-window-state",
+    "allow-set-call-window-compact"
+  ]
+}

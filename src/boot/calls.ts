@@ -1,6 +1,6 @@
 import { defineBoot } from '#q-app';
 import { watch } from 'vue';
-import { isNativeBuild } from 'src/utils/platform';
+import { isCallWindowLocation, isNativeBuild } from 'src/utils/platform';
 import { useAuthStore } from 'src/stores/auth';
 import { useVaultStore } from 'src/stores/vault';
 import { useLinksStore } from 'src/stores/links';
@@ -224,5 +224,6 @@ export function installCalls() {
 
 export default defineBoot(() => {
   if (import.meta.env.QUASAR_SERVER || !isNativeBuild) return;
+  if (isCallWindowLocation()) return;
   installCalls();
 });

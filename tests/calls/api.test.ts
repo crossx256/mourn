@@ -23,7 +23,13 @@ describe('voice REST contract', () => {
     expect(get).toHaveBeenCalledWith('/api/v1/calls/ice', { params: { callId: 'call-test' } });
   });
   it('passes opaque history cursors without interpreting them as dates', async () => {
-    await callsApi.history('opaque-cursor');
-    expect(get).toHaveBeenCalledWith('/api/v1/calls/history', { params: { before: 'opaque-cursor', limit: '50' } });
+    await callsApi.history({ before: 'opaque-cursor' });
+    expect(get).toHaveBeenCalledWith('/api/v1/calls/history', { params: { limit: '50', before: 'opaque-cursor' } });
+  });
+  it('scopes call history to a conversation when linkId is supplied', async () => {
+    await callsApi.history({ linkId: '9f1c2d3e-4a5b-4c6d-8e7f-0a1b2c3d4e5f' });
+    expect(get).toHaveBeenCalledWith('/api/v1/calls/history', {
+      params: { limit: '50', linkId: '9f1c2d3e-4a5b-4c6d-8e7f-0a1b2c3d4e5f' },
+    });
   });
 });

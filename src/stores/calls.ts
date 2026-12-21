@@ -31,6 +31,8 @@ export const useCallsStore = defineStore('calls', () => {
   const startupComplete = ref(false);
   const error = ref<string | null>(null);
   const history = shallowRef<ServerCall[]>([]);
+  const linkHistory = shallowRef<Record<string, ServerCall[]>>({});
+  const linkHistoryStatus = shallowRef<Record<string, 'idle' | 'loading' | 'ready' | 'error'>>({});
   const hasMore = ref(false);
   const loading = ref(false);
   const muted = ref(false);
@@ -81,6 +83,7 @@ export const useCallsStore = defineStore('calls', () => {
   }
   const manager = shallowRef<CallManager | null>(null);
   let cursor: string | null = null;
+  const linkHistoryRequests = new Map<string, number>();
   let epoch = 0;
   let loadingEpoch = 0;
   let accountId = '';
@@ -189,6 +192,28 @@ export const useCallsStore = defineStore('calls', () => {
         }
         state.value = nextState;
         call.value = nextCall;
+        if (
+          nextState.phase === 'ENDED' &&
+          nextCall &&
+          linkHistoryStatus.value[nextCall.linkId]
+        ) {
+          const terminalState: ServerCallState =
+            nextState.reason === 'declined' ? 'DECLINED' :
+            nextState.reason === 'busy' ? 'BUSY' :
+            nextState.reason === 'timeout' ? 'MISSED' :
+            nextState.reason === 'cancelled' ? 'CANCELLED' :
+            nextState.reason === 'failed' ? 'FAILED' : 'ENDED';
+          mergeLinkCalls(nextCall.linkId, {
+            ...nextCall,
+            state: terminalState,
+            endReason: nextState.reason ?? null,
+            endedAt: nextCall.endedAt ?? new Date().toISOString(),
+          });
+          const linkId = nextCall.linkId;
+          setTimeout(() => {
+            if (current === epoch && linkHistoryStatus.value[linkId]) void loadLinkHistory(linkId, true);
+          }, 900);
+        }
         if (!android) return;
         if (nextState.phase === 'RINGING' && nextCall && notifiedId !== nextCall.id) {
           notifiedId = nextCall.id;
@@ -323,7 +348,7 @@ export const useCallsStore = defineStore('calls', () => {
     const current = epoch;
     const request = ++loadingEpoch;
     try {
-      const page = await callsApi.history(reset ? undefined : (cursor ?? undefined));
+      const page = await callsApi.history(reset || !cursor ? undefined : { before: cursor });
       if (current !== epoch || request !== loadingEpoch) return;
       const rows = reset ? [] : history.value;
       history.value = [...new Map([...rows, ...page.calls].map((row) => [row.id, row])).values()];
@@ -335,6 +360,31 @@ export const useCallsStore = defineStore('calls', () => {
       if (current === epoch && request === loadingEpoch) loading.value = false;
     }
   }
+  function mergeLinkCalls(linkId: string, row: ServerCall) {
+    const existing = linkHistory.value[linkId] ?? [];
+    const next = [row, ...existing.filter((item) => item.id !== row.id)].sort(
+      (a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt) || b.id.localeCompare(a.id),
+    );
+    linkHistory.value = { ...linkHistory.value, [linkId]: next };
+  }
+  async function loadLinkHistory(linkId: string, force = false) {
+    if (!linkId || !accountId) return;
+    const status = linkHistoryStatus.value[linkId];
+    if (!force && (status === 'ready' || status === 'loading')) return;
+    const current = epoch;
+    const request = (linkHistoryRequests.get(linkId) ?? 0) + 1;
+    linkHistoryRequests.set(linkId, request);
+    linkHistoryStatus.value = { ...linkHistoryStatus.value, [linkId]: 'loading' };
+    try {
+      const page = await callsApi.history({ linkId });
+      if (current !== epoch || request !== linkHistoryRequests.get(linkId)) return;
+      linkHistory.value = { ...linkHistory.value, [linkId]: page.calls };
+      linkHistoryStatus.value = { ...linkHistoryStatus.value, [linkId]: 'ready' };
+    } catch {
+      if (current === epoch && request === linkHistoryRequests.get(linkId))
+        linkHistoryStatus.value = { ...linkHistoryStatus.value, [linkId]: 'error' };
+    }
+  }
   async function clearHistory(id?: string) {
     const current = epoch;
     await run(async () => {
@@ -343,6 +393,17 @@ export const useCallsStore = defineStore('calls', () => {
       // Read the authoritative target, not just an optimistic deletion.
       loadingEpoch++;
       loading.value = false;
+      if (id) {
+        const next: Record<string, ServerCall[]> = {};
+        for (const [key, rows] of Object.entries(linkHistory.value)) {
+          next[key] = rows.filter((row) => row.id !== id);
+        }
+        linkHistory.value = next;
+      } else {
+        linkHistory.value = {};
+        linkHistoryStatus.value = {};
+        linkHistoryRequests.clear();
+      }
       await loadHistory(true);
     });
   }
@@ -391,6 +452,9 @@ export const useCallsStore = defineStore('calls', () => {
     state.value = { phase: 'IDLE' };
     call.value = null;
     history.value = [];
+    linkHistory.value = {};
+    linkHistoryStatus.value = {};
+    linkHistoryRequests.clear();
     cursor = null;
     hasMore.value = false;
     loading.value = false;
@@ -429,6 +493,8 @@ export const useCallsStore = defineStore('calls', () => {
     supported,
     error,
     history,
+    linkHistory,
+    linkHistoryStatus,
     hasMore,
     loading,
     muted,
@@ -462,6 +528,7 @@ export const useCallsStore = defineStore('calls', () => {
     receiveIncoming,
     receiveState,
     loadHistory,
+    loadLinkHistory,
     clearHistory,
     setAlwaysRelay,
     toggleMute,

@@ -41,6 +41,13 @@ const renderer = Vue.createRenderer<Node, Node>({
   remove: n => { if (n.parent) n.parent.children = n.parent.children.filter(x => x !== n); },
 });
 const unmounts: Array<() => void> = [];
+function mountWithProps(file: string, props: Record<string, unknown>) {
+  const root = node('root'); const app = renderer.createApp(Vue.defineComponent({ render: () => Vue.h(component(file), props) }));
+  app.directive('close-popup', {});
+  for (const name of ['QPage', 'QBtn', 'QIcon', 'QList', 'QItem', 'QItemSection', 'QItemLabel', 'QSeparator', 'QSpinner', 'QToggle', 'QTooltip', 'QSelect', 'QMenu'])
+    app.component(name, Vue.defineComponent({ setup: (_, { attrs, slots }) => () => Vue.h(name, attrs, slots.default?.()) }));
+  app.mount(root); unmounts.push(() => app.unmount()); return root;
+}
 function mount(file: string) {
   const root = node('root'); const app = renderer.createApp(component(file));
   app.directive('close-popup', {});
@@ -138,5 +145,33 @@ describe('call UI regressions', () => {
     expect(calls.clearHistory).toHaveBeenCalledTimes(1);
     expect(find(root, n => n.props.label === 'Clear log')[0]?.props.disable).toBe(true);
     finish(); await Vue.nextTick();
+  });
+  it('renders inline chat call rows with direction, duration and a redial action', async () => {
+    const callBack = vi.fn();
+    const endedAt = '2026-12-21T01:02:42Z';
+    const missed = {
+      id: 'call-missed', linkId: 'link', callerId: 'peer', calleeId: 'me', state: 'MISSED',
+      endReason: 'timeout', createdAt: '2026-12-21T01:00:00Z', endedAt: '2026-12-21T01:00:00Z',
+      answeredAt: null,
+    };
+    const connected = {
+      id: 'call-connected', linkId: 'link', callerId: 'me', calleeId: 'peer', state: 'ENDED',
+      endReason: 'normal', createdAt: '2026-12-21T01:02:00Z', answeredAt: '2026-12-21T01:02:00Z', endedAt,
+    };
+    const root = mountWithProps('components/calls/ChatCallRow.vue', {
+      call: missed, time: '01:00', callable: true, disabled: false, onCallBack: callBack,
+    });
+    expect(text(root)).toContain('Missed voice call');
+    expect(find(root, n => n.type === 'button' && String(n.props.class).includes('is-missed'))).toHaveLength(1);
+    await find(root, n => n.type === 'button')[0]!.props.onClick();
+    expect(callBack).toHaveBeenCalledTimes(1);
+    const connectedRoot = mountWithProps('components/calls/ChatCallRow.vue', {
+      call: connected, time: '01:02', callable: true, disabled: false,
+    });
+    expect(text(connectedRoot)).toContain('Outgoing voice call · 0:42');
+    const disabledRoot = mountWithProps('components/calls/ChatCallRow.vue', {
+      call: missed, time: '01:00', callable: false, disabled: false,
+    });
+    expect(find(disabledRoot, n => n.type === 'button')[0]?.props.disabled).toBe(true);
   });
 });

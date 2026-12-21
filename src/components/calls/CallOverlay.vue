@@ -2,7 +2,7 @@
   <aside
     v-if="calls.busy || (calls.state.phase === 'ENDED' && !dismissed)"
     class="call-overlay"
-    :class="{ 'call-overlay--mini': minimized, 'is-incoming': calls.state.phase === 'RINGING' }"
+    :class="{ 'call-overlay--mini': minimized, 'is-incoming': calls.state.phase === 'RINGING', 'call-overlay--hidden': hidden }"
     role="dialog"
     aria-label="Voice call"
     :aria-modal="!minimized"
@@ -158,6 +158,9 @@ import { useAuthStore } from 'src/stores/auth';
 import { endLabel, callDuration } from 'src/components/calls/presentation';
 
 const calls = useCallsStore();
+// Kept mounted while the standalone desktop call window owns the visuals so
+// ringtone/ringback/vibration watchers still run in the main window.
+defineProps<{ hidden?: boolean }>();
 const links = useLinksStore();
 const auth = useAuthStore();
 const dismissed = ref(false);
@@ -336,6 +339,9 @@ watch(
   border: 1px solid rgb(var(--m-border-rgb));
   box-shadow: 0 8px 32px rgb(var(--m-bg-rgb) / 0.3);
   font-family: monospace;
+}
+.call-overlay--hidden {
+  display: none;
 }
 .call-overlay:not(.call-overlay--mini) {
   inset: 0;

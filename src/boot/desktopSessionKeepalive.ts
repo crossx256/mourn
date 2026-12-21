@@ -7,14 +7,14 @@
 import { defineBoot } from '#q-app';
 import { api } from 'boot/axios';
 import { useAuthStore } from 'src/stores/auth';
-import { isNativeShellActive, isTauriRuntime } from 'src/utils/platform';
+import { isCallWindowLocation, isNativeShellActive, isTauriRuntime } from 'src/utils/platform';
 import { isSessionAuthFailure } from 'src/utils/apiAuthFailure';
 import { captureAccountOperation } from 'src/utils/accountLifecycle';
 
 const HEARTBEAT_INTERVAL_MS = 5 * 60 * 1000; // 5 minutes
 
 export default defineBoot(({ router }) => {
-  if (!isNativeShellActive()) return;
+  if (!isNativeShellActive() || isCallWindowLocation()) return;
 
   const authStore = useAuthStore();
   const desktop = isTauriRuntime();

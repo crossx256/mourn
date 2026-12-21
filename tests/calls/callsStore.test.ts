@@ -239,4 +239,17 @@ describe('calls store lifecycle', () => {
     store.toggleMute();
     expect(f.media.setMuted).toHaveBeenLastCalledWith(false);
   });
+  it('loads call history scoped to a conversation and appends the ended call optimistically', async () => {
+    await store.initialize('me', 'local');
+    f.api.history.mockResolvedValueOnce({ calls: [], nextCursor: null, hasMore: false });
+    await store.loadLinkHistory('link');
+    expect(f.api.history).toHaveBeenCalledWith({ linkId: 'link' });
+    expect(store.linkHistoryStatus.link).toBe('ready');
+    await store.receiveIncoming('call');
+    await store.decline();
+    expect(store.linkHistory.link?.map((row) => row.id)).toContain('call');
+    expect(store.linkHistory.link?.[0]).toMatchObject({ state: 'DECLINED', endReason: 'declined' });
+    await store.destroy();
+    expect(store.linkHistory).toEqual({});
+  });
 });

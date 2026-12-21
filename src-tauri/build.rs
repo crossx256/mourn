@@ -1,10 +1,20 @@
 fn main() {
     println!("cargo:rerun-if-changed=capabilities/default.json");
     println!("cargo:rerun-if-changed=capabilities/tray.json");
+    println!("cargo:rerun-if-changed=capabilities/call.json");
     // Application handlers are not scoped by a window capability unless they
     // participate in the application ACL. Do not omit new handlers here.
     tauri_build::try_build(tauri_build::Attributes::new().app_manifest(
         tauri_build::AppManifest::new().commands(&[
+            "open_desktop_devtools",
+            "open_call_window",
+            "update_call_window_state",
+            "get_call_window_state",
+            "call_window_ready",
+            "set_call_window_compact",
+            "call_window_command",
+            "call_window_dismiss",
+            "close_call_window",
             "send_to_ghost_engine",
             "get_system_status",
             "set_hardware_acceleration_preference",

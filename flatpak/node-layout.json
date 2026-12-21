@@ -1024,6 +1024,16 @@
       ]
     },
     {
+      "path": "node_modules/@rolldown/binding-wasm32-wasi/node_modules/@oxc-project/types",
+      "name": "@oxc-project/types",
+      "version": "0.163.0",
+      "bin": {},
+      "arches": [
+        "x86_64",
+        "aarch64"
+      ]
+    },
+    {
       "path": "node_modules/@rolldown/pluginutils",
       "name": "@rolldown/pluginutils",
       "version": "1.0.1",
@@ -1554,7 +1564,7 @@
     {
       "path": "node_modules/@typescript-eslint/typescript-estree/node_modules/minimatch",
       "name": "minimatch",
-      "version": "11.0.9",
+      "version": "11.0.10",
       "bin": {},
       "arches": [
         "x86_64",
@@ -2758,7 +2768,7 @@
     {
       "path": "node_modules/cross-spawn",
       "name": "cross-spawn",
-      "version": "7.0.6",
+      "version": "7.1.2",
       "bin": {},
       "arches": [
         "x86_64",
@@ -2932,7 +2942,7 @@
     {
       "path": "node_modules/dompurify",
       "name": "dompurify",
-      "version": "3.4.17",
+      "version": "3.5.2",
       "bin": {},
       "arches": [
         "x86_64",
@@ -5094,7 +5104,7 @@
     {
       "path": "node_modules/semver",
       "name": "semver",
-      "version": "7.8.5",
+      "version": "7.8.6",
       "bin": {
         "semver": "bin/semver.js"
       },
@@ -5398,7 +5408,7 @@
     {
       "path": "node_modules/terser",
       "name": "terser",
-      "version": "5.51.2",
+      "version": "5.51.4",
       "bin": {
         "terser": "bin/terser"
       },
@@ -5805,7 +5815,7 @@
     {
       "path": "node_modules/vite",
       "name": "vite",
-      "version": "8.3.5",
+      "version": "8.4.5",
       "bin": {
         "vite": "bin/vite.js"
       },
@@ -5842,6 +5852,74 @@
       "arches": [
         "x86_64",
         "aarch64"
+      ]
+    },
+    {
+      "path": "node_modules/vite/node_modules/postcss",
+      "name": "postcss",
+      "version": "8.5.35",
+      "bin": {},
+      "arches": [
+        "x86_64",
+        "aarch64"
+      ]
+    },
+    {
+      "path": "node_modules/vite/node_modules/rolldown",
+      "name": "rolldown",
+      "version": "1.5.1",
+      "bin": {
+        "rolldown": "./bin/cli.mjs"
+      },
+      "arches": [
+        "x86_64",
+        "aarch64"
+      ]
+    },
+    {
+      "path": "node_modules/vite/node_modules/rolldown/node_modules/@oxc-project/types",
+      "name": "@oxc-project/types",
+      "version": "0.163.0",
+      "bin": {},
+      "arches": [
+        "x86_64",
+        "aarch64"
+      ]
+    },
+    {
+      "path": "node_modules/vite/node_modules/rolldown/node_modules/@rolldown/binding-linux-arm64-gnu",
+      "name": "@rolldown/binding-linux-arm64-gnu",
+      "version": "1.5.1",
+      "bin": {},
+      "arches": [
+        "aarch64"
+      ]
+    },
+    {
+      "path": "node_modules/vite/node_modules/rolldown/node_modules/@rolldown/binding-linux-arm64-musl",
+      "name": "@rolldown/binding-linux-arm64-musl",
+      "version": "1.5.1",
+      "bin": {},
+      "arches": [
+        "aarch64"
+      ]
+    },
+    {
+      "path": "node_modules/vite/node_modules/rolldown/node_modules/@rolldown/binding-linux-x64-gnu",
+      "name": "@rolldown/binding-linux-x64-gnu",
+      "version": "1.5.1",
+      "bin": {},
+      "arches": [
+        "x86_64"
+      ]
+    },
+    {
+      "path": "node_modules/vite/node_modules/rolldown/node_modules/@rolldown/binding-linux-x64-musl",
+      "name": "@rolldown/binding-linux-x64-musl",
+      "version": "1.5.1",
+      "bin": {},
+      "arches": [
+        "x86_64"
       ]
     },
     {
@@ -5995,7 +6073,7 @@
     {
       "path": "node_modules/ws",
       "name": "ws",
-      "version": "8.22.0",
+      "version": "8.23.4",
       "bin": {},
       "arches": [
         "x86_64",

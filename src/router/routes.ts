@@ -1,5 +1,5 @@
 import type { RouteRecordRaw } from 'vue-router';
-import { isNativeBuild } from 'src/utils/platform';
+import { isDesktopBuild, isNativeBuild } from 'src/utils/platform';
 
 // The Vault/messaging surface (`/chains`) is compiled into every NATIVE build
 // (desktop + mobile) and deliberately absent from the public website.
@@ -77,6 +77,16 @@ if (isNativeShellBuild) {
 }
 
 const routes: RouteRecordRaw[] = [
+  ...(isDesktopBuild
+    ? [
+        {
+          path: '/call',
+          name: 'call-window',
+          component: () => import('pages/CallWindowPage.vue'),
+          meta: { ssr: false },
+        } satisfies RouteRecordRaw,
+      ]
+    : []),
   {
     path: '/',
     component: () => import('layouts/MainLayout.vue'),

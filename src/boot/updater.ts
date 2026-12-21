@@ -339,6 +339,10 @@ export default defineBoot(() => {
   if (import.meta.env.QUASAR_SERVER || !isDesktopTauri()) {
     return;
   }
+  // The standalone call window must never schedule an update check.
+  if (/[#/]call$/.test(window.location.hash) || window.location.pathname.replace(/\/+$/, '') === '/call') {
+    return;
+  }
 
   // Dev builds do not register the updater plugin unless explicitly requested.
   // Production desktop builds always check automatically with no end-user env var.

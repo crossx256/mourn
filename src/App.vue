@@ -1,11 +1,15 @@
 <template>
   <div v-if="skipServerRender"></div>
 
+  <template v-else-if="callWindowRoute">
+    <router-view />
+  </template>
+
   <template v-else>
     <TauriTitleBar />
     <DeviceLoginDialog />
     <BackdropLayer />
-    <CallOverlay v-if="isNativeShellBuild" />
+    <CallOverlay v-if="isNativeShellBuild" :hidden="callWindowActive" />
     <router-view />
   </template>
 </template>
@@ -22,25 +26,28 @@ import { useAppSettingsStore } from 'src/stores/appSettings';
 import { useDevicePreferencesStore } from 'src/stores/devicePreferences';
 import { useVaultStore } from 'src/stores/vault';
 import { useDiscordRpc } from 'src/composables/useDiscordRpc';
-import { isNativeBuild } from 'src/utils/platform';
+import { isCallWindowLocation, isNativeBuild } from 'src/utils/platform';
 import { useRoute, useRouter } from 'vue-router';
 import { useQuasar } from 'quasar';
 import TauriTitleBar from 'src/components/TauriTitleBar.vue';
 import DeviceLoginDialog from 'src/components/DeviceLoginDialog.vue';
 import BackdropLayer from 'src/components/theme/BackdropLayer.vue';
 import CallOverlay from 'src/components/calls/CallOverlay.vue';
+import { useDesktopCallWindow } from 'src/composables/useDesktopCallWindow';
 import { installInterfaceHoverSounds } from 'src/utils/interfaceSounds';
 import { createDeveloperShortcut } from 'src/utils/developerShortcut';
 
 const $q = useQuasar();
 const router = useRouter();
 const route = useRoute();
+const callWindowRoute = isCallWindowLocation();
+const { active: callWindowActive } = useDesktopCallWindow();
 const isDesktopBuild = __MOURN_DESKTOP_BUILD__;
 // Vault bootstrap and window-focus tracking apply to BOTH native shells
 // (Tauri desktop + Capacitor mobile). Everything Tauri-specific below
 // (Discord RPC, tray, stay-minimized) stays on isDesktopBuild.
 const isNativeShellBuild = isNativeBuild;
-useDesktopNotifications();
+if (!callWindowRoute) useDesktopNotifications();
 const devicePreferencesStore = useDevicePreferencesStore();
 const appSettingsStore = useAppSettingsStore();
 const { syncDiscordRpc } = useDiscordRpc();
@@ -94,7 +101,10 @@ let stopInterfaceHoverSounds: (() => void) | null = null;
 const handleDeveloperShortcut = createDeveloperShortcut(() => {
   void import('@tauri-apps/api/core')
     .then(({ invoke }) => invoke('open_desktop_devtools'))
-    .catch(() => $q.notify({ type: 'warning', message: 'Developer tools could not be opened.' }));
+    .catch((error: unknown) => {
+      const detail = typeof error === 'string' ? error : error instanceof Error ? error.message : '';
+      $q.notify({ type: 'warning', message: 'Developer tools could not be opened.', caption: detail });
+    });
 });
 const handleNotificationClick = (event: Event) => {
   const linkId = (event as CustomEvent<{ linkId: string }>).detail?.linkId;
@@ -104,7 +114,7 @@ const handleNotificationClick = (event: Event) => {
 
 // Watcher only runs on CLIENT to avoid server errors
 const shouldRunGlobalGlitch = computed(
-  () => import.meta.env.QUASAR_CLIENT && !isProfileRoute.value && !devicePreferencesStore.performanceMode,
+  () => import.meta.env.QUASAR_CLIENT && !isProfileRoute.value && !callWindowRoute && !devicePreferencesStore.performanceMode,
 );
 
 watch(
@@ -127,7 +137,7 @@ const bootstrappedUsers = new Set<string>();
 watch(
   () => route.name,
   (routeName) => {
-    if (!import.meta.env.QUASAR_CLIENT || !isNativeShellBuild) return;
+    if (callWindowRoute || !import.meta.env.QUASAR_CLIENT || !isNativeShellBuild) return;
     if (routeName !== 'messaging') {
       vaultStore.setActiveLink(null);
     }
@@ -138,7 +148,7 @@ watch(
 watch(
   () => [authStore.isLoggedIn, authStore.user?.id] as const,
   async ([isLoggedIn, userId]) => {
-    if (!import.meta.env.QUASAR_CLIENT || !isNativeShellBuild || !isLoggedIn || !userId) {
+    if (callWindowRoute || !import.meta.env.QUASAR_CLIENT || !isNativeShellBuild || !isLoggedIn || !userId) {
       return;
     }
 
@@ -170,6 +180,7 @@ watch(
 );
 
 onMounted(async () => {
+  if (callWindowRoute) return;
   if (import.meta.env.QUASAR_CLIENT) {
     devicePreferencesStore.hydrate();
     appSettingsStore.hydrate();

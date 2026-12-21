@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-call-window-dismiss"
+description = "Enables the call_window_dismiss command without any pre-configured scope."
+commands.allow = ["call_window_dismiss"]
+
+[[permission]]
+identifier = "deny-call-window-dismiss"
+description = "Denies the call_window_dismiss command without any pre-configured scope."
+commands.deny = ["call_window_dismiss"]

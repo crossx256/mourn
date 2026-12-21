@@ -7,7 +7,7 @@ const { auth } = vi.hoisted(() => ({
   auth: { isLoggedIn: true, user: { id: 'alice' }, authOperationGeneration: 1, clearMobileAuthState: vi.fn() },
 }));
 vi.mock('src/stores/auth', () => ({ useAuthStore: () => auth }));
-vi.mock('src/utils/platform', () => ({ isNativeShellActive: () => true, isTauriRuntime: () => true, isMobileBuild: false, isNativeBuild: true }));
+vi.mock('src/utils/platform', () => ({ isNativeShellActive: () => true, isTauriRuntime: () => true, isMobileBuild: false, isNativeBuild: true, isCallWindowLocation: () => false }));
 vi.mock('src/services/mobileAuth', () => ({ isMobileAuthRuntime: () => false }));
 
 const adapter = api.defaults.adapter;

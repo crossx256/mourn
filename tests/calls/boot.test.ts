@@ -6,7 +6,7 @@ const f = vi.hoisted(() => ({ auth: null as any, vault: null as any, links: null
   active: vi.fn(), get: vi.fn(), native: false,
 }));
 vi.mock('#q-app', () => ({ defineBoot: (callback: unknown) => callback }));
-vi.mock('src/utils/platform', () => ({ isNativeBuild: true }));
+vi.mock('src/utils/platform', () => ({ isNativeBuild: true, isCallWindowLocation: () => false }));
 vi.mock('src/stores/auth', () => ({ useAuthStore: () => f.auth }));
 vi.mock('src/stores/vault', () => ({ useVaultStore: () => f.vault }));
 vi.mock('src/stores/links', () => ({ useLinksStore: () => f.links }));

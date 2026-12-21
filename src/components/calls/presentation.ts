@@ -20,3 +20,12 @@ export function historyStatus(call: ServerCall, incoming: boolean): string {
   if (call.endReason) return endLabel(call.endReason, incoming);
   return ({ RINGING: 'Unanswered', ACTIVE: 'In progress', ENDED: 'Call ended', MISSED: incoming ? 'Missed call' : 'No answer', DECLINED: 'Declined', BUSY: 'Busy', CANCELLED: 'Cancelled', FAILED: 'Could not connect' } as Record<string, string>)[call.state] ?? 'Call ended';
 }
+const phaseLabels: Record<string, string> = {
+  IDLE: '', DIALING: 'Calling…', RINGING: 'Incoming voice call', ACCEPTING: 'Accepting…',
+  CONNECTING: 'Connecting…', ACTIVE: 'Connected', RESTARTING: 'Reconnecting…',
+};
+export function callStatusLabel(phase: string, reason: string | null, incoming: boolean, error: string | null = null): string {
+  if (error) return error;
+  if (phase === 'ENDED') return endLabel(reason ?? 'normal', incoming);
+  return phaseLabels[phase] ?? '';
+}
