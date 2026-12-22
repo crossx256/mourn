@@ -2796,18 +2796,6 @@
       ]
     },
     {
-      "path": "node_modules/cssesc",
-      "name": "cssesc",
-      "version": "3.0.0",
-      "bin": {
-        "cssesc": "bin/cssesc"
-      },
-      "arches": [
-        "x86_64",
-        "aarch64"
-      ]
-    },
-    {
       "path": "node_modules/csstype",
       "name": "csstype",
       "version": "3.2.3",
@@ -4730,7 +4718,7 @@
     {
       "path": "node_modules/postcss-selector-parser",
       "name": "postcss-selector-parser",
-      "version": "7.1.7",
+      "version": "7.2.1",
       "bin": {},
       "arches": [
         "x86_64",
