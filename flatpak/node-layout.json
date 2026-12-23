@@ -2394,7 +2394,7 @@
     {
       "path": "node_modules/axios",
       "name": "axios",
-      "version": "1.21.0",
+      "version": "1.23.0",
       "bin": {},
       "arches": [
         "x86_64",
@@ -4791,16 +4791,6 @@
       "path": "node_modules/prettier-linter-helpers",
       "name": "prettier-linter-helpers",
       "version": "1.0.1",
-      "bin": {},
-      "arches": [
-        "x86_64",
-        "aarch64"
-      ]
-    },
-    {
-      "path": "node_modules/proxy-from-env",
-      "name": "proxy-from-env",
-      "version": "2.1.0",
       "bin": {},
       "arches": [
         "x86_64",

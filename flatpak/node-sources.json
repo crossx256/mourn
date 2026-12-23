@@ -1963,8 +1963,8 @@
     "type": "archive",
     "archive-type": "tar-gzip",
     "strip-components": 1,
-    "url": "https://registry.npmjs.org/axios/-/axios-1.21.0.tgz",
-    "sha512": "602cd7301e7743d3d906c87bc8def0b5aa62b7859ea707074b67cff10846b01c52cf962d818a1b57b186956940262f91c5f53bec6413422d8348b5266b8d8460",
+    "url": "https://registry.npmjs.org/axios/-/axios-1.23.0.tgz",
+    "sha512": "4bf7063dff806e0530177254d3fa0630471808a21c3bbb2b1e11cdf98ef683570fff7a64fd2d1aee317ca651178dcf9de10c664ec8662b79bbb6f4989c462e09",
     "dest": "node_modules/axios"
   },
   {
@@ -3874,14 +3874,6 @@
     "url": "https://registry.npmjs.org/prettier-linter-helpers/-/prettier-linter-helpers-1.0.1.tgz",
     "sha512": "4b14e847b3fc6369569affe44f354b0b5b7f1832365868ccc0d84b2c4f6ab47f10d770be6849ae465cc3b2de14a78b3459cf2c17633e279ee207770c2ea7ed7e",
     "dest": "node_modules/prettier-linter-helpers"
-  },
-  {
-    "type": "archive",
-    "archive-type": "tar-gzip",
-    "strip-components": 1,
-    "url": "https://registry.npmjs.org/proxy-from-env/-/proxy-from-env-2.1.0.tgz",
-    "sha512": "709fa81d35b554011af1c26c96099466b73eb2344a8002a5dd9cac7baf8f577f2165efd5e99d784db0ae5dc6a7f45f60865cf842b16bd9cf764cd17cd949181c",
-    "dest": "node_modules/proxy-from-env"
   },
   {
     "type": "archive",
