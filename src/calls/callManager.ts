@@ -11,6 +11,12 @@ import type {
 import { END_REASONS, toEndInputReason } from './codec';
 import type { CallStats } from './media/browserMedia';
 export type QualityReport = Pick<CallStats, 'relayed' | 'qualityBucket'>;
+export function callErrorCode(error: unknown): string {
+  const responseCode = (error as { response?: { data?: { code?: unknown } } } | null)?.response?.data?.code;
+  if (typeof responseCode === 'string' && responseCode) return responseCode;
+  const message = error instanceof Error ? error.message : '';
+  return message || 'UNAVAILABLE';
+}
 
 export interface CallsApi {
   create(linkId: string): Promise<CreateResult>;
@@ -55,6 +61,7 @@ export interface ManagerOptions {
   releaseMedia?(): Promise<void>;
   onEnded?(reason: EndReason): void;
   onStats?(stats: CallStats): void;
+  onError?(code: string): void;
 }
 export class CallManager {
   state: MachineState = initialState;
@@ -429,6 +436,7 @@ export class CallManager {
         await this.effect(effect, generation);
       } catch (error) {
         if (generation !== this.generation) { if (propagateError) throw error; return; }
+        this.options.onError?.(callErrorCode(error));
         if (this.state.phase !== 'IDLE' && this.state.phase !== 'ENDED')
           await this.dispatch({
             type: 'MEDIA_ERROR',
@@ -490,13 +498,15 @@ export class CallManager {
                 : null;
         if (type) void this.dispatch({ type, callId: this.call!.id, attempt });
       },
-      onError: () => {
-        if (current() && this.state.phase !== 'IDLE' && this.state.phase !== 'ENDED')
+      onError: (code: string) => {
+        if (current() && this.state.phase !== 'IDLE' && this.state.phase !== 'ENDED') {
+          this.options.onError?.(code);
           void this.dispatch({
             type: 'MEDIA_ERROR',
             callId: this.call!.id,
             attempt: this.state.attempt,
           });
+        }
       },
     });
     this.media.set(target, media);
@@ -628,7 +638,9 @@ export class CallManager {
           ringRemainingMs: Date.parse(result.call.ringExpiresAt) - Date.now(),
         });
       } catch (e) {
-        if (generation === this.generation)
+        const code = callErrorCode(e);
+        if (generation === this.generation) {
+          this.options.onError?.(code);
           await this.dispatch({
             type: 'CREATE_FAILED',
             code:
@@ -637,6 +649,7 @@ export class CallManager {
                 ? 'PEER_BUSY'
                 : 'UNAVAILABLE',
           });
+        }
       }
       return;
     }
@@ -688,7 +701,8 @@ export class CallManager {
         });
       } catch (error) {
         if (generation !== this.generation || !this.busy) return;
-        const code = (error as { response?: { data?: { code?: string } } }).response?.data?.code;
+        const code = callErrorCode(error);
+        this.options.onError?.(code);
         await this.dispatch({ type: 'CLAIM_FAILED', callId, reason: code === 'ANSWERED_ELSEWHERE' ? 'answered-elsewhere' : 'unavailable' });
       }
       return;

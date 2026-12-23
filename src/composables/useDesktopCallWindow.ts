@@ -6,7 +6,7 @@ import { isCallWindowLocation, isDesktopBuild, isTauriRuntime } from 'src/utils/
 import type { DesktopCallSnapshot } from 'src/calls/desktopWindow';
 
 type InvokeFn = <T = unknown>(cmd: string, args?: Record<string, unknown>) => Promise<T>;
-const OPEN_TIMEOUT_MS = 5000;
+const OPEN_TIMEOUT_MS = 15000;
 const ENDED_LINGER_MS = 1800;
 
 /**
@@ -35,6 +35,7 @@ export function useDesktopCallWindow() {
   let mounted = false;
   let openTimer: ReturnType<typeof setTimeout> | null = null;
   let closeTimer: ReturnType<typeof setTimeout> | null = null;
+  let suppressedCallId: string | null = null;
 
   const snapshot = computed<DesktopCallSnapshot>(() => {
     const call = calls.call;
@@ -105,16 +106,16 @@ export function useDesktopCallWindow() {
     const snap = snapshot.value;
     const busy = snap.phase !== 'IDLE' && snap.phase !== 'ENDED';
     if (busy) {
+      if (suppressedCallId === (snap.callId ?? 'pending')) return;
       clearCloseTimer();
       if (opened) {
-        active.value = true;
+        if (ready) active.value = true;
         await invokeFn('update_call_window_state', { snapshot: snap }).catch(() => {});
         return;
       }
       if (opening) return;
       opening = true;
       available.value = false;
-      active.value = true;
       try {
         await invokeFn('open_call_window', { snapshot: snap });
         opened = true;
@@ -122,11 +123,14 @@ export function useDesktopCallWindow() {
         openTimer = setTimeout(() => {
           if (!ready && mounted) {
             // Native window never reported ready: fall back to the in-app overlay.
+            suppressedCallId = snapshot.value.callId ?? 'pending';
             available.value = true;
+            active.value = false;
             void closeWindow();
           }
         }, OPEN_TIMEOUT_MS);
       } catch {
+        suppressedCallId = snapshot.value.callId ?? 'pending';
         await closeWindow();
       } finally {
         opening = false;
@@ -134,6 +138,11 @@ export function useDesktopCallWindow() {
       return;
     }
     if (snap.phase === 'ENDED' && opened) {
+      if (!ready) {
+        await closeWindow();
+        return;
+      }
+      active.value = true;
       await invokeFn('update_call_window_state', { snapshot: snap }).catch(() => {});
       if (!closeTimer) {
         closeTimer = setTimeout(() => {
@@ -185,6 +194,7 @@ export function useDesktopCallWindow() {
         await event.listen('call-window-ready', () => {
           clearOpenTimer();
           ready = true;
+          active.value = true;
           void syncNow();
         }),
       ];

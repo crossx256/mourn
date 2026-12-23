@@ -4,6 +4,7 @@ use std::collections::HashMap;
 use std::net::TcpStream;
 use std::sync::Mutex;
 use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
+use tauri::webview::{PermissionKind, PermissionResponse};
 use tauri::{Emitter, Manager, PhysicalPosition, Position, State};
 use tauri_plugin_notification::NotificationExt;
 
@@ -89,7 +90,7 @@ fn show_call_window(window: &tauri::WebviewWindow) -> Result<(), String> {
 }
 
 #[tauri::command]
-fn open_call_window(
+async fn open_call_window(
     app: tauri::AppHandle,
     store: State<'_, CallWindowMirror>,
     snapshot: serde_json::Value,
@@ -176,6 +177,33 @@ fn close_call_window(app: tauri::AppHandle) -> Result<(), String> {
         let _ = window.hide();
     }
     Ok(())
+}
+
+#[cfg(target_os = "linux")]
+fn enable_linux_webview_runtime(app: &tauri::AppHandle) {
+    if let Some(window) = app.get_webview_window("main") {
+        let _ = window.with_webview(|webview| {
+            use webkit2gtk::{
+                CookieAcceptPolicy, CookieManagerExt, SettingsExt, WebViewExt, WebsiteDataManagerExt,
+            };
+            let inner = webview.inner();
+            if let Some(settings) = inner.settings() {
+                settings.set_enable_media_stream(true);
+                settings.set_enable_webrtc(true);
+            }
+            // The app runs from tauri://localhost and talks to https://mourn.live.
+            // WebKitGTK treats that as cross-site and its default NoThirdParty
+            // cookie policy drops the session cookie, which makes Vault, messages
+            // and the calls API look unreachable on Linux only. This is a trusted
+            // native shell, not a web page, so admit its first-party session.
+            if let Some(manager) = inner.website_data_manager() {
+                manager.set_itp_enabled(false);
+                if let Some(cookies) = manager.cookie_manager() {
+                    cookies.set_accept_policy(CookieAcceptPolicy::Always);
+                }
+            }
+        });
+    }
 }
 
 #[tauri::command]
@@ -930,7 +958,13 @@ pub fn run() {
         .plugin(tauri_plugin_notification::init())
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_fs::init())
-        .plugin(tauri_plugin_process::init());
+        .plugin(tauri_plugin_process::init())
+        .on_permission_request(|webview, kind| match (webview.label(), kind) {
+            // Voice calls capture the microphone in the main window only; the
+            // standalone call window is a control surface and must not capture.
+            ("main", PermissionKind::Microphone) => PermissionResponse::Allow,
+            _ => PermissionResponse::Default,
+        });
 
     // Release builds always ship with the signed updater plugin enabled.
     // Debug/dev keeps it opt-in so local runs don't require production updater
@@ -1101,6 +1135,8 @@ pub fn run() {
             if let Some(window) = app.get_webview_window("main") {
                 window.set_icon(app_icon.clone())?;
             }
+            #[cfg(target_os = "linux")]
+            enable_linux_webview_runtime(app.handle());
 
             let app_handle = app.handle().clone();
             let tray = TrayIconBuilder::with_id("main")

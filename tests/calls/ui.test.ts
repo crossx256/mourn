@@ -121,13 +121,13 @@ describe('call UI regressions', () => {
   it('never hides incoming answer controls behind a minimized previous call', () => {
     setup({ state: { phase: 'RINGING' }, busy: true, minimized: true });
     const root = mount('components/calls/CallOverlay.vue');
-    expect(find(root, n => n.props.label === 'Accept')).toHaveLength(1);
+    expect(find(root, n => n.props['aria-label'] === 'Accept call')).toHaveLength(1);
     expect(find(root, n => n.props['aria-label'] === 'Minimize call')).toHaveLength(0);
   });
   it('keeps mute unavailable until media is connecting or active', () => {
     setup({ state: { phase: 'DIALING' }, busy: true });
     const root = mount('components/calls/CallOverlay.vue');
-    expect(find(root, n => n.props.label === 'Mute')[0]?.props.disable).toBe(true);
+    expect(find(root, n => n.props['aria-label'] === 'Mute')[0]?.props.disabled).toBe(true);
   });
   it('shows history failure and retry without a misleading empty history', () => {
     setup({ error: 'Could not load call history.' });

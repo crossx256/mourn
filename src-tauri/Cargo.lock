@@ -2486,6 +2486,7 @@ dependencies = [
  "tauri-plugin-updater",
  "tempfile",
  "tokio",
+ "webkit2gtk",
 ]
 
 [[package]]

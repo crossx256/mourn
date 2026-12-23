@@ -9,6 +9,7 @@ import type { CallStats } from 'src/calls/media/browserMedia';
 import { BrowserMedia, browserMediaSupport } from 'src/calls/media/browserMedia';
 import { callsApi } from 'src/calls/api';
 import { AndroidCalls, isAndroidCallsPlatform } from 'src/calls/android';
+import { callErrorMessage } from 'src/components/calls/presentation';
 import { mobilePlatform } from 'src/utils/platform';
 
 // Vault owns encryption and live-only delivery. No offline replay or fallback signalling here.
@@ -180,6 +181,12 @@ export const useCallsStore = defineStore('calls', () => {
           events, 
         }),
       onStats: value => { if (current === epoch) stats.value = value; },
+      onError: code => {
+        if (current === epoch) {
+          error.value = callErrorMessage(code);
+          console.warn('[Calls] call error:', code);
+        }
+      },
       onChange: (nextState, nextCall) => {
         if (current !== epoch) return;
         if (
@@ -280,9 +287,12 @@ export const useCallsStore = defineStore('calls', () => {
     error.value = null;
     try {
       await action();
-    } catch {
-      if (current === epoch)
-        error.value = 'Call unavailable. Check your connection and device permissions.';
+    } catch (cause) {
+      const message = callErrorMessage(cause);
+      if (current === epoch) {
+        error.value = message;
+        console.warn('[Calls] action failed:', message);
+      }
     }
   }
   async function dial(linkId: string) {
