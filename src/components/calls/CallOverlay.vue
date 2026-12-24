@@ -363,9 +363,6 @@ watch(
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   overflow: hidden;
 }
-.call-overlay--hidden {
-  display: none;
-}
 .call-overlay:not(.call-overlay--mini) {
   inset: 0;
   width: 100%;
@@ -379,6 +376,12 @@ watch(
   flex-direction: column;
   justify-content: space-between;
   overflow-y: auto;
+}
+/* Must come after the full-screen rule: the native desktop call window owns
+   the visuals then, and this overlay must stay mounted (ringtone/ringback
+   watchers) while being completely hidden. */
+.call-overlay.call-overlay--hidden {
+  display: none;
 }
 .call-backdrop {
   position: absolute;

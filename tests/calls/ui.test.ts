@@ -113,6 +113,12 @@ describe('call UI regressions', () => {
     expect(text(root)).toContain('Call ended');
     expect(text(root)).not.toContain('max duration');
   });
+  it('hides the in-app call overlay CSS when the native call window is active', () => {
+    const css = readFileSync(new URL('../../src/components/calls/CallOverlay.vue', import.meta.url), 'utf8');
+    expect(css.indexOf('.call-overlay.call-overlay--hidden')).toBeGreaterThan(
+      css.indexOf('.call-overlay:not(.call-overlay--mini)'),
+    );
+  });
   it('does not turn a history fetch error into a global voice dialog', () => {
     setup({ error: 'Could not load call history.' });
     const root = mount('components/calls/CallOverlay.vue');
