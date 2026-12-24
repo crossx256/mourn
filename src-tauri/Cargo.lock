@@ -2458,7 +2458,7 @@ dependencies = [
 
 [[package]]
 name = "mourn-desktop"
-version = "1.5.9"
+version = "1.5.10"
 dependencies = [
  "base64 0.22.1",
  "chrono",
