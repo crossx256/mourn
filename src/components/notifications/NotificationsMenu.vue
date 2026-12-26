@@ -11,6 +11,7 @@
   >
     <div class="notif-menu-shell">
       <div class="notif-menu-head">notifications</div>
+      <div class="notif-divider" />
       <div class="notif-menu-scroll">
         <article v-for="item in store.notifications" :key="item.id" class="notif-item">
           <header>

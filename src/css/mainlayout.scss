@@ -663,8 +663,49 @@ body .master-navigator-drawer {
 .notif-menu-head {
   flex: none;
   padding: var(--sp-3) var(--sp-4);
-  border-bottom: 1px solid var(--dash-border);
   font-weight: 600;
+}
+
+.notif-divider {
+  position: relative;
+  flex: none;
+  height: 1px;
+  overflow: hidden;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgb(var(--m-accent-rgb, 255 0 0) / 0.3) 20%,
+    rgb(var(--m-accent-rgb, 255 0 0) / 0.3) 80%,
+    transparent
+  );
+
+  &::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -40%;
+    width: 40%;
+    height: 100%;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      rgb(var(--m-accent-rgb, 255 0 0) / 0.6),
+      transparent
+    );
+    animation: notifDividerSweep 4s ease-in-out infinite;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &::after {
+      animation: none;
+    }
+  }
+}
+
+@keyframes notifDividerSweep {
+  to {
+    left: 100%;
+  }
 }
 
 .notif-menu-scroll {
