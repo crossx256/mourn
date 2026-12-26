@@ -66,7 +66,8 @@ interface SSRContext {
 const skipServerRender = computed(() => {
   // Returns true only when running on the Node server for a flagged route
   return (
-    import.meta.env.QUASAR_SERVER && ($q as { ssrContext?: SSRContext }).ssrContext?.req?.__skipSsr === true
+    import.meta.env.QUASAR_SERVER &&
+    ($q as { ssrContext?: SSRContext }).ssrContext?.req?.__skipSsr === true
   );
 });
 
@@ -102,19 +103,29 @@ const handleDeveloperShortcut = createDeveloperShortcut(() => {
   void import('@tauri-apps/api/core')
     .then(({ invoke }) => invoke('open_desktop_devtools'))
     .catch((error: unknown) => {
-      const detail = typeof error === 'string' ? error : error instanceof Error ? error.message : '';
-      $q.notify({ type: 'warning', message: 'Developer tools could not be opened.', caption: detail });
+      const detail =
+        typeof error === 'string' ? error : error instanceof Error ? error.message : '';
+      $q.notify({
+        type: 'warning',
+        message: 'developer tools could not be opened',
+        caption: detail,
+      });
     });
 });
 const handleNotificationClick = (event: Event) => {
   const linkId = (event as CustomEvent<{ linkId: string }>).detail?.linkId;
   if (!linkId) return;
-  void router.push({ name: 'messaging', params: { linkId } });
+  vaultStore.setActiveLink(linkId);
+  void router.push({ name: 'chains' });
 };
 
 // Watcher only runs on CLIENT to avoid server errors
 const shouldRunGlobalGlitch = computed(
-  () => import.meta.env.QUASAR_CLIENT && !isProfileRoute.value && !callWindowRoute && !devicePreferencesStore.performanceMode,
+  () =>
+    import.meta.env.QUASAR_CLIENT &&
+    !isProfileRoute.value &&
+    !callWindowRoute &&
+    !devicePreferencesStore.performanceMode,
 );
 
 watch(
@@ -138,7 +149,7 @@ watch(
   () => route.name,
   (routeName) => {
     if (callWindowRoute || !import.meta.env.QUASAR_CLIENT || !isNativeShellBuild) return;
-    if (routeName !== 'messaging') {
+    if (routeName !== 'chains') {
       vaultStore.setActiveLink(null);
     }
   },
@@ -148,7 +159,13 @@ watch(
 watch(
   () => [authStore.isLoggedIn, authStore.user?.id] as const,
   async ([isLoggedIn, userId]) => {
-    if (callWindowRoute || !import.meta.env.QUASAR_CLIENT || !isNativeShellBuild || !isLoggedIn || !userId) {
+    if (
+      callWindowRoute ||
+      !import.meta.env.QUASAR_CLIENT ||
+      !isNativeShellBuild ||
+      !isLoggedIn ||
+      !userId
+    ) {
       return;
     }
 
