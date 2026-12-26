@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { parse } from '@vue/compiler-sfc';
-import { canOfferVoiceCall, showCallNavigation } from '../../src/calls/eligibility';
+import { canOfferVoiceCall } from '../../src/calls/eligibility';
 import type { Link } from '../../src/types/links';
 
 const device = { id: '11111111-1111-4111-8111-111111111111', devicePub: 'ab'.repeat(32), identityPub: 'cd'.repeat(32) };
@@ -13,12 +12,6 @@ const availability = { enabled: true, supported: true, ready: true };
 const now = Date.parse('2026-11-11T00:00:00.000Z');
 
 describe('call entry-point eligibility', () => {
-  it('hides navigation when logged out, on web, or while the server flag is off', () => {
-    expect(showCallNavigation(true, true, true)).toBe(true);
-    expect(showCallNavigation(false, true, true)).toBe(false);
-    expect(showCallNavigation(true, false, true)).toBe(false);
-    expect(showCallNavigation(true, true, false)).toBe(false);
-  });
   it('requires a current participant, enrolled peer and supported ready client', () => {
     expect(canOfferVoiceCall(link, 'alice', availability, now)).toBe(true);
     expect(canOfferVoiceCall(link, 'bob', availability, now)).toBe(false);
@@ -36,11 +29,11 @@ describe('call entry-point eligibility', () => {
     const corrupt = { ...link, receiver: { ...link.receiver, devices: [{ ...device, identityPub: 'bad' }] } };
     expect(canOfferVoiceCall(corrupt, 'alice', availability, now)).toBe(false);
   });
-  it('wires every shell Calls link to flag-aware visibility and keeps the web-only messaging hint independent', () => {
+  it('keeps calls inside the chats, with no section or page of their own', () => {
     const main = readFileSync(new URL('../../src/layouts/MainLayout.vue', import.meta.url), 'utf8');
-    const { descriptor } = parse(main);
-    expect(descriptor.template?.content.match(/to="\/calls"/g)).toHaveLength(2);
-    expect(descriptor.template?.content.match(/v-if="callsVisible"/g)).toHaveLength(2);
+    const routes = readFileSync(new URL('../../src/router/routes.ts', import.meta.url), 'utf8');
+    expect(main).not.toContain('/calls');
+    expect(routes).not.toContain('/calls');
     expect(main).toContain('v-if="!isNativeShell"');
     const messaging = readFileSync(new URL('../../src/pages/MessagingPage.vue', import.meta.url), 'utf8');
     expect(messaging).toContain('v-if="callsStore.enabled"');

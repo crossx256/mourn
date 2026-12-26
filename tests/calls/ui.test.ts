@@ -6,8 +6,6 @@ import ts from 'typescript';
 import * as presentation from '../../src/components/calls/presentation';
 
 let calls: any;
-const push = vi.fn(async (_path: string) => {});
-const setActiveLink = vi.fn();
 const activeChains = [{ id: 'link', senderId: 'me', receiver: { username: 'Peer' } }];
 let confirmed: (() => unknown) | undefined;
 const dialog = vi.fn(() => ({ onOk: (cb: () => unknown) => { confirmed = cb; } }));
@@ -19,13 +17,10 @@ function component(file: string): Vue.Component {
   new Function('require', 'exports', code)((id: string) => {
     if (id === 'vue') return Vue;
     if (id === 'quasar') return { useQuasar: () => ({ dialog, notify: vi.fn() }) };
-    if (id === 'vue-router') return { useRouter: () => ({ push }) };
     if (id === 'src/stores/calls') return { useCallsStore: () => calls };
     if (id === 'src/stores/auth') return { useAuthStore: () => ({ user: { id: 'me' } }) };
     if (id === 'src/stores/links') return { useLinksStore: () => ({ links: activeChains, activeChains }) };
-    if (id === 'src/stores/vault') return { useVaultStore: () => ({ setActiveLink }) };
     if (id === 'src/components/calls/presentation') return presentation;
-    if (id === 'src/components/PageHeader.vue') return { default: Vue.defineComponent({ setup: (_, { slots }) => () => slots.default?.() }) };
     if (id.startsWith('src/components/calls/')) return { default: component(id.slice(4)) };
     throw new Error(`Unexpected import ${id}`);
   }, exports);
@@ -59,29 +54,25 @@ function mount(file: string) {
 const find = (root: Node, predicate: (n: Node) => boolean): Node[] => [ ...(predicate(root) ? [root] : []), ...root.children.flatMap(n => find(n, predicate)) ];
 const text = (root: Node): string => root.text + root.children.map(text).join(' ');
 function setup(overrides: Record<string, any> = {}) {
-  calls = Vue.reactive({ state: { phase: 'IDLE' }, busy: false, call: null, error: null, minimized: false, android: false, enabled: true, supported: true, ready: false, history: [], loading: false, hasMore: false, canCall: true, loadHistory: vi.fn(async () => {}), clearHistory: vi.fn(async () => {}), ...overrides });
+  calls = Vue.reactive({ state: { phase: 'IDLE' }, busy: false, call: null, error: null, minimized: false, android: false, enabled: true, supported: true, ready: false, canCall: true, clearHistory: vi.fn(async () => {}), ...overrides });
 }
 afterEach(() => { unmounts.splice(0).forEach(f => f()); confirmed = undefined; vi.clearAllMocks(); });
 
 describe('call UI regressions', () => {
-  it('opens the actual chain chat from a history row and keeps actions on demand', async () => {
-    setup({ history: [{ id: 'one', linkId: 'link', callerId: 'me', state: 'MISSED', createdAt: new Date().toISOString() }] });
-    const root = mount('pages/CallsPage.vue');
-    await find(root, n => n.type === 'QItem' && n.props.clickable)[0]!.props.onClick();
-    expect(push).toHaveBeenCalledWith('/chains');
-    expect(setActiveLink).toHaveBeenCalledWith('link');
-    expect(find(root, n => n.props['aria-label'] === 'Call contact')).toHaveLength(0);
-    expect(find(root, n => n.props['aria-label'] === 'Call options')).toHaveLength(1);
+  it('counts a call the other side gave up on as missed, but not one answered or declined here', () => {
+    const call = (extra: object) => ({ callerId: 'peer', answeredAt: null, endReason: null, ...extra }) as never;
+    expect(presentation.isMissedCall(call({ state: 'MISSED' }), 'me')).toBe(true);
+    expect(presentation.isMissedCall(call({ state: 'CANCELLED', endReason: 'cancelled' }), 'me')).toBe(true);
+    expect(presentation.isMissedCall(call({ state: 'DECLINED', endReason: 'declined' }), 'me')).toBe(false);
+    expect(presentation.isMissedCall(call({ state: 'ENDED', answeredAt: '2026-12-21T01:00:00Z' }), 'me')).toBe(false);
+    expect(presentation.isMissedCall(call({ state: 'MISSED', callerId: 'me' }), 'me')).toBe(false);
   });
-  it('labels missed history rows by direction and shows the reason for an ended call', () => {
-    const createdAt = new Date().toISOString();
-    setup({ history: [
-      { id: 'incoming', linkId: 'link', callerId: 'peer', state: 'MISSED', endReason: 'timeout', createdAt },
-      { id: 'outgoing', linkId: 'link', callerId: 'me', state: 'MISSED', endReason: 'timeout', createdAt },
-      { id: 'failed', linkId: 'link', callerId: 'me', state: 'ENDED', endReason: 'failed', createdAt },
-    ] });
-    const captions = find(mount('pages/CallsPage.vue'), n => n.type === 'QItemLabel' && 'caption' in n.props).map(text);
-    expect(captions).toEqual([expect.stringContaining('Missed call'), expect.stringContaining('No answer'), expect.stringContaining('Could not connect')]);
+  it('labels outgoing calls by how they ended', () => {
+    const label = (endReason: string) => text(mountWithProps('components/calls/ChatCallRow.vue', {
+      call: { id: 'c', linkId: 'link', callerId: 'me', state: 'ENDED', endReason, createdAt: new Date().toISOString() }, time: '01:00', callable: true,
+    }));
+    expect(label('timeout')).toContain('No answer');
+    expect(label('failed')).toContain('Could not connect');
   });
   it('routes ringtone, vibration and microphone choices through store actions', () => {
     setup({ ringtone: 'system', vibrate: true, microphones: [], micDeviceId: '', setRingtone: vi.fn(), setVibrate: vi.fn(), setMicrophone: vi.fn(), loadMicrophones: vi.fn() });
@@ -120,6 +111,15 @@ describe('call UI regressions', () => {
       css.indexOf('.call-overlay:not(.call-overlay--mini)'),
     );
   });
+  it('draws the overlay and the desktop window with the same call screen', () => {
+    for (const file of ['components/calls/CallOverlay.vue', 'pages/CallWindowPage.vue'])
+      expect(readFileSync(new URL('../../src/' + file, import.meta.url), 'utf8')).toContain('<CallPanel');
+  });
+  it('lets a shrunken window answer or decline', () => {
+    const view = presentation.callSnapshot({ state: { phase: 'RINGING' }, call: null, error: null, stats: null } as never, [], 'me');
+    const root = mountWithProps('components/calls/CallPanel.vue', { view, compact: true });
+    expect(find(root, n => ['Accept call', 'Decline call'].includes(n.props['aria-label']))).toHaveLength(2);
+  });
   it('does not turn a history fetch error into a global voice dialog', () => {
     setup({ error: 'Could not load call history.' });
     const root = mount('components/calls/CallOverlay.vue');
@@ -136,17 +136,11 @@ describe('call UI regressions', () => {
     const root = mount('components/calls/CallOverlay.vue');
     expect(find(root, n => n.props['aria-label'] === 'Mute')[0]?.props.disabled).toBe(true);
   });
-  it('shows history failure and retry without a misleading empty history', () => {
-    setup({ error: 'Could not load call history.' });
-    const root = mount('pages/CallsPage.vue');
-    expect(text(root)).not.toContain('no calls yet');
-    expect(find(root, n => n.props['aria-label'] === 'Retry loading call history')).toHaveLength(1);
-  });
   it('requires confirmation and blocks duplicate history mutations until settled', async () => {
     let finish!: () => void;
-    setup({ history: [{ id: 'one', linkId: 'former', callerId: 'me', state: 'MISSED', createdAt: new Date().toISOString() }], clearHistory: vi.fn(() => new Promise<void>(resolve => { finish = resolve; })) });
-    const root = mount('pages/CallsPage.vue');
-    const clearLog = () => find(root, n => n.type === 'button' && text(n).includes('clear log'))[0]!;
+    setup({ clearHistory: vi.fn(() => new Promise<void>(resolve => { finish = resolve; })) });
+    const root = mount('components/calls/CallSettings.vue');
+    const clearLog = () => find(root, n => n.type === 'button' && text(n).includes('clear'))[0]!;
     const button = clearLog();
     button.props.onClick(); expect(calls.clearHistory).not.toHaveBeenCalled();
     confirmed!(); await Vue.nextTick();
@@ -155,7 +149,7 @@ describe('call UI regressions', () => {
     finish(); await Vue.nextTick();
   });
   it('renders inline chat call rows with direction, duration and a redial action', async () => {
-    const callBack = vi.fn();
+    const callBack = vi.fn(), remove = vi.fn();
     const endedAt = '2026-12-21T01:02:42Z';
     const missed = {
       id: 'call-missed', linkId: 'link', callerId: 'peer', calleeId: 'me', state: 'MISSED',
@@ -167,12 +161,14 @@ describe('call UI regressions', () => {
       endReason: 'normal', createdAt: '2026-12-21T01:02:00Z', answeredAt: '2026-12-21T01:02:00Z', endedAt,
     };
     const root = mountWithProps('components/calls/ChatCallRow.vue', {
-      call: missed, time: '01:00', callable: true, disabled: false, onCallBack: callBack,
+      call: missed, time: '01:00', callable: true, disabled: false, onCallBack: callBack, onRemove: remove,
     });
     expect(text(root)).toContain('Missed voice call');
     expect(find(root, n => n.type === 'button' && String(n.props.class).includes('is-missed'))).toHaveLength(1);
     await find(root, n => n.type === 'button')[0]!.props.onClick();
     expect(callBack).toHaveBeenCalledTimes(1);
+    find(root, n => n.type === 'QItem' && text(n).includes('delete'))[0]!.props.onClick();
+    expect(remove).toHaveBeenCalledTimes(1);
     const connectedRoot = mountWithProps('components/calls/ChatCallRow.vue', {
       call: connected, time: '01:02', callable: true, disabled: false,
     });

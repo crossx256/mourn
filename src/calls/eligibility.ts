@@ -2,10 +2,6 @@ import type { Link } from 'src/types/links';
 import { isUUID } from './codec';
 
 /** UI hints only. The server and encrypted transport repeat authorization. */
-export function showCallNavigation(nativeShell: boolean, loggedIn: boolean, enabled: boolean): boolean {
-  return nativeShell && loggedIn && enabled;
-}
-
 export function canOfferVoiceCall(
   link: Link | null,
   userId: string | undefined,

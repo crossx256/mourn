@@ -1,23 +1,35 @@
 <template>
-  <button
-    type="button"
-    class="chat-call-row"
-    :class="{ 'is-missed': missed, 'is-disabled': disabled }"
-    :disabled="disabled"
-    :aria-label="ariaLabel"
-    @click="emit('call-back')"
-  >
-    <q-icon :name="icon" size="14px" />
-    <span class="chat-call-row__label">{{ label }}</span>
-    <span class="chat-call-row__time">{{ time }}</span>
-  </button>
+  <div class="chat-call-line">
+    <button
+      type="button"
+      class="chat-call-row"
+      :class="{ 'is-missed': missed }"
+      :disabled="disabled"
+      :aria-label="`${label}, call again`"
+      @click="emit('call-back')"
+    >
+      <q-icon :name="icon" size="14px" />
+      <span>{{ label }}</span>
+      <span class="chat-call-row__time">{{ time }}</span>
+    </button>
+    <q-menu context-menu>
+      <q-list>
+        <q-item v-close-popup clickable :disable="disabled" @click="emit('call-back')">
+          <q-item-section>call again</q-item-section>
+        </q-item>
+        <q-item v-close-popup clickable @click="emit('remove')">
+          <q-item-section>delete from my log</q-item-section>
+        </q-item>
+      </q-list>
+    </q-menu>
+  </div>
 </template>
 
 <script setup lang="ts">
 import { computed } from 'vue';
 import { useAuthStore } from 'src/stores/auth';
 import type { ServerCall } from 'src/calls/types';
-import { callDuration, historyStatus } from 'src/components/calls/presentation';
+import { callDuration, historyStatus, isMissedCall } from 'src/components/calls/presentation';
 
 const props = defineProps<{
   call: ServerCall;
@@ -25,14 +37,12 @@ const props = defineProps<{
   callable: boolean;
   disabled?: boolean;
 }>();
-const emit = defineEmits<{ (event: 'call-back'): void }>();
+const emit = defineEmits<{ (event: 'call-back'): void; (event: 'remove'): void }>();
 
 const auth = useAuthStore();
 const myId = computed(() => auth.user?.id ?? '');
 const incoming = computed(() => props.call.callerId !== myId.value);
-const missed = computed(
-  () => incoming.value && (props.call.state === 'MISSED' || props.call.endReason === 'timeout'),
-);
+const missed = computed(() => isMissedCall(props.call, myId.value));
 const icon = computed(() => {
   if (missed.value) return 'mdi-phone-missed';
   return incoming.value ? 'mdi-phone-incoming' : 'mdi-phone-outgoing';
@@ -45,42 +55,43 @@ const label = computed(() => {
   if (!call.endReason && call.state === 'ENDED') return base;
   return `${base} · ${historyStatus(call, incoming.value)}`;
 });
-const ariaLabel = computed(() => (missed.value ? 'Redial missed call' : 'Call again'));
 const disabled = computed(() => !props.callable || props.disabled === true);
 </script>
 
 <style scoped>
+.chat-call-line {
+  align-self: center;
+  margin: var(--sp-2) auto;
+}
 .chat-call-row {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  align-self: center;
-  margin: 6px auto;
-  padding: 4px 10px;
-  border: 1px solid rgb(var(--m-border-rgb));
-  border-radius: 0;
-  background: rgb(var(--m-surface-rgb));
-  color: rgb(var(--m-textMuted-rgb));
-  font-family: var(--font-mono);
+  gap: var(--sp-2);
+  min-height: var(--ctl-h-sm);
+  padding: 0 var(--sp-3);
+  border: 1px solid var(--dash-border);
+  background: var(--dash-panel);
+  color: var(--dash-muted);
   font-size: var(--fs-xs);
-  letter-spacing: var(--ls-tight);
+  text-align: left;
+  text-transform: lowercase;
   cursor: pointer;
 }
 .chat-call-row:hover:not(:disabled) {
-  border-color: rgb(var(--m-borderStrong-rgb));
-  color: rgb(var(--m-text-rgb));
+  border-color: var(--dash-border-hover);
+  color: var(--dash-text);
 }
-.chat-call-row.is-missed {
-  color: rgb(var(--m-danger-rgb));
-  border-color: rgb(var(--m-danger-rgb) / 0.45);
-}
-.chat-call-row.is-disabled {
-  opacity: 0.55;
-  cursor: default;
+/* Only the redial is off, the entry itself is still worth reading. */
+.chat-call-row:disabled {
+  opacity: 1 !important;
+  cursor: default !important;
 }
 .chat-call-row__time {
-  margin-left: 2px;
-  color: rgb(var(--m-textFaint-rgb));
-  font-size: var(--fs-xs);
+  margin-left: var(--sp-2);
+  white-space: nowrap;
+  color: var(--dash-muted);
+}
+.chat-call-row.is-missed {
+  color: var(--dash-error);
 }
 </style>

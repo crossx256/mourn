@@ -60,7 +60,7 @@
                   key: 'chats',
                   label: 'chats',
                   icon: 'mdi-message-text-outline',
-                  badge: unreadChatCount,
+                  badge: unreadChatCount + missedCallCount,
                 },
                 {
                   key: 'suites',
@@ -73,12 +73,6 @@
                   label: 'signals',
                   icon: 'mdi-bell-ring-outline',
                   badge: incomingCount,
-                },
-                {
-                  key: 'calls',
-                  label: 'calls',
-                  icon: 'sym_o_call',
-                  badge: missedCallCount,
                 },
               ]"
               :key="tab.key"
@@ -617,11 +611,6 @@
                   </template>
                 </q-scroll-area>
               </div>
-
-              <!-- CALLS Panel -->
-              <div class="vault-left-body vault-tabs-pane">
-                <CallsList @select="openCallChat" />
-              </div>
             </div>
           </div>
         </aside>
@@ -709,11 +698,9 @@
                   class="vault-icon-btn"
                   :disable="!callsStore.canCall"
                   aria-label="Start voice call"
-                  @click="selectedLink && callsStore.dial(selectedLink.id)"
+                  @click="startCall"
                 >
-                  <q-tooltip class="font-mono text-2xs">{{
-                    callsStore.canCall ? 'Voice call' : 'Voice calls unavailable'
-                  }}</q-tooltip>
+                  <q-tooltip class="font-mono text-2xs">call</q-tooltip>
                 </q-btn>
                 <q-btn
                   v-if="!messageSearchMode"
@@ -1017,7 +1004,8 @@
                     :time="formatDiscordLikeTimestamp(msg.timestamp)"
                     :callable="Boolean(selectedLink && callableLink(selectedLink.id))"
                     :disabled="!callsStore.canCall"
-                    @call-back="redialFromChat"
+                    @call-back="startCall"
+                    @remove="callsStore.clearHistory(msg.call.id)"
                   />
 
                   <div
@@ -3173,7 +3161,6 @@ import { useCallsStore } from 'src/stores/calls';
 import { canOfferVoiceCall } from 'src/calls/eligibility';
 import DialogCard from 'src/components/DialogCard.vue';
 import CallSettings from 'src/components/calls/CallSettings.vue';
-import CallsList from 'src/components/calls/CallsList.vue';
 import ChatCallRow from 'src/components/calls/ChatCallRow.vue';
 import type { ServerCall } from 'src/calls/types';
 const callsStore = useCallsStore();
@@ -3367,7 +3354,7 @@ const messageSearchQuery = ref('');
 const searchResults = ref<VaultMsgView[]>([]);
 const searchCurrentIndex = ref(0);
 
-type MessagingTab = 'chats' | 'suites' | 'signals' | 'calls';
+type MessagingTab = 'chats' | 'suites' | 'signals';
 const activeTab = ref<MessagingTab>('chats');
 const selectedLink = ref<Link | null>(null);
 const showCallButton = computed(() => {
@@ -3381,19 +3368,16 @@ const showCallButton = computed(() => {
     link ? vaultStore.quarantinedDevices[link.id] : undefined,
   );
 });
-const missedCallCount = computed(() => {
-  const me = authStore.user?.id;
-  return callsStore.history.filter(
-    (call) => call.callerId !== me && (call.state === 'MISSED' || call.endReason === 'timeout'),
-  ).length;
-});
 function callableLink(linkId: string): boolean {
   return (linksStore.activeChains as Link[]).some((link) => link.id === linkId);
 }
-function redialFromChat() {
+async function startCall() {
   const link = selectedLink.value;
   if (!link || !callsStore.canCall || !callableLink(link.id)) return;
-  void callsStore.dial(link.id);
+  await callsStore.dial(link.id);
+  // Once it rings, the call screen shows what went wrong. Before that, nothing does.
+  if (callsStore.state.phase === 'IDLE' && callsStore.error)
+    $q.notify({ type: 'negative', message: callsStore.error });
 }
 watch(
   [() => selectedLink.value?.id, () => callsStore.enabled] as const,
@@ -3402,10 +3386,17 @@ watch(
   },
   { immediate: true },
 );
-function openCallChat(linkId: string) {
-  const link = linksStore.links.find((row) => row.id === linkId);
-  if (link) void openChat(link as Link);
-}
+// Missed calls count as seen while their chat is actually on screen.
+watch(
+  () => {
+    const id = selectedLink.value?.id;
+    return id && vaultStore.appFocused ? ([id, callsStore.missedCalls[id] ?? 0] as const) : null;
+  },
+  (open) => {
+    if (open && open[1] > 0) callsStore.markMissedSeen(open[0]);
+  },
+  { immediate: true },
+);
 const lastSelectedLinkId = ref<string | null>(null);
 const lastSelectedGroupId = ref<string | null>(null);
 let tabTransitionVersion = 0;
@@ -3512,7 +3503,7 @@ function onChatBack(): void {
 }
 
 /** Tab order for the swipe gesture — must match the tab bar. */
-const MESSAGING_TAB_ORDER = ['chats', 'suites', 'signals', 'calls'] as const;
+const MESSAGING_TAB_ORDER = ['chats', 'suites', 'signals'] as const;
 
 /** Live finger-follow offset of the pane track, in px. */
 const tabDragOffset = ref(0);
@@ -3754,8 +3745,6 @@ async function restoreSelectionForTab(tab: MessagingTab): Promise<void> {
     return;
   }
 
-  if (tab === 'calls') return;
-
   if (tab === 'chats') {
     groupStore.setActiveGroup(null);
     broadcastActive.value = false;
@@ -3787,7 +3776,7 @@ async function restoreSelectionForTab(tab: MessagingTab): Promise<void> {
 }
 
 function selectMessagingTab(value: string): void {
-  if (value !== 'chats' && value !== 'suites' && value !== 'signals' && value !== 'calls') return;
+  if (value !== 'chats' && value !== 'suites' && value !== 'signals') return;
   if (activeTab.value === value) {
     void restoreSelectionForTab(value);
     return;
@@ -6387,6 +6376,9 @@ const incomingCount = computed(
     ).length,
 );
 const unreadChatCount = computed(() => vaultStore.unreadCount);
+const missedCallCount = computed(() =>
+  Object.values(callsStore.missedCalls).reduce((sum, count) => sum + count, 0),
+);
 const unreadSuiteCount = computed(() => groupStore.unreadCount + broadcastStore.unreadCount);
 
 function suiteUnreadCount(groupId: string): number {
@@ -7088,7 +7080,7 @@ function syncVisibleViewport(): void {
 }
 const chatPaneStyle = computed(() =>
   isMobile.value && mobileChatOpen.value && visibleViewportHeight.value
-    ? { height: `${visibleViewportHeight.value}px` }
+    ? { height: `calc(${visibleViewportHeight.value}px - var(--shell-safe-top))` }
     : {},
 );
 
@@ -7188,12 +7180,6 @@ watch(activeTab, async (tab: MessagingTab) => {
       groupStore.fetchMyJoinRequests(),
       notificationsStore.fetchNotifications(),
     ]);
-    return;
-  }
-
-  if (tab === 'calls') {
-    void callsStore.loadHistory(true).catch(() => {});
-    await refreshLinks({ silent: true });
     return;
   }
 
@@ -9920,9 +9906,9 @@ $vault-warning: #ffaa00;
      down" jolt). z-index clears Quasar's q-header/q-footer (2000). */
   .vault-shell.is-mobile-chat-open > :not(.vault-left) {
     position: fixed;
-    inset: 0;
+    inset: var(--shell-safe-top) 0 0;
     width: 100%;
-    height: 100%;
+    height: auto;
     max-width: 100vw;
     z-index: 6000;
     background: $vault-bg;

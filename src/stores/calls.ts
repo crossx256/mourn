@@ -9,7 +9,7 @@ import type { CallStats } from 'src/calls/media/browserMedia';
 import { BrowserMedia, browserMediaSupport } from 'src/calls/media/browserMedia';
 import { callsApi } from 'src/calls/api';
 import { AndroidCalls, isAndroidCallsPlatform } from 'src/calls/android';
-import { callErrorMessage } from 'src/components/calls/presentation';
+import { callErrorMessage, isMissedCall } from 'src/components/calls/presentation';
 import { mobilePlatform } from 'src/utils/platform';
 
 // Vault owns encryption and live-only delivery. No offline replay or fallback signalling here.
@@ -34,8 +34,6 @@ export const useCallsStore = defineStore('calls', () => {
   const history = shallowRef<ServerCall[]>([]);
   const linkHistory = shallowRef<Record<string, ServerCall[]>>({});
   const linkHistoryStatus = shallowRef<Record<string, 'idle' | 'loading' | 'ready' | 'error'>>({});
-  const hasMore = ref(false);
-  const loading = ref(false);
   const muted = ref(false);
   const speaker = ref(false);
   const stats = shallowRef<CallStats | null>(null);
@@ -82,11 +80,47 @@ export const useCallsStore = defineStore('calls', () => {
       }).catch(() => {});
     }
   }
+  // Missed calls sit on the chat they belong to until that chat is opened. The
+  // seen times stay on this device, like the other call preferences.
+  const missedSeen = shallowRef<{ since: number; links: Record<string, number> }>({ since: 0, links: {} });
+  const missedSeenKey = () => `mourn_calls_seen_${accountId}`;
+  const missedCalls = computed(() => {
+    const counts: Record<string, number> = {};
+    for (const row of history.value) {
+      if (!isMissedCall(row, missedOwner.value)) continue;
+      if (Date.parse(row.createdAt) <= (missedSeen.value.links[row.linkId] ?? missedSeen.value.since)) continue;
+      counts[row.linkId] = (counts[row.linkId] ?? 0) + 1;
+    }
+    return counts;
+  });
+  const missedOwner = ref('');
+  function saveMissedSeen() {
+    try { if (accountId) localStorage.setItem(missedSeenKey(), JSON.stringify(missedSeen.value)); } catch { /* ephemeral preference */ }
+  }
+  function loadMissedSeen() {
+    missedOwner.value = accountId;
+    // First run on this device: calls from before now are history, not news.
+    let next = { since: Date.now(), links: {} as Record<string, number> };
+    try {
+      const saved = JSON.parse(localStorage.getItem(missedSeenKey()) || 'null') as typeof next | null;
+      if (saved && Number.isFinite(saved.since) && saved.links && typeof saved.links === 'object') next = saved;
+    } catch { /* ephemeral preference */ }
+    missedSeen.value = next;
+    saveMissedSeen();
+  }
+  function markMissedSeen(linkId: string) {
+    // Server times, so a wrong clock here cannot hide or resurrect a call.
+    const latest = history.value
+      .filter((row) => row.linkId === linkId)
+      .reduce((max, row) => Math.max(max, Date.parse(row.createdAt) || 0), 0);
+    if (!latest) return;
+    missedSeen.value = { ...missedSeen.value, links: { ...missedSeen.value.links, [linkId]: latest } };
+    saveMissedSeen();
+  }
   const manager = shallowRef<CallManager | null>(null);
-  let cursor: string | null = null;
   const linkHistoryRequests = new Map<string, number>();
   let epoch = 0;
-  let loadingEpoch = 0;
+  let recentRequest = 0;
   let accountId = '';
   let notificationPermissionAsked = false;
   let lastAccountId = '';
@@ -130,6 +164,7 @@ export const useCallsStore = defineStore('calls', () => {
     accountId = userId;
     lastAccountId = userId;
     supported.value = browserMediaSupport().available && mobilePlatform() !== 'ios';
+    loadMissedSeen();
     try {
       alwaysRelay.value = localStorage.getItem(relayKey()) === 'true';
       const alerts = JSON.parse(localStorage.getItem(`mourn_calls_alerts_${accountId}`) || '{}') as { ringtone?: unknown; vibrate?: unknown };
@@ -199,23 +234,21 @@ export const useCallsStore = defineStore('calls', () => {
         }
         state.value = nextState;
         call.value = nextCall;
-        if (
-          nextState.phase === 'ENDED' &&
-          nextCall &&
-          linkHistoryStatus.value[nextCall.linkId]
-        ) {
+        if (nextState.phase === 'ENDED' && nextCall) {
           const terminalState: ServerCallState =
             nextState.reason === 'declined' ? 'DECLINED' :
             nextState.reason === 'busy' ? 'BUSY' :
             nextState.reason === 'timeout' ? 'MISSED' :
             nextState.reason === 'cancelled' ? 'CANCELLED' :
             nextState.reason === 'failed' ? 'FAILED' : 'ENDED';
-          mergeLinkCalls(nextCall.linkId, {
+          const finished: ServerCall = {
             ...nextCall,
             state: terminalState,
             endReason: nextState.reason ?? null,
             endedAt: nextCall.endedAt ?? new Date().toISOString(),
-          });
+          };
+          history.value = [finished, ...history.value.filter((row) => row.id !== finished.id)];
+          if (linkHistoryStatus.value[nextCall.linkId]) mergeLinkCalls(nextCall.linkId, finished);
           const linkId = nextCall.linkId;
           setTimeout(() => {
             if (current === epoch && linkHistoryStatus.value[linkId]) void loadLinkHistory(linkId, true);
@@ -316,7 +349,9 @@ export const useCallsStore = defineStore('calls', () => {
     const active = manager.value;
     if (!active || startupComplete.value) return;
     await active.discardInterruptedCalls();
-    if (current === epoch && active === manager.value) startupComplete.value = true;
+    if (current !== epoch || active !== manager.value) return;
+    startupComplete.value = true;
+    void loadRecent();
   }
   async function receiveIncoming(callId: string) {
     const current = epoch;
@@ -352,22 +387,16 @@ export const useCallsStore = defineStore('calls', () => {
       if (current === epoch) await active.serverState(updated);
     });
   }
-  async function loadHistory(reset = false) {
-    if (loading.value || (!reset && !hasMore.value)) return;
-    loading.value = true;
+  /** Newest calls across every chat, for the missed marks. Quiet: nothing waits on it. */
+  async function loadRecent() {
+    if (!accountId) return;
     const current = epoch;
-    const request = ++loadingEpoch;
+    const request = ++recentRequest;
     try {
-      const page = await callsApi.history(reset || !cursor ? undefined : { before: cursor });
-      if (current !== epoch || request !== loadingEpoch) return;
-      const rows = reset ? [] : history.value;
-      history.value = [...new Map([...rows, ...page.calls].map((row) => [row.id, row])).values()];
-      cursor = page.nextCursor;
-      hasMore.value = page.hasMore;
+      const page = await callsApi.history();
+      if (current === epoch && request === recentRequest) history.value = page.calls;
     } catch {
-      if (current === epoch) error.value = 'Could not load call history.';
-    } finally {
-      if (current === epoch && request === loadingEpoch) loading.value = false;
+      /* the next reconnect retries */
     }
   }
   function mergeLinkCalls(linkId: string, row: ServerCall) {
@@ -400,9 +429,6 @@ export const useCallsStore = defineStore('calls', () => {
     await run(async () => {
       await callsApi.clearHistory(id);
       if (current !== epoch) return;
-      // Read the authoritative target, not just an optimistic deletion.
-      loadingEpoch++;
-      loading.value = false;
       if (id) {
         const next: Record<string, ServerCall[]> = {};
         for (const [key, rows] of Object.entries(linkHistory.value)) {
@@ -414,7 +440,9 @@ export const useCallsStore = defineStore('calls', () => {
         linkHistoryStatus.value = {};
         linkHistoryRequests.clear();
       }
-      await loadHistory(true);
+      history.value = id ? history.value.filter((row) => row.id !== id) : [];
+      // Read the authoritative target, not just an optimistic deletion.
+      await loadRecent();
     });
   }
   function toggleMute() {
@@ -455,7 +483,6 @@ export const useCallsStore = defineStore('calls', () => {
   function destroy(options: { accountBoundary?: boolean } = {}): Promise<void> {
     epoch++;
     startupComplete.value = false;
-    loadingEpoch++;
     const previous = manager.value;
     manager.value = null;
     if (previous) managers.delete(previous);
@@ -465,9 +492,6 @@ export const useCallsStore = defineStore('calls', () => {
     linkHistory.value = {};
     linkHistoryStatus.value = {};
     linkHistoryRequests.clear();
-    cursor = null;
-    hasMore.value = false;
-    loading.value = false;
     enabled.value = false;
     error.value = null;
     muted.value = false;
@@ -505,8 +529,8 @@ export const useCallsStore = defineStore('calls', () => {
     history,
     linkHistory,
     linkHistoryStatus,
-    hasMore,
-    loading,
+    missedCalls,
+    markMissedSeen,
     muted,
     speaker,
     stats,
@@ -537,7 +561,7 @@ export const useCallsStore = defineStore('calls', () => {
     peerReady: (callId: string, deviceId: string) => manager.value?.peerReady(callId, deviceId) ?? Promise.resolve(),
     receiveIncoming,
     receiveState,
-    loadHistory,
+    loadRecent,
     loadLinkHistory,
     clearHistory,
     setAlwaysRelay,
@@ -560,6 +584,8 @@ export const useCallsStore = defineStore('calls', () => {
     socketChanged: (connected: boolean) =>
       run(async () => {
         await manager.value?.event({ type: connected ? 'SOCKET_RESTORED' : 'SOCKET_LOST' });
+        // Calls missed while offline.
+        if (connected && ready.value) void loadRecent();
       }),
     linkSevered: () =>
       run(async () => {

@@ -239,6 +239,23 @@ describe('calls store lifecycle', () => {
     store.toggleMute();
     expect(f.media.setMuted).toHaveBeenLastCalledWith(false);
   });
+  it('marks missed calls on their chat until it is opened, ignoring calls from before the first run', async () => {
+    const saved = new Map<string, string>();
+    vi.stubGlobal('localStorage', { getItem: (k: string) => saved.get(k) ?? null, setItem: (k: string, v: string) => void saved.set(k, v) });
+    const at = (ms: number) => new Date(Date.now() + ms).toISOString();
+    const missed = (id: string, linkId: string, ms: number) => ({ ...incoming(), id, linkId, state: 'MISSED', endReason: 'timeout', createdAt: at(ms) });
+    f.api.history.mockResolvedValue({ calls: [missed('a', 'link', 5000), missed('b', 'link', 4000), missed('c', 'other', 4000), missed('old', 'other', -60000)], nextCursor: null, hasMore: false });
+    await store.initialize('me', 'local');
+    await store.discardInterruptedCalls();
+    await vi.waitFor(() => expect(store.missedCalls).toEqual({ link: 2, other: 1 }));
+    store.markMissedSeen('link');
+    expect(store.missedCalls).toEqual({ other: 1 });
+    await store.initialize('me', 'local');
+    await store.discardInterruptedCalls();
+    await vi.waitFor(() => expect(store.missedCalls).toEqual({ other: 1 }));
+    f.api.history.mockReset();
+    vi.unstubAllGlobals();
+  });
   it('loads call history scoped to a conversation and appends the ended call optimistically', async () => {
     await store.initialize('me', 'local');
     f.api.history.mockResolvedValueOnce({ calls: [], nextCursor: null, hasMore: false });
