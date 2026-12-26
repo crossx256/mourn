@@ -2,8 +2,8 @@
   <div class="group-chat-window">
     <div v-if="!activeChannel" class="group-chat-empty">
       <q-icon name="mdi-bullhorn-outline" size="48px" class="group-chat-empty-icon" />
-      <span class="group-chat-empty-label">ANNOUNCEMENTS</span>
-      <span class="group-chat-empty-sub">The Mourn announcement channel</span>
+      <span class="group-chat-empty-label">announcements</span>
+      <span class="group-chat-empty-sub">the mourn announcement channel</span>
     </div>
 
     <template v-else>
@@ -27,7 +27,7 @@
           <div class="group-chat-header-text">
             <span class="group-chat-header-name">{{ activeChannel.name }}</span>
             <span class="group-chat-header-meta">
-              {{ activeChannel.memberCount }} MEMBERS · {{ muted ? 'MUTED' : 'LIVE' }}
+              {{ activeChannel.memberCount }} members · {{ muted ? 'MUTED' : 'LIVE' }}
             </span>
           </div>
         </div>
@@ -41,7 +41,7 @@
             class="btn-secondary suite-header-button"
             @click="toggleMuted"
           >
-            <q-tooltip class="font-mono text-[10px]">{{ muted ? 'Unmute' : 'Mute' }}</q-tooltip>
+            <q-tooltip class="font-mono text-2xs">{{ muted ? 'Unmute' : 'Mute' }}</q-tooltip>
           </q-btn>
         </div>
       </div>
@@ -51,7 +51,7 @@
           <q-spinner color="primary" size="24px" />
         </div>
         <div v-else-if="broadcastStore.messages.length === 0" class="group-chat-empty-messages">
-          <span class="group-chat-empty-messages-text">No announcements yet</span>
+          <span class="group-chat-empty-messages-text">no announcements yet</span>
         </div>
         <div v-else class="group-chat-messages-list">
           <div
@@ -84,7 +84,7 @@
       <div class="group-chat-input">
         <div v-if="!canSend" class="group-chat-locked">
           <q-icon name="mdi-lock-outline" size="16px" />
-          <span>Announcements are ADMIN ONLY</span>
+          <span>only admins can post here</span>
         </div>
         <template v-else>
           <q-form class="group-chat-input-form" @submit.prevent="handleSend">
@@ -103,7 +103,7 @@
               autogrow
               rows="1"
               class="group-input-field"
-              placeholder="Broadcast an announcement..."
+              placeholder="broadcast an announcement..."
               bg-color="transparent"
               hide-bottom-space
               autocomplete="off"
@@ -158,8 +158,17 @@ const canSend = computed(() => broadcastStore.canSend);
 const messagesScrollRef = ref<InstanceType<typeof QScrollArea> | null>(null);
 const draft = ref('');
 const emojiAutocomplete = useEmojiShortcodeAutocomplete(draft);
-const { listId: emojiListId, suggestions: emojiSuggestions, activeIndex: emojiActiveIndex, inputAttrs: emojiInputAttrs } = emojiAutocomplete;
-watch([canSend, () => broadcastStore.activeChannelSlug, () => authStore.authOperationGeneration], emojiAutocomplete.reset, { flush: 'sync' });
+const {
+  listId: emojiListId,
+  suggestions: emojiSuggestions,
+  activeIndex: emojiActiveIndex,
+  inputAttrs: emojiInputAttrs,
+} = emojiAutocomplete;
+watch(
+  [canSend, () => broadcastStore.activeChannelSlug, () => authStore.authOperationGeneration],
+  emojiAutocomplete.reset,
+  { flush: 'sync' },
+);
 const isSending = ref(false);
 
 function isOwn(message: BroadcastMessage): boolean {
@@ -219,8 +228,7 @@ async function handleSend() {
     console.error('[BroadcastChatWindow] Failed to broadcast:', error);
     $q.notify({
       type: 'negative',
-      message: broadcastStore.lastError || 'Failed to broadcast announcement',
-      position: 'bottom',
+      message: broadcastStore.lastError || 'failed to broadcast announcement',
     });
   } finally {
     isSending.value = false;
@@ -239,13 +247,12 @@ async function toggleMuted() {
   const next = !muted.value;
   const ok = await broadcastStore.setMuted(next);
   if (!ok) {
-    $q.notify({ type: 'negative', message: 'Failed to update mute state', position: 'bottom' });
+    $q.notify({ type: 'negative', message: 'failed to update mute state' });
     return;
   }
   $q.notify({
     type: 'positive',
-    message: next ? 'Announcements muted.' : 'Announcements unmuted.',
-    position: 'bottom',
+    message: next ? 'announcements muted' : 'announcements unmuted',
   });
 }
 </script>
@@ -271,17 +278,20 @@ async function toggleMuted() {
 }
 
 .group-chat-empty-icon {
-  color: #333;
+  color: rgb(var(--m-textDim-rgb));
 }
 .group-chat-empty-label,
 .group-chat-empty-messages-text {
   color: rgb(var(--m-textDim-rgb));
-  font: 600 13px monospace;
-  letter-spacing: 0.1em;
+  font-family: var(--font-mono);
+  font-size: var(--fs-md);
+  font-weight: 600;
+  letter-spacing: var(--ls-label);
 }
 .group-chat-empty-sub {
-  color: #444;
-  font: 11px monospace;
+  color: rgb(var(--m-textDim-rgb));
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
 }
 
 .group-chat-header {
@@ -377,11 +387,14 @@ async function toggleMuted() {
 }
 .group-chat-header-name {
   color: rgb(var(--m-text-rgb));
-  font: 600 13px monospace;
+  font-family: var(--font-mono);
+  font-size: var(--fs-md);
+  font-weight: 600;
 }
 .group-chat-header-meta {
   color: rgb(var(--m-textDim-rgb));
-  font: 10px monospace;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
 }
 
 .group-chat-messages {
@@ -434,11 +447,14 @@ async function toggleMuted() {
 }
 .vault-msg-sender {
   color: #aaa;
-  font: 600 11px monospace;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  font-weight: 600;
 }
 .vault-msg-time {
-  color: #555;
-  font: 9px monospace;
+  color: rgb(var(--m-textDim-rgb));
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
 }
 .vault-msg-bubble {
   min-width: 72px;
@@ -448,12 +464,18 @@ async function toggleMuted() {
 }
 .vault-msg--sent .vault-msg-bubble {
   border-color: rgb(var(--m-accent-rgb, 255 0 0) / 0.34);
-  background: color-mix(in srgb, rgb(var(--m-accent-rgb, 255 0 0) / 0.55) 66.6666666667%, color-mix(in srgb, black 55%, transparent));
+  background: color-mix(
+    in srgb,
+    rgb(var(--m-accent-rgb, 255 0 0) / 0.55) 66.6666666667%,
+    color-mix(in srgb, black 55%, transparent)
+  );
 }
 .group-message-text {
   margin: 0;
   color: rgb(var(--m-text-rgb));
-  font: 13px/1.45 monospace;
+  font-family: var(--font-mono);
+  font-size: var(--fs-md);
+  line-height: 1.45;
   overflow-wrap: anywhere;
   white-space: pre-wrap;
 }
@@ -471,7 +493,8 @@ async function toggleMuted() {
   gap: 8px;
   padding: 16px;
   color: rgb(var(--m-textDim-rgb));
-  font: 12px monospace;
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
 }
 .group-chat-input-form {
   position: relative;
@@ -523,6 +546,8 @@ async function toggleMuted() {
   min-height: calc(var(--suite-composer-height) - 2px) !important;
   padding: 10px 0 !important;
   color: rgb(var(--m-text-rgb));
-  font: 13px/20px monospace;
+  font-family: var(--font-mono);
+  font-size: var(--fs-md);
+  line-height: 20px;
 }
 </style>

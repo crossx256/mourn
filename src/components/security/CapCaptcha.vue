@@ -81,7 +81,7 @@ defineExpose({ reset, solve });
 
 onMounted(async () => {
   if (!props.apiEndpoint) {
-    errorMessage.value = 'Captcha is not configured. Registration is temporarily unavailable.';
+    errorMessage.value = 'captcha is not configured. registration is unavailable right now.';
     emit('error', errorMessage.value);
     return;
   }
@@ -92,7 +92,7 @@ onMounted(async () => {
     ready.value = true;
     await nextTick();
   } catch {
-    errorMessage.value = 'Captcha failed to load. Refresh the page and try again.';
+    errorMessage.value = 'captcha failed to load. refresh and try again.';
     emit('error', errorMessage.value);
   }
 });
@@ -109,13 +109,13 @@ onMounted(async () => {
 
 cap-widget {
   --cap-background: var(--black);
-  --cap-border-color: var(--white);
+  --cap-border-color: var(--dash-border-hover);
   --cap-border-radius: 0;
   --cap-checkbox-background: var(--black);
-  --cap-checkbox-border: 1px solid var(--white);
+  --cap-checkbox-border: 1px solid var(--dash-muted);
   --cap-checkbox-border-radius: 0;
   --cap-color: var(--white);
-  --cap-font: 'Courier New', 'Consolas', monospace;
+  --cap-font: var(--font-mono);
   --cap-spinner-color: var(--primary);
   --cap-spinner-background-color: #333;
 }
@@ -123,10 +123,8 @@ cap-widget {
 .cap-captcha__error {
   margin: 0;
   color: #ff6666;
-  font:
-    700 0.65rem/1.4 'Courier New',
-    'Consolas',
-    monospace;
+  font-size: var(--fs-sm);
+  line-height: 1.5;
   text-align: center;
 }
 </style>

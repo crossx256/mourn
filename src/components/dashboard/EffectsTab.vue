@@ -1,39 +1,14 @@
 <template>
   <div>
-    <div class="flex justify-between items-start mb-6 gap-4">
-      <div>
-        <div class="dash-back-inline">
-          <q-btn
-            v-if="$q?.screen?.lt?.md"
-            round
-            flat
-            icon="mdi-arrow-left"
-            to="/"
-            color="primary"
-            size="md"
-            dense
-            class="dash-back-btn"
-            aria-label="back to home"
-          />
-          <h1 class="text-xl text-primary m-0 tracking-wide lowercase font-bold leading-none">
-            effects
-          </h1>
-        </div>
-        <p class="text-muted text-xs m-0">animations, cursor effects, and audio</p>
-      </div>
-    </div>
-
     <q-card flat bordered dark class="dash-card mb-5" data-field="entrance-overlay">
       <q-card-section>
         <div class="dash-section-title">entrance overlay</div>
-        <p class="text-muted text-xs mb-4">click-to-enter splash screen before your profile</p>
 
         <label class="toggle-item compact mb-4">
           <input type="checkbox" v-model="entranceOverlayEnabled" />
           <div class="toggle-switch"></div>
           <div class="toggle-info">
-            <span class="toggle-label">enable entrance overlay</span>
-            <span class="toggle-desc"></span>
+            <span class="toggle-label">click to enter screen</span>
           </div>
         </label>
 
@@ -42,9 +17,8 @@
             v-model="entranceText"
             placeholder="click to enter..."
             dark
-            filled
+            outlined
             square
-            hint="Shown on the click-to-enter splash screen"
             class="dashboard-no-label-field"
           />
 
@@ -57,39 +31,19 @@
           >
             <q-card dark class="bg-transparent">
               <q-card-section class="pt-2 grid grid-cols-2 gap-3">
-                <div class="flex items-center gap-2">
-                  <span class="text-xs text-muted">color:</span>
+                <ColorField v-model="entranceTextColor" label="color" />
+                <div class="m-field">
+                  <span class="m-label">google font</span>
                   <q-input
-                    v-model="entranceTextColor"
+                    v-model="entranceTextFont"
+                    placeholder="Sour Gummy"
                     dark
-                    filled
+                    outlined
                     square
                     dense
-                    class="flex-1 dashboard-no-label-field"
-                  >
-                    <template #prepend>
-                      <div
-                        class="w-4 h-4 rounded-sm"
-                        :style="{ background: entranceTextColor }"
-                      ></div>
-                    </template>
-                    <template #append>
-                      <q-icon name="mdi-eyedropper" class="cursor-pointer">
-                        <q-popup-proxy><q-color v-model="entranceTextColor" dark /></q-popup-proxy>
-                      </q-icon>
-                    </template>
-                  </q-input>
+                    class="dashboard-no-label-field"
+                  />
                 </div>
-                <q-input
-                  v-model="entranceTextFont"
-                  placeholder="Sour Gummy"
-                  dark
-                  filled
-                  square
-                  dense
-                  hint="Google Font name"
-                  class="dashboard-no-label-field"
-                />
               </q-card-section>
             </q-card>
           </q-expansion-item>
@@ -97,32 +51,10 @@
           <!-- Overlay background color + transparency (backed by
                entranceOverlayColor / entranceOverlayOpacity, persisted by the backend) -->
           <div class="grid grid-cols-2 gap-4">
-            <div class="flex flex-col gap-1">
-              <span class="text-xs text-muted">overlay color</span>
-              <q-input
-                v-model="entranceOverlayColor"
-                dark
-                filled
-                square
-                dense
-                data-field="entrance-overlay-color"
-              >
-                <template #prepend>
-                  <div
-                    class="w-4 h-4 rounded-sm"
-                    :style="{ background: entranceOverlayColor }"
-                  ></div>
-                </template>
-                <template #append>
-                  <q-icon name="mdi-eyedropper" class="cursor-pointer">
-                    <q-popup-proxy><q-color v-model="entranceOverlayColor" dark /></q-popup-proxy>
-                  </q-icon>
-                </template>
-              </q-input>
-            </div>
+            <ColorField v-model="entranceOverlayColor" label="overlay color" />
             <div>
-              <div class="text-xs text-muted mb-2">
-                transparency: {{ Math.round((entranceOverlayOpacity ?? 0.9) * 100) }}%
+              <div class="m-label m-label--value">
+                transparency <span>{{ Math.round((entranceOverlayOpacity ?? 0.9) * 100) }}%</span>
               </div>
               <q-slider
                 v-model="entranceOverlayOpacity"
@@ -147,8 +79,8 @@
         <div class="dash-section-title">animations</div>
 
         <div class="grid grid-cols-2 gap-4 mb-4">
-          <div>
-            <label class="text-xs text-muted mb-1 block">profile entrance</label>
+          <div class="m-field">
+            <span class="m-label">profile entrance</span>
             <select v-model="profileAnimation" class="mourn-select w-full">
               <option value="none">none</option>
               <option value="fade">fade in</option>
@@ -156,8 +88,8 @@
             </select>
           </div>
 
-          <div>
-            <label class="text-xs text-muted mb-1 block">username effect</label>
+          <div class="m-field">
+            <span class="m-label">username effect</span>
             <select v-model="usernameEffects" class="mourn-select w-full">
               <option value="">none</option>
               <option value="glow">glow pulse</option>
@@ -171,8 +103,8 @@
         </div>
 
         <div class="grid grid-cols-2 gap-4 mb-4">
-          <div>
-            <label class="text-xs text-muted mb-1 block">bio animation</label>
+          <div class="m-field">
+            <span class="m-label">bio animation</span>
             <select v-model="descriptionAnimation" class="mourn-select w-full">
               <option value="none">none</option>
               <option value="typewriter">typewriter</option>
@@ -181,24 +113,7 @@
           </div>
         </div>
 
-        <div v-if="showUsernameGlowPicker" class="flex items-center gap-3 mb-4">
-          <span class="text-xs text-muted">glow color:</span>
-          <q-input v-model="usernameGlowColor" dark filled square dense class="w-40">
-            <template #prepend>
-              <div
-                class="w-4 h-4 rounded-sm"
-                :style="{ background: usernameGlowColor || '#ffffff' }"
-              ></div>
-            </template>
-            <template #append>
-              <q-icon name="mdi-eyedropper" class="cursor-pointer">
-                <q-popup-proxy>
-                  <q-color v-model="usernameGlowColor" dark />
-                </q-popup-proxy>
-              </q-icon>
-            </template>
-          </q-input>
-        </div>
+        <ColorField v-if="showUsernameGlowPicker" v-model="usernameGlowColor" label="glow color" />
       </q-card-section>
     </q-card>
 
@@ -210,17 +125,13 @@
           <input type="checkbox" v-model="titleGlitch" />
           <div class="toggle-switch"></div>
           <div class="toggle-info">
-            <span class="toggle-label">animated browser tab title</span>
-            <span class="toggle-desc"
-              >glitch characters cycle through your profile title in the browser tab</span
-            >
+            <span class="toggle-label">animate the browser tab title</span>
           </div>
         </label>
 
         <div v-if="titleGlitch" class="mt-3">
-          <div class="flex items-center justify-between mb-2">
-            <span class="text-xs text-muted">speed</span>
-            <span class="text-[10px] text-muted">{{ titleGlitchSpeedLabel }}</span>
+          <div class="m-label m-label--value">
+            speed <span>{{ titleGlitchSpeedLabel }}</span>
           </div>
           <q-slider
             v-model="titleGlitchSpeed"
@@ -236,10 +147,10 @@
 
         <div
           v-if="titleGlitch"
-          class="title-glitch-preview mt-3 p-3 bg-[#0a0a0a] border border-solid border-[#1a1a1a] rounded"
+          class="title-glitch-preview mt-3 p-3 border border-solid border-dash-border"
         >
           <div class="flex items-center gap-2">
-            <span class="text-[10px] text-muted font-mono">tab:</span>
+            <span class="text-2xs text-muted font-mono">tab:</span>
             <span class="text-xs text-primary font-mono tracking-wide">{{
               titleGlitchPreview
             }}</span>
@@ -255,11 +166,12 @@
           <q-input
             v-model="customCursor"
             dark
-            filled
+            outlined
             square
             dense
             class="flex-1 dashboard-no-label-field"
             :error="!!cursorValidationError"
+            hide-bottom-space
             :error-message="cursorValidationError"
             placeholder="https://.../cursor.png"
           >
@@ -278,22 +190,17 @@
           </q-input>
         </div>
 
-        <p class="text-[10px] text-muted mb-4">
-          best results: <span class="text-primary">32x32px PNG</span>. larger images may not display
-          as cursors in some browsers.
-        </p>
-
         <div v-if="cursorUploadStatus" class="text-xs text-primary mb-4 animate-pulse">
           <i class="mdi mdi-loading mdi-spin mr-1"></i> {{ cursorUploadStatus }}
         </div>
 
         <div
           v-if="customCursor"
-          class="cursor-preview-box flex items-center gap-3 p-4 bg-[#0a0a0a] border border-dashed border-[#333] rounded mb-4 transition-all hover:border-primary"
+          class="cursor-preview-box flex items-center gap-3 p-4 border border-solid border-dash-border mb-4 transition-all hover:border-primary"
           :style="{ cursor: cursorCssValue }"
         >
           <div
-            class="relative w-8 h-8 bg-[#111] rounded flex items-center justify-center border border-solid border-[#222]"
+            class="relative w-8 h-8 flex items-center justify-center border border-solid border-dash-border"
           >
             <img
               :src="customCursor"
@@ -304,7 +211,7 @@
           </div>
           <div class="flex flex-col">
             <span class="text-xs font-medium text-white">hover here to preview</span>
-            <span class="text-[10px] text-muted">{{ cursorSizeHint }}</span>
+            <span class="text-2xs text-muted">{{ cursorSizeHint }}</span>
           </div>
           <q-btn
             flat
@@ -318,9 +225,8 @@
         </div>
 
         <div class="mt-2">
-          <div class="flex items-center justify-between mb-2">
-            <label class="text-xs text-muted">cursor size</label>
-            <span class="text-[10px] text-muted">{{ cursorSize }}px</span>
+          <div class="m-label m-label--value">
+            cursor size <span>{{ cursorSize }}px</span>
           </div>
           <q-slider
             v-model="cursorSize"
@@ -332,13 +238,11 @@
             track-size="4px"
             :label-value="cursorSize + 'px'"
           />
-          <p class="text-[10px] text-muted mt-1">
-            browsers cap raster cursor images at ~32px; larger values take effect where supported
-          </p>
+          <p class="m-hint">most browsers show cursors up to 32px</p>
         </div>
 
-        <div class="mt-2">
-          <label class="text-xs text-muted mb-1 block">cursor trail / effect</label>
+        <div class="m-field mb-4">
+          <span class="m-label">cursor trail / effect</span>
           <select v-model="cursorEffect" class="mourn-select w-full">
             <option value="">none</option>
             <option value="spotlight">spotlight</option>
@@ -360,8 +264,7 @@
           <input type="checkbox" v-model="musicEnabled" />
           <div class="toggle-switch"></div>
           <div class="toggle-info">
-            <span class="toggle-label">enable background music</span>
-            <span class="toggle-desc"></span>
+            <span class="toggle-label">play music</span>
           </div>
         </label>
 
@@ -369,12 +272,12 @@
           <div class="flex gap-2">
             <q-input
               v-model="musicUrl"
-              hint="MP3, OGG, or WAV"
+              aria-label="audio file: mp3, ogg or wav"
               dark
-              filled
+              outlined
               square
               class="flex-1 dashboard-no-label-field"
-              placeholder="https://.../audio.mp3"
+              placeholder="mp3, ogg or wav url"
             >
               <template #append>
                 <q-btn
@@ -394,8 +297,8 @@
 
           <div class="grid grid-cols-2 gap-4">
             <div>
-              <div class="text-xs text-muted mb-2">
-                volume: {{ Math.round((musicVolume ?? 0.5) * 100) }}%
+              <div class="m-label m-label--value">
+                volume <span>{{ Math.round((musicVolume ?? 0.5) * 100) }}%</span>
               </div>
               <q-slider
                 v-model="musicVolume"
@@ -414,7 +317,6 @@
                 <div class="toggle-switch"></div>
                 <div class="toggle-info">
                   <span class="toggle-label">autoplay</span>
-                  <span class="toggle-desc"></span>
                 </div>
               </label>
               <label class="toggle-item compact">
@@ -422,64 +324,44 @@
                 <div class="toggle-switch"></div>
                 <div class="toggle-info">
                   <span class="toggle-label">loop</span>
-                  <span class="toggle-desc"></span>
                 </div>
               </label>
             </div>
           </div>
-
-          <!-- <div
-            v-if="musicUrl"
-            class="p-3 bg-[#0a0a0a] border border-solid border-[#1a1a1a] rounded"
-          >
-            <audio
-              ref="audioPreviewRef"
-              :src="musicUrl"
-              :loop="musicLoop"
-              controls
-              class="w-full h-8"
-            ></audio>
-            <p class="text-[10px] text-muted mt-1">
-              <i class="mdi mdi-information-outline"></i> visitors must click unmute to hear music
-            </p>
-          </div> -->
         </div>
       </q-card-section>
     </q-card>
 
     <q-card flat bordered dark class="dash-card mb-5">
       <q-card-section>
-        <div class="dash-section-title">branding</div>
-      </q-card-section>
-    </q-card>
-
-    <q-card flat bordered dark class="dash-card mb-5">
-      <q-card-section>
-        <div class="dash-section-title">seo &amp; metadata</div>
-        <p class="text-muted text-xs mb-4">customize how your profile appears when shared</p>
+        <div class="dash-section-title">link preview</div>
 
         <div class="space-y-4">
-          <q-input
-            v-model="seoTitle"
-            maxlength="60"
-            dark
-            filled
-            dense
-            square
-            placeholder="page title"
-            class="dashboard-no-label-field"
-          />
+          <div class="m-field">
+            <span class="m-label">title</span>
+            <q-input
+              v-model="seoTitle"
+              maxlength="60"
+              dark
+              outlined
+              dense
+              square
+              class="dashboard-no-label-field"
+            />
+          </div>
 
-          <q-input
-            v-model="seoDescription"
-            type="textarea"
-            :rows="3"
-            maxlength="160"
-            dark
-            filled
-            square
-            placeholder="short description for shared links"
-          />
+          <div class="m-field">
+            <span class="m-label">description</span>
+            <q-input
+              v-model="seoDescription"
+              type="textarea"
+              :rows="3"
+              maxlength="160"
+              dark
+              outlined
+              square
+            />
+          </div>
         </div>
       </q-card-section>
     </q-card>
@@ -503,12 +385,11 @@
 </template>
 
 <script setup lang="ts">
+import ColorField from './ColorField.vue';
 import { computed, ref, watch, onBeforeUnmount, nextTick } from 'vue';
-import { useQuasar } from 'quasar';
 import { useDashboardStore } from 'src/stores/dashboard';
 import type { QFile } from 'quasar';
 
-const $q = useQuasar();
 const dashboardStore = useDashboardStore();
 
 // Defensive: fallback profile object to avoid undefined errors

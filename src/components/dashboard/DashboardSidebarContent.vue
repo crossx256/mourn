@@ -22,7 +22,7 @@
           ref="searchInputEl"
           :value="searchQuery"
           type="text"
-          placeholder="search..."
+          placeholder="search"
           autocomplete="off"
           @input="$emit('update:searchQuery', ($event.target as HTMLInputElement).value)"
           @focus="searchFocused = true"
@@ -104,25 +104,23 @@
         <div class="nav-section-title">stats</div>
         <div class="nav-item nav-stat">
           <q-icon name="fas fa-eye" size="14px" />
-          <span
-            >views: <b>{{ dashboardStore.profile?.views || 0 }}</b></span
-          >
+          <span>views</span>
+          <b class="nav-stat__value">{{ dashboardStore.profile?.views || 0 }}</b>
         </div>
         <div class="nav-item nav-stat">
           <q-icon name="fas fa-users" size="14px" />
-          <span
-            >referrals: <b>{{ dashboardStore.user?.referralCount || 0 }}</b></span
-          >
+          <span>referrals</span>
+          <b class="nav-stat__value">{{ dashboardStore.user?.referralCount || 0 }}</b>
         </div>
         <div class="nav-item nav-stat">
           <q-icon name="fas fa-star" size="14px" />
-          <span
-            >reputation: <b>{{ dashboardStore.profile?.reputation || 0 }}</b></span
-          >
+          <span>reputation</span>
+          <b class="nav-stat__value">{{ dashboardStore.profile?.reputation || 0 }}</b>
         </div>
         <div class="nav-item nav-stat">
           <q-icon name="fas fa-gift" size="14px" />
-          <span>contributions: <b>0</b></span>
+          <span>contributions</span>
+          <b class="nav-stat__value">0</b>
         </div>
       </div>
     </nav>

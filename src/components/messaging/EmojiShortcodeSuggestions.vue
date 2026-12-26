@@ -1,5 +1,11 @@
 <template>
-  <div v-if="suggestions.length" :id="listId" class="emoji-shortcode-list" role="listbox" aria-label="Emoji suggestions">
+  <div
+    v-if="suggestions.length"
+    :id="listId"
+    class="emoji-shortcode-list"
+    role="listbox"
+    aria-label="Emoji suggestions"
+  >
     <div
       v-for="({ name, emoji }, index) in suggestions"
       :id="`${listId}-${index}`"
@@ -36,7 +42,7 @@ const emit = defineEmits<{ choose: [index: number] }>();
   margin-inline: auto;
   padding: 4px;
   border: 1px solid rgb(var(--m-borderStrong-rgb));
-  border-radius: 8px;
+  border-radius: 0;
   background: rgb(var(--m-bg-rgb));
   color: rgb(var(--m-text-rgb));
 }
@@ -47,7 +53,7 @@ const emit = defineEmits<{ choose: [index: number] }>();
   gap: 8px;
   min-height: 36px;
   padding: 4px 8px;
-  border-radius: 4px;
+  border-radius: 0;
   cursor: pointer;
 }
 

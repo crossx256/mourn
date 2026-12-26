@@ -1,14 +1,9 @@
 <template>
-  <q-page
-    class="flex flex-col items-center justify-center text-center bg-dash-bg text-dash-text gap-4 p-6"
-  >
-    <q-icon name="mdi-laptop-off" size="64px" class="text-negative opacity-70" />
-    <div class="font-mono text-lg tracking-widest">DESKTOP ONLY</div>
-    <div class="max-w-md text-sm font-mono text-dash-muted leading-relaxed">
-      Vault & Suites messaging is locked to the hardened Tauri desktop client. Launch the desktop
-      app to access encrypted chains.
+  <q-page class="flex flex-center">
+    <div class="m-page m-page--narrow text-center">
+      <h1 class="m-page-title text-center! mb-3">desktop only</h1>
+      <p class="m-prose mx-auto">Encrypted messaging runs only in the Mourn desktop app.</p>
+      <router-link class="m-btn m-btn--primary mt-4" to="/download">get the app</router-link>
     </div>
   </q-page>
 </template>
-
-<script setup lang="ts"></script>

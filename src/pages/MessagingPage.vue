@@ -58,25 +58,25 @@
               v-for="tab in [
                 {
                   key: 'chats',
-                  label: 'CHATS',
+                  label: 'chats',
                   icon: 'mdi-message-text-outline',
                   badge: unreadChatCount,
                 },
                 {
                   key: 'suites',
-                  label: 'SUITES',
+                  label: 'suites',
                   icon: 'mdi-office-building-outline',
                   badge: unreadSuiteCount,
                 },
                 {
                   key: 'signals',
-                  label: 'SIGNALS',
+                  label: 'signals',
                   icon: 'mdi-bell-ring-outline',
                   badge: incomingCount,
                 },
                 {
                   key: 'calls',
-                  label: 'CALLS',
+                  label: 'calls',
                   icon: 'sym_o_call',
                   badge: missedCallCount,
                 },
@@ -95,10 +95,10 @@
             <span
               v-if="vaultStore.isInitialized && !vaultStore.transportConnected"
               class="vault-conn-indicator"
-              title="Secure socket disconnected — messages may be delayed"
+              title="secure socket disconnected — messages may be delayed"
             >
               <q-icon name="mdi-cloud-off-outline" size="13px" />
-              <span>OFFLINE</span>
+              <span>offline</span>
             </span>
 
             <!-- (⋮) — Discover + Com settings, and the home for whatever gets added
@@ -117,13 +117,9 @@
               <template v-if="navMenuOpen">
                 <div class="vault-nav-menu-backdrop" @click="navMenuOpen = false" />
                 <div class="vault-nav-menu bg-black">
-                  <button
-                    type="button"
-                    class="vault-nav-menu-item"
-                    @click="onNavSync"
-                  >
+                  <button type="button" class="vault-nav-menu-item" @click="onNavSync">
                     <q-icon name="mdi-sync" size="16px" />
-                    <span>Sync devices</span>
+                    <span>sync devices</span>
                   </button>
                   <button
                     type="button"
@@ -131,7 +127,7 @@
                     @click="openComsSettingsFromNav"
                   >
                     <q-icon name="mdi-shield-account-variant" size="16px" />
-                    <span>Com settings</span>
+                    <span>com settings</span>
                   </button>
                 </div>
               </template>
@@ -163,7 +159,7 @@
             >
               <q-spinner color="primary" size="14px" />
               <span>{{
-                pullRefreshing ? 'REFRESHING' : pullArmed ? 'RELEASE TO REFRESH' : 'PULL TO REFRESH'
+                pullRefreshing ? 'refreshing' : pullArmed ? 'release to refresh' : 'pull to refresh'
               }}</span>
             </div>
 
@@ -180,11 +176,10 @@
 
                 <div v-else-if="linksStore.chatChains.length === 0" class="vault-empty-state">
                   <q-icon name="mdi-link-variant-off" size="32px" class="vault-empty-icon" />
-                  <span class="vault-empty-label">NO ACTIVE CHAINS</span>
-                  <span class="vault-empty-sub">Use Discover to find users</span>
+                  <span class="vault-empty-label">no chats yet</span>
                   <button class="vault-empty-action" @click="openSearch()">
                     <q-icon name="mdi-account-search" size="14px" />
-                    DISCOVER
+                    find people
                   </button>
                 </div>
 
@@ -238,7 +233,7 @@
                             @click="onNewMenuAction('chat')"
                           >
                             <q-icon name="mdi-message-plus-outline" size="16px" />
-                            <span>New Chat</span>
+                            <span>new chat</span>
                           </button>
                           <button
                             type="button"
@@ -246,7 +241,7 @@
                             @click="onNewMenuAction('suite')"
                           >
                             <q-icon name="mdi-account-multiple-plus-outline" size="16px" />
-                            <span>New Suite</span>
+                            <span>new suite</span>
                           </button>
                           <button
                             type="button"
@@ -254,7 +249,7 @@
                             @click="onNewMenuAction('find')"
                           >
                             <q-icon name="mdi-account-search-outline" size="16px" />
-                            <span>Find people</span>
+                            <span>find people</span>
                           </button>
                         </div>
                       </template>
@@ -263,12 +258,12 @@
 
                   <div v-if="visibleChatLinks.length === 0" class="vault-empty-state">
                     <q-icon name="mdi-filter-variant-remove" size="28px" class="vault-empty-icon" />
-                    <span class="vault-empty-label">NOTHING HERE</span>
+                    <span class="vault-empty-label">nothing here</span>
                     <span class="vault-empty-sub">
                       {{
                         chatFilter === 'all'
-                          ? 'Use Discover to find users'
-                          : 'No ' + chatFilter + ' chats right now'
+                          ? 'find someone to talk to'
+                          : 'no ' + chatFilter + ' chats'
                       }}
                     </span>
                   </div>
@@ -297,13 +292,13 @@
               <!-- SUITES Panel -->
               <div class="vault-left-body vault-tabs-pane">
                 <div class="vault-suites-head">
-                  <span class="vault-suites-title">YOUR SUITES</span>
+                  <span class="vault-suites-title">your suites</span>
                   <q-btn
                     flat
                     dense
                     no-caps
                     icon="mdi-earth"
-                    label="DISCOVER"
+                    label="discover"
                     class="btn-secondary vault-discover-btn"
                     @click="openGroupDiscover()"
                   />
@@ -312,7 +307,7 @@
                     dense
                     no-caps
                     icon="mdi-plus"
-                    label="CREATE"
+                    label="create"
                     class="vault-create-btn"
                     :disable="ownedSuiteCount >= 3"
                     @click="openCreateSuite()"
@@ -325,8 +320,7 @@
 
                 <div v-else-if="suitesList.length === 0" class="vault-empty-state">
                   <q-icon name="mdi-office-building-outline" size="32px" class="vault-empty-icon" />
-                  <span class="vault-empty-label">NO SUITES</span>
-                  <span class="vault-empty-sub">Tap DISCOVER to find public suites</span>
+                  <span class="vault-empty-label">no suites</span>
                 </div>
 
                 <q-scroll-area v-else class="vault-scroll">
@@ -390,7 +384,7 @@
 
                 <div v-else-if="!hasSignals" class="vault-empty-state">
                   <q-icon name="mdi-bell-sleep-outline" size="32px" class="vault-empty-icon" />
-                  <span class="vault-empty-label">NO SIGNALS</span>
+                  <span class="vault-empty-label">no signals</span>
                 </div>
 
                 <q-scroll-area v-else class="vault-scroll">
@@ -398,7 +392,7 @@
                   <template v-if="incomingRequests.length > 0">
                     <div class="vault-cat vault-cat--incoming">
                       <q-icon name="mdi-arrow-down-bold" size="12px" />
-                      <span>INCOMING</span>
+                      <span>incoming</span>
                     </div>
                     <div v-for="link in incomingRequests" :key="link.id" class="vault-signal-item">
                       <q-avatar size="32px" class="vault-signal-avatar">
@@ -448,7 +442,7 @@
                   <template v-if="outgoingRequests.length > 0">
                     <div class="vault-cat vault-cat--pending">
                       <q-icon name="mdi-arrow-up-bold" size="12px" />
-                      <span>OUTGOING</span>
+                      <span>outgoing</span>
                     </div>
                     <div v-for="link in outgoingRequests" :key="link.id" class="vault-signal-item">
                       <q-avatar size="32px" class="vault-signal-avatar">
@@ -468,7 +462,7 @@
                           }}
                         </span>
                         <span class="vault-signal-sub"
-                          >Waiting for @{{ link.receiver?.username ?? 'user' }}</span
+                          >waiting for @{{ link.receiver?.username ?? 'user' }}</span
                         >
                       </div>
                       <div class="vault-signal-actions">
@@ -482,7 +476,7 @@
                           :loading="cancellingLinkId === link.id"
                           @click.stop="cancelOutgoingLink(link.id)"
                         >
-                          <q-tooltip class="font-mono text-[10px]">Cancel request</q-tooltip>
+                          <q-tooltip class="font-mono text-2xs">cancel request</q-tooltip>
                         </q-btn>
                       </div>
                     </div>
@@ -492,7 +486,7 @@
                   <template v-if="pendingSentGroupRequests.length > 0">
                     <div class="vault-cat vault-cat--pending">
                       <q-icon name="mdi-office-building-clock-outline" size="12px" />
-                      <span>SUITE REQUESTS</span>
+                      <span>suite requests</span>
                     </div>
                     <div
                       v-for="request in pendingSentGroupRequests"
@@ -509,7 +503,7 @@
                       </q-avatar>
                       <div class="vault-signal-info">
                         <span class="vault-signal-name">{{ request.group.name }}</span>
-                        <span class="vault-signal-sub">Waiting for Suite approval</span>
+                        <span class="vault-signal-sub">waiting for suite approval</span>
                       </div>
                       <div class="vault-signal-actions">
                         <q-btn
@@ -522,7 +516,7 @@
                           :loading="cancellingGroupId === request.groupId"
                           @click.stop="cancelJoinRequest(request.groupId)"
                         >
-                          <q-tooltip class="font-mono text-[10px]">Cancel request</q-tooltip>
+                          <q-tooltip class="font-mono text-2xs">cancel request</q-tooltip>
                         </q-btn>
                       </div>
                     </div>
@@ -532,7 +526,7 @@
                   <template v-if="groupStore.myInvites.length > 0">
                     <div class="vault-cat vault-cat--incoming">
                       <q-icon name="mdi-account-plus" size="12px" />
-                      <span>INVITES</span>
+                      <span>invites</span>
                       <span class="vault-cat-count">{{ groupStore.myInvites.length }}</span>
                     </div>
                     <div
@@ -549,9 +543,9 @@
                         <q-icon v-else name="mdi-shape" size="18px" color="grey-6" />
                       </q-avatar>
                       <div class="vault-signal-info">
-                        <span class="vault-signal-name">Suite invitation</span>
+                        <span class="vault-signal-name">suite invitation</span>
                         <span class="vault-signal-sub"
-                          >You’re being added to {{ inv.group.name }}</span
+                          >you’re being added to {{ inv.group.name }}</span
                         >
                       </div>
                       <div class="vault-signal-actions">
@@ -583,7 +577,7 @@
                   <template v-if="groupJoinRequests.length > 0">
                     <div class="vault-cat vault-cat--incoming">
                       <q-icon name="mdi-account-plus" size="12px" />
-                      <span>JOIN REQUESTS</span>
+                      <span>join requests</span>
                     </div>
                     <div
                       v-for="req in groupJoinRequests"
@@ -655,10 +649,7 @@
               <div class="vault-hex-icon">
                 <q-icon name="mdi-shield-lock-outline" size="36px" />
               </div>
-              <span class="vault-center-empty-title">SELECT A CHAIN</span>
-              <span class="vault-center-empty-sub">
-                Zero-trust E2EE messaging.<br />Choose a conversation to begin.
-              </span>
+              <span class="vault-center-empty-title">pick a chat</span>
             </div>
           </div>
 
@@ -692,12 +683,12 @@
                   <span class="vault-head-name">{{ chatPartnerName }}</span>
                   <span class="vault-head-status">
                     <template v-if="selectedLink.status === 'ANCHORED'">
-                      <q-icon name="mdi-pin" size="10px" class="text-[var(--dash-accent)]" />
-                      PINNED
+                      <q-icon name="mdi-pin" size="10px" class="text-primary" />
+                      pinned
                     </template>
                     <template v-else-if="selectedLink.status === 'SEVERED'">
-                      <q-icon name="mdi-link-off" size="10px" class="text-[var(--dash-accent)]" />
-                      CLOSED
+                      <q-icon name="mdi-link-off" size="10px" class="text-primary" />
+                      closed
                     </template>
                     <template v-else-if="selectedLink.status === 'ESTABLISHED'">
                       <q-icon name="mdi-timer-sand" size="10px" />
@@ -708,8 +699,21 @@
               </div>
 
               <div class="vault-chat-head-right">
-                <q-btn v-if="showCallButton" flat round dense icon="sym_o_call" size="sm" class="vault-icon-btn" :disable="!callsStore.canCall" aria-label="Start voice call" @click="selectedLink && callsStore.dial(selectedLink.id)">
-                  <q-tooltip class="font-mono text-[10px]">{{ callsStore.canCall ? 'Voice call' : 'Voice calls unavailable' }}</q-tooltip>
+                <q-btn
+                  v-if="showCallButton"
+                  flat
+                  round
+                  dense
+                  icon="sym_o_call"
+                  size="sm"
+                  class="vault-icon-btn"
+                  :disable="!callsStore.canCall"
+                  aria-label="Start voice call"
+                  @click="selectedLink && callsStore.dial(selectedLink.id)"
+                >
+                  <q-tooltip class="font-mono text-2xs">{{
+                    callsStore.canCall ? 'Voice call' : 'Voice calls unavailable'
+                  }}</q-tooltip>
                 </q-btn>
                 <q-btn
                   v-if="!messageSearchMode"
@@ -721,7 +725,7 @@
                   class="vault-icon-btn"
                   @click="enterSearchMode"
                 >
-                  <q-tooltip class="font-mono text-[10px]">Search Messages</q-tooltip>
+                  <q-tooltip class="font-mono text-2xs">search messages</q-tooltip>
                 </q-btn>
 
                 <q-btn
@@ -733,14 +737,14 @@
                   size="sm"
                   class="vault-icon-btn"
                 >
-                  <q-tooltip class="font-mono text-[10px]">Actions</q-tooltip>
+                  <q-tooltip class="font-mono text-2xs">actions</q-tooltip>
                   <q-menu anchor="bottom right" self="top right" class="vault-action-menu">
                     <q-list style="min-width: 200px">
                       <q-item clickable @click="() => requestVaultSync()">
                         <q-item-section avatar>
                           <q-icon name="mdi-sync" size="14px" />
                         </q-item-section>
-                        <q-item-section>Sync Messages</q-item-section>
+                        <q-item-section>sync messages</q-item-section>
                       </q-item>
                       <q-item
                         v-if="selectedLink && partnerUsername !== 'user'"
@@ -750,7 +754,7 @@
                         <q-item-section avatar>
                           <q-icon name="mdi-account-box-outline" size="14px" />
                         </q-item-section>
-                        <q-item-section>View Profile</q-item-section>
+                        <q-item-section>view profile</q-item-section>
                       </q-item>
                       <q-separator />
                       <q-item
@@ -761,7 +765,7 @@
                         <q-item-section avatar>
                           <q-icon name="mdi-link-lock" size="14px" />
                         </q-item-section>
-                        <q-item-section>Pin Connection</q-item-section>
+                        <q-item-section>pin connection</q-item-section>
                       </q-item>
                       <q-item
                         v-if="selectedLink.status === 'ANCHORED'"
@@ -771,25 +775,21 @@
                         <q-item-section avatar>
                           <q-icon name="mdi-link-variant-off" size="14px" />
                         </q-item-section>
-                        <q-item-section>Unpin</q-item-section>
+                        <q-item-section>unpin</q-item-section>
                       </q-item>
                       <template v-if="selectedLink.status === 'SEVERED'">
                         <q-separator />
                         <q-item clickable @click="purgeCurrentSeveredFromHeader">
                           <q-item-section avatar>
-                            <q-icon
-                              name="mdi-delete"
-                              size="14px"
-                              class="text-[var(--dash-accent)]"
-                            />
+                            <q-icon name="mdi-delete" size="14px" class="text-primary" />
                           </q-item-section>
-                          <q-item-section class="text-[var(--dash-accent)]">Remove</q-item-section>
+                          <q-item-section class="text-primary">remove</q-item-section>
                         </q-item>
                         <q-item clickable @click="requestRelink">
                           <q-item-section avatar>
                             <q-icon name="mdi-link-plus" size="14px" />
                           </q-item-section>
-                          <q-item-section>Reconnect</q-item-section>
+                          <q-item-section>reconnect</q-item-section>
                         </q-item>
                       </template>
                       <template v-else>
@@ -804,7 +804,7 @@
                           <q-item-section avatar>
                             <q-icon name="mdi-link-off" size="14px" />
                           </q-item-section>
-                          <q-item-section>Close (Keep History)</q-item-section>
+                          <q-item-section>close (keep history)</q-item-section>
                         </q-item>
                         <q-item
                           v-if="
@@ -815,15 +815,9 @@
                           @click="purgeOpenLinkLocalFromHeader"
                         >
                           <q-item-section avatar>
-                            <q-icon
-                              name="mdi-delete"
-                              size="14px"
-                              class="text-[var(--dash-accent)]"
-                            />
+                            <q-icon name="mdi-delete" size="14px" class="text-primary" />
                           </q-item-section>
-                          <q-item-section class="text-[var(--dash-accent)]"
-                            >Clear History</q-item-section
-                          >
+                          <q-item-section class="text-primary">clear history</q-item-section>
                         </q-item>
                         <q-item
                           v-if="
@@ -836,7 +830,7 @@
                           <q-item-section avatar>
                             <q-icon name="mdi-delete-forever" size="14px" />
                           </q-item-section>
-                          <q-item-section>Close &amp; Clear</q-item-section>
+                          <q-item-section>close &amp; clear</q-item-section>
                         </q-item>
                       </template>
                       <q-separator />
@@ -852,26 +846,26 @@
                             class="text-[#ffaa00]"
                           />
                         </q-item-section>
-                        <q-item-section class="text-[#ffaa00]">Report Conversation</q-item-section>
+                        <q-item-section class="text-[#ffaa00]">report conversation</q-item-section>
                       </q-item>
                       <q-separator />
                       <q-item clickable @click="showSettingsModal = true">
                         <q-item-section avatar>
                           <q-icon name="mdi-shield-lock" size="14px" />
                         </q-item-section>
-                        <q-item-section>Message Retention</q-item-section>
+                        <q-item-section>message retention</q-item-section>
                       </q-item>
                       <q-item clickable @click="showChatSettingsModal = true">
                         <q-item-section avatar>
                           <q-icon name="mdi-cog" size="14px" />
                         </q-item-section>
-                        <q-item-section>Chat Settings</q-item-section>
+                        <q-item-section>chat settings</q-item-section>
                       </q-item>
                       <q-item clickable @click="showDeleteModal = true">
                         <q-item-section avatar>
                           <q-icon name="mdi-delete-variant" size="14px" />
                         </q-item-section>
-                        <q-item-section>Delete Chat</q-item-section>
+                        <q-item-section>delete chat</q-item-section>
                       </q-item>
                     </q-list>
                   </q-menu>
@@ -887,8 +881,8 @@
                   class="vault-icon-btn"
                   @click="rightPanelOpen = !rightPanelOpen"
                 >
-                  <q-tooltip class="font-mono text-[10px]">{{
-                    rightPanelOpen ? 'Hide Panel' : 'Show Panel'
+                  <q-tooltip class="font-mono text-2xs">{{
+                    rightPanelOpen ? 'hide details' : 'show details'
                   }}</q-tooltip>
                 </q-btn>
               </div>
@@ -910,7 +904,7 @@
                 flat
                 dense
                 type="text"
-                placeholder="Search messages..."
+                placeholder="search messages..."
                 class="vault-search-input"
                 @keydown.enter="performMessageSearch"
                 @keydown="onSearchKeydown"
@@ -955,10 +949,10 @@
               class="vault-banner vault-banner--danger"
             >
               <q-icon name="mdi-shield-alert" size="14px" />
-              <span>SECURITY: Device identity changed. Link quarantined.</span>
+              <span>this contact's device changed. messages are paused.</span>
               <q-space />
               <button class="vault-banner-action" @click="showCompromiseModal = true">
-                TAKE ACTION
+                review
               </button>
             </div>
 
@@ -970,13 +964,13 @@
                 class="vault-banner-action vault-banner-action--allow"
                 @click="allowQuarantine"
               >
-                Allow
+                allow
               </button>
               <button
                 class="vault-banner-action vault-banner-action--reject"
                 @click="rejectQuarantine"
               >
-                Reject
+                reject
               </button>
             </div>
 
@@ -996,21 +990,14 @@
               <!-- Empty chat -->
               <div v-else-if="chatTimeline.length === 0" class="vault-messages-empty">
                 <div class="vault-lock-icon">
-                  <q-icon :name="vaultEnrollmentNeeded ? 'mdi-shield-lock-outline' : 'mdi-lock-outline'" size="40px" />
+                  <q-icon
+                    :name="vaultEnrollmentNeeded ? 'mdi-shield-lock-outline' : 'mdi-lock-outline'"
+                    size="40px"
+                  />
                 </div>
                 <span class="vault-messages-empty-title">{{
-                  vaultEnrollmentNeeded ? 'MESSAGES LOCKED' : 'NO MESSAGES YET'
+                  vaultEnrollmentNeeded ? 'messages locked' : 'no messages yet'
                 }}</span>
-                <span class="vault-messages-empty-sub">
-                  <template v-if="vaultEnrollmentNeeded">
-                    This device isn't enrolled for the Vault.<br />
-                    Unlock it below to read and send messages.
-                  </template>
-                  <template v-else>
-                    End-to-end encrypted. Zero-trust architecture.<br />
-                    Say something to start the conversation.
-                  </template>
-                </span>
               </div>
 
               <!-- Message List -->
@@ -1313,13 +1300,11 @@
                             "
                           />
                           <div
-                            v-else-if="
-                              blobAttachmentErrors[blobAttachmentsMap[msg.id]!.blobId]
-                            "
+                            v-else-if="blobAttachmentErrors[blobAttachmentsMap[msg.id]!.blobId]"
                             class="vault-blob-media-loading vault-blob-media-unavailable"
                           >
                             <q-icon name="mdi-image-off-outline" size="26px" />
-                            <span class="vault-blob-unavailable-text">No longer available</span>
+                            <span class="vault-blob-unavailable-text">no longer available</span>
                           </div>
                           <div v-else class="vault-blob-media-loading">
                             <q-spinner color="primary" size="28px" />
@@ -1327,7 +1312,7 @@
                           <button
                             class="vault-blob-media-save"
                             :disabled="!!downloadingBlobs[blobAttachmentsMap[msg.id]!.blobId]"
-                            title="Download"
+                            title="download"
                             @click.stop="downloadBlobAttachment(msg.text)"
                           >
                             <q-icon
@@ -1366,13 +1351,11 @@
                             "
                           />
                           <div
-                            v-else-if="
-                              blobAttachmentErrors[blobAttachmentsMap[msg.id]!.blobId]
-                            "
+                            v-else-if="blobAttachmentErrors[blobAttachmentsMap[msg.id]!.blobId]"
                             class="vault-blob-media-loading vault-blob-media-unavailable"
                           >
                             <q-icon name="mdi-image-off-outline" size="26px" />
-                            <span class="vault-blob-unavailable-text">No longer available</span>
+                            <span class="vault-blob-unavailable-text">no longer available</span>
                           </div>
                           <div v-else class="vault-blob-media-loading">
                             <q-spinner color="primary" size="28px" />
@@ -1443,8 +1426,8 @@
                               }}</span>
                               <span
                                 v-if="
-                                  (audioStates[blobAttachmentsMap[msg.id]!.blobId]?.duration ??
-                                    0) > 0
+                                  (audioStates[blobAttachmentsMap[msg.id]!.blobId]?.duration ?? 0) >
+                                  0
                                 "
                                 class="vault-audio-time"
                               >
@@ -1461,12 +1444,9 @@
                                   )
                                 }}
                               </span>
-                              <span
-                                v-else
-                                class="vault-audio-time vault-audio-time--state"
-                              >{{
+                              <span v-else class="vault-audio-time vault-audio-time--state">{{
                                 blobAttachmentErrors[blobAttachmentsMap[msg.id]!.blobId]
-                                  ? 'No longer available'
+                                  ? 'no longer available'
                                   : 'Loading…'
                               }}</span>
                             </div>
@@ -1508,7 +1488,7 @@
                             class="vault-blob-download-btn"
                             :disabled="!!downloadingBlobs[blobAttachmentsMap[msg.id]!.blobId]"
                             @click.stop="downloadBlobAttachment(msg.text)"
-                            title="Download"
+                            title="download"
                           >
                             <q-icon
                               :name="
@@ -1554,14 +1534,14 @@
                         >
                           <button
                             class="vault-failed-bar-btn"
-                            title="Retry"
+                            title="retry"
                             @click.stop="retryMessage(msg.id)"
                           >
                             <q-icon name="mdi-refresh" size="16px" />
                           </button>
                           <button
                             class="vault-failed-bar-btn"
-                            title="Delete"
+                            title="delete"
                             @click.stop="deleteLocalMessage(msg.id)"
                           >
                             <q-icon name="mdi-delete-outline" size="16px" />
@@ -1609,14 +1589,12 @@
 
               <!-- Severed state -->
               <div v-if="isSevered" class="vault-severed-input">
-                <q-icon name="mdi-link-off" size="20px" class="text-[var(--dash-accent)]" />
+                <q-icon name="mdi-link-off" size="20px" class="text-primary" />
                 <div class="vault-severed-text">
-                  <span>Connection closed.</span>
-                  <span class="vault-severed-note"
-                    >Your message history is saved on this device.</span
-                  >
+                  <span>chat closed</span>
+                  <span class="vault-severed-note">your messages are still on this device</span>
                 </div>
-                <button class="vault-relink-btn" @click="requestRelink">Reconnect</button>
+                <button class="vault-relink-btn" @click="requestRelink">reconnect</button>
               </div>
 
               <!-- Device not enrolled for the Vault.
@@ -1626,13 +1604,16 @@
                    error ("Current password is required to enroll a new device").
                    Mirrors the severed-state pattern above. -->
               <div v-else-if="vaultEnrollmentNeeded" class="vault-severed-input">
-                <q-icon name="mdi-shield-key-outline" size="20px" class="text-[var(--dash-accent)]" />
+                <q-icon name="mdi-shield-key-outline" size="20px" class="text-primary" />
                 <div class="vault-severed-text">
-                  <span>Secure messaging is locked.</span>
-                  <span class="vault-severed-note">This device isn't enrolled for the Vault.</span>
+                  <span>messages are locked on this device</span>
                 </div>
-                <button class="vault-relink-btn" :disabled="isEnrolling" @click="startVaultEnrollment">
-                  {{ isEnrolling ? 'Enrolling…' : 'Unlock' }}
+                <button
+                  class="vault-relink-btn"
+                  :disabled="isEnrolling"
+                  @click="startVaultEnrollment"
+                >
+                  {{ isEnrolling ? 'unlocking…' : 'unlock' }}
                 </button>
               </div>
 
@@ -1654,7 +1635,7 @@
                   >
                     <q-icon name="mdi-plus" size="20px" />
                     <q-tooltip class="bg-black text-white text-xs font-mono"
-                      >Attach photo, file or audio (max 100 MB)</q-tooltip
+                      >attach photo, file or audio (max 100 mb)</q-tooltip
                     >
                   </button>
                   <!-- Mobile attach sheet. Hand-rolled popup, deliberately NOT a
@@ -1676,7 +1657,7 @@
                         @click="pickPhoto('camera')"
                       >
                         <q-icon name="mdi-camera-outline" size="18px" />
-                        <span>Camera</span>
+                        <span>camera</span>
                       </button>
                       <button
                         type="button"
@@ -1684,15 +1665,15 @@
                         @click="pickPhoto('photos')"
                       >
                         <q-icon name="mdi-image-multiple-outline" size="18px" />
-                        <span>Gallery</span>
+                        <span>gallery</span>
                       </button>
                       <button type="button" class="vault-attach-option" @click="pickAudio">
                         <q-icon name="mdi-music-note-outline" size="18px" />
-                        <span>Audio</span>
+                        <span>audio</span>
                       </button>
                       <button type="button" class="vault-attach-option" @click="pickFile">
                         <q-icon name="mdi-paperclip" size="18px" />
-                        <span>File</span>
+                        <span>file</span>
                       </button>
                     </div>
                   </template>
@@ -1716,7 +1697,7 @@
                   autogrow
                   rows="1"
                   class="vault-input-field"
-                  placeholder="Type a message..."
+                  placeholder="type a message..."
                   bg-color="transparent"
                   hide-bottom-space
                   autocomplete="on"
@@ -1760,7 +1741,7 @@
                   @click="toggleGifPicker"
                 >
                   <q-icon name="fas fa-image" size="16px" />
-                  <q-tooltip class="bg-black text-white text-xs font-mono">Search GIFs</q-tooltip>
+                  <q-tooltip class="bg-black text-white text-xs font-mono">search gifs</q-tooltip>
                 </button>
 
                 <button
@@ -1819,7 +1800,7 @@
                       dense
                       outlined
                       dark
-                      placeholder="Search GIFs..."
+                      placeholder="search gifs..."
                       bg-color="transparent"
                       hide-bottom-space
                       class="vault-gif-search"
@@ -1859,11 +1840,11 @@
                       @click="sendGif(gif.url)"
                     />
                     <div v-if="gifResults.length === 0 && gifSearchQuery" class="vault-gif-empty">
-                      No GIFs found
+                      no gifs found
                     </div>
                   </div>
                   <div class="vault-gif-footer">
-                    <span class="vault-gif-powered">Powered by KLIPY</span>
+                    <span class="vault-gif-powered">powered by klipy</span>
                   </div>
                 </div>
               </transition>
@@ -1884,7 +1865,7 @@
                       dense
                       borderless
                       dark
-                      :placeholder="pickerTab === 'gif' ? 'Search GIFs' : 'Search emoji'"
+                      :placeholder="pickerTab === 'gif' ? 'search gifs' : 'search emoji'"
                       class="vault-picker-search"
                     >
                       <template #prepend>
@@ -1896,7 +1877,7 @@
                         type="button"
                         class="vault-picker-tab"
                         :class="{ 'vault-picker-tab--active': pickerTab === 'emoji' }"
-                        title="Emoji"
+                        title="emoji"
                         @click="switchPickerTab('emoji')"
                       >
                         <q-icon name="mdi-emoticon-outline" size="16px" />
@@ -1905,10 +1886,10 @@
                         type="button"
                         class="vault-picker-tab"
                         :class="{ 'vault-picker-tab--active': pickerTab === 'gif' }"
-                        title="GIF"
+                        title="gif"
                         @click="switchPickerTab('gif')"
                       >
-                        GIF
+                        gif
                       </button>
                     </div>
                     <button class="vault-gif-close" @click="showEmojiPicker = false">
@@ -1931,9 +1912,7 @@
                         {{ emoji }}
                       </button>
                     </div>
-                    <div v-if="visibleEmojis.length === 0" class="vault-empty-label">
-                      NO EMOJI
-                    </div>
+                    <div v-if="visibleEmojis.length === 0" class="vault-empty-label">no emoji</div>
                     <div class="vault-picker-cats">
                       <button
                         v-for="cat in EMOJI_CATEGORIES"
@@ -1967,11 +1946,11 @@
                         @click="sendGif(gif.url)"
                       />
                       <div v-if="gifResults.length === 0 && gifSearchQuery" class="vault-gif-empty">
-                        No GIFs found
+                        no gifs found
                       </div>
                     </div>
                     <div class="vault-gif-footer">
-                      <span class="vault-gif-powered">Powered by KLIPY</span>
+                      <span class="vault-gif-powered">powered by klipy</span>
                     </div>
                   </template>
                 </div>
@@ -1981,9 +1960,9 @@
             <!-- Expired overlay -->
             <div v-if="isChatExpired" class="vault-expired-overlay">
               <q-icon name="mdi-link-off" size="48px" class="vault-expired-icon" />
-              <span class="vault-expired-title">LINK EXPIRED</span>
-              <span class="vault-expired-sub">This chain has reached its time limit</span>
-              <button class="vault-expired-close" @click="closeConversation">CLOSE</button>
+              <span class="vault-expired-title">link expired</span>
+              <span class="vault-expired-sub">this chain has reached its time limit</span>
+              <button class="vault-expired-close" @click="closeConversation">close</button>
             </div>
           </template>
 
@@ -1993,10 +1972,7 @@
               <div class="vault-hex-icon">
                 <q-icon name="mdi-shield-lock-outline" size="36px" />
               </div>
-              <span class="vault-center-empty-title">SELECT A CHAIN</span>
-              <span class="vault-center-empty-sub">
-                Zero-trust E2EE messaging.<br />Choose a conversation to begin.
-              </span>
+              <span class="vault-center-empty-title">pick a chat</span>
             </div>
           </div>
 
@@ -2005,10 +1981,8 @@
             <div v-if="dragActive" class="vault-drop-overlay">
               <div class="vault-drop-box">
                 <q-icon name="mdi-tray-arrow-down" size="34px" class="vault-drop-icon" />
-                <span class="vault-drop-title">DROP TO SEND</span>
-                <span class="vault-drop-sub">
-                  Encrypted on this device before upload · 100 MB max per file
-                </span>
+                <span class="vault-drop-title">drop to send</span>
+                <span class="vault-drop-sub"> 100 mb max per file </span>
               </div>
             </div>
           </transition>
@@ -2024,7 +1998,7 @@
         >
           <div v-if="!selectedLink" class="vault-right-empty">
             <q-icon name="mdi-dock-right" size="28px" class="vault-empty-icon" />
-            <span class="vault-empty-label">PANEL</span>
+            <span class="vault-empty-label">panel</span>
           </div>
 
           <template v-else>
@@ -2056,7 +2030,7 @@
 
                 <!-- Link Info -->
                 <div class="vault-profile-section">
-                  <span class="vault-profile-section-title">LINK STATUS</span>
+                  <span class="vault-profile-section-title">status</span>
                   <div class="vault-profile-row">
                     <q-icon
                       :name="
@@ -2070,12 +2044,12 @@
                       "
                       size="14px"
                       :class="[
-                        selectedLink.status === 'ANCHORED' ? 'text-[var(--dash-accent)]' : '',
-                        selectedLink.status === 'SEVERED' ? 'text-[var(--dash-accent)]' : '',
+                        selectedLink.status === 'ANCHORED' ? 'text-primary' : '',
+                        selectedLink.status === 'SEVERED' ? 'text-primary' : '',
                         selectedLink.status === 'ESTABLISHED' ? 'text-[var(--dash-warning)]' : '',
                       ]"
                     />
-                    <span>{{ selectedLink.status }}</span>
+                    <span>{{ selectedLink.status.toLowerCase() }}</span>
                   </div>
                   <div v-if="selectedLink.status === 'ESTABLISHED'" class="vault-profile-row">
                     <q-icon name="mdi-clock-fast" size="14px" />
@@ -2108,25 +2082,21 @@
               <span class="vault-profile-display">{{ groupStore.activeGroup.name }}</span>
               <span class="vault-profile-username">
                 {{ groupStore.activeGroup.memberCount ?? groupStore.activeGroup.members.length }}
-                MEMBERS
+                members
               </span>
               <div class="vault-profile-divider" />
               <div class="vault-profile-section">
-                <span class="vault-profile-section-title">SUITE STATUS</span>
-                <div class="vault-profile-row">
-                  <q-icon name="mdi-shield-lock-outline" size="14px" />
-                  <span>MLS EPOCH {{ groupStore.activeGroup.epoch }}</span>
-                </div>
+                <span class="vault-profile-section-title">status</span>
                 <div class="vault-profile-row">
                   <q-icon
                     :name="groupStore.activeGroup.isPublic ? 'mdi-earth' : 'mdi-lock-outline'"
                     size="14px"
                   />
-                  <span>{{ groupStore.activeGroup.isPublic ? 'PUBLIC' : 'PRIVATE' }}</span>
+                  <span>{{ groupStore.activeGroup.isPublic ? 'public' : 'private' }}</span>
                 </div>
                 <div class="vault-profile-row">
                   <q-icon name="mdi-account-key-outline" size="14px" />
-                  <span>{{ groupStore.activeUserRole ?? 'MEMBER' }}</span>
+                  <span>{{ (groupStore.activeUserRole ?? 'member').toLowerCase() }}</span>
                 </div>
               </div>
               <div class="vault-profile-divider" />
@@ -2138,7 +2108,7 @@
                   unelevated
                   no-caps
                   icon="mdi-cog-outline"
-                  label="Suite settings"
+                  label="suite settings"
                   class="btn-secondary"
                   @click="openGroupSettings(groupStore.activeGroup.id)"
                 />
@@ -2147,7 +2117,7 @@
                   unelevated
                   no-caps
                   icon="mdi-account-plus"
-                  label="Invite member"
+                  label="invite member"
                   class="btn-primary-action"
                   @click="openGroupInvite(groupStore.activeGroup.id)"
                 />
@@ -2158,7 +2128,7 @@
               <div class="suite-panel-members">
                 <template v-if="panelOwnerMembers.length > 0">
                   <div class="suite-panel-category">
-                    <span>OWNER</span>
+                    <span>owner</span>
                     <span class="suite-panel-category-count">{{ panelOwnerMembers.length }}</span>
                   </div>
                   <div
@@ -2176,19 +2146,19 @@
                     </q-avatar>
                     <div class="suite-panel-member-copy">
                       <span class="suite-panel-member-name">{{
-                        member.profile?.displayName || member.username || 'Member'
+                        member.profile?.displayName || member.username || 'member'
                       }}</span>
                       <span class="suite-panel-member-handle"
                         >@{{ member.username || 'user' }}</span
                       >
                     </div>
-                    <span class="suite-role-badge suite-role-badge--owner">OWNER</span>
+                    <span class="suite-role-badge suite-role-badge--owner">owner</span>
                   </div>
                 </template>
 
                 <template v-if="panelAdminMembers.length > 0">
                   <div class="suite-panel-category">
-                    <span>ADMINS</span>
+                    <span>admins</span>
                     <span class="suite-panel-category-count">{{ panelAdminMembers.length }}</span>
                   </div>
                   <div
@@ -2206,19 +2176,19 @@
                     </q-avatar>
                     <div class="suite-panel-member-copy">
                       <span class="suite-panel-member-name">{{
-                        member.profile?.displayName || member.username || 'Member'
+                        member.profile?.displayName || member.username || 'member'
                       }}</span>
                       <span class="suite-panel-member-handle"
                         >@{{ member.username || 'user' }}</span
                       >
                     </div>
-                    <span class="suite-role-badge suite-role-badge--admin">ADMIN</span>
+                    <span class="suite-role-badge suite-role-badge--admin">admin</span>
                   </div>
                 </template>
 
                 <template v-if="panelUserMembers.length > 0">
                   <div class="suite-panel-category">
-                    <span>MEMBERS</span>
+                    <span>members</span>
                     <span class="suite-panel-category-count">{{ panelUserMembers.length }}</span>
                   </div>
                   <div
@@ -2236,13 +2206,13 @@
                     </q-avatar>
                     <div class="suite-panel-member-copy">
                       <span class="suite-panel-member-name">{{
-                        member.profile?.displayName || member.username || 'Member'
+                        member.profile?.displayName || member.username || 'member'
                       }}</span>
                       <span class="suite-panel-member-handle"
                         >@{{ member.username || 'user' }}</span
                       >
                     </div>
-                    <span class="suite-role-badge">MEMBER</span>
+                    <span class="suite-role-badge">member</span>
                   </div>
                 </template>
               </div>
@@ -2252,347 +2222,174 @@
       </div>
 
       <!-- -----------------------------------------------------------------------
-         MODALS � Vault Settings, Compromise, Delete
+         MODALS: vault Settings, Compromise, Delete
          ----------------------------------------------------------------------- -->
 
       <!-- Generic Confirm Modal -->
       <q-dialog v-model="showConfirmModal" persistent>
-        <q-card class="vault-modal">
-          <q-card-section
-            :class="['vault-modal-head', confirmModal.danger ? 'vault-modal-head--danger' : '']"
-          >
-            <span class="vault-modal-title">{{ confirmModal.title }}</span>
-          </q-card-section>
-          <q-card-section class="vault-modal-body">
-            <p class="vault-modal-desc">{{ confirmModal.message }}</p>
-          </q-card-section>
-          <q-card-actions align="right" class="vault-modal-actions">
-            <q-btn flat label="Cancel" class="vault-modal-btn" @click="showConfirmModal = false" />
-            <q-btn
-              flat
-              :label="confirmModal.confirmLabel"
-              :class="[
-                'vault-modal-btn',
-                confirmModal.danger ? 'vault-modal-btn--danger' : 'vault-modal-btn--primary',
-              ]"
+        <DialogCard :title="confirmModal.title" @close="showConfirmModal = false">
+          <p>{{ confirmModal.message }}</p>
+          <template #actions>
+            <button type="button" class="m-btn" @click="showConfirmModal = false">cancel</button>
+            <button
+              type="button"
+              class="m-btn m-btn--primary"
               @click="
                 confirmModal.onConfirm();
                 showConfirmModal = false;
               "
-            />
-          </q-card-actions>
-        </q-card>
+            >
+              {{ confirmModal.confirmLabel }}
+            </button>
+          </template>
+        </DialogCard>
       </q-dialog>
 
       <!-- Vault Mode Settings -->
       <q-dialog v-model="showSettingsModal" persistent>
-        <q-card class="vault-modal">
-          <q-card-section class="vault-modal-head">
-            <span class="vault-modal-title">MESSAGE RETENTION</span>
-          </q-card-section>
-          <q-card-section class="vault-modal-body">
-            <p class="vault-modal-desc">
-              Choose how long messages are kept. This applies to your account on all devices.
-            </p>
-            <div class="vault-modal-options">
-              <q-radio
-                dark
-                v-model="settingsForm.mode"
-                val="persistent"
-                label="Keep Forever"
-                color="primary"
-                class="vault-radio"
-              />
-              <q-radio
-                dark
-                v-model="settingsForm.mode"
-                val="ephemeral_time"
-                label="Decay Timer"
-                color="primary"
-                class="vault-radio"
-              />
-              <q-input
-                v-if="settingsForm.mode === 'ephemeral_time'"
-                dark
-                dense
-                outlined
-                v-model.number="settingsForm.retainHours"
-                type="number"
-                min="1"
-                max="720"
-                class="vault-hours-input"
-                suffix="hours"
-              />
-              <q-radio
-                dark
-                v-model="settingsForm.mode"
-                val="ephemeral_session"
-                label="Clear on Close"
-                color="negative"
-                class="vault-radio"
-              />
-            </div>
-          </q-card-section>
-          <q-card-actions align="right" class="vault-modal-actions">
-            <q-btn flat label="Cancel" class="vault-modal-btn" @click="showSettingsModal = false" />
-            <q-btn
-              flat
-              label="CONFIRM"
-              class="vault-modal-btn vault-modal-btn--primary"
-              @click="saveSettingsAndInit"
+        <DialogCard title="message retention" @close="showSettingsModal = false">
+          <p class="m-hint">applies to your account on all devices</p>
+          <div class="m-stack">
+            <q-radio v-model="settingsForm.mode" dense val="persistent" label="keep forever" />
+            <q-radio
+              v-model="settingsForm.mode"
+              dense
+              val="ephemeral_time"
+              label="delete after a set time"
             />
-          </q-card-actions>
-        </q-card>
+            <q-input
+              v-if="settingsForm.mode === 'ephemeral_time'"
+              v-model.number="settingsForm.retainHours"
+              dense
+              outlined
+              square
+              type="number"
+              min="1"
+              max="720"
+              suffix="hours"
+              aria-label="hours to keep messages"
+            />
+            <q-radio
+              v-model="settingsForm.mode"
+              dense
+              val="ephemeral_session"
+              label="clear when mourn closes"
+            />
+          </div>
+          <template #actions>
+            <button type="button" class="m-btn" @click="showSettingsModal = false">cancel</button>
+            <button type="button" class="m-btn m-btn--primary" @click="saveSettingsAndInit">
+              save
+            </button>
+          </template>
+        </DialogCard>
       </q-dialog>
 
       <!-- Compromised Link Modal -->
       <q-dialog v-model="showCompromiseModal" persistent>
-        <q-card class="vault-modal vault-modal--danger">
-          <q-card-section class="vault-modal-head vault-modal-head--danger">
-            <span class="vault-modal-title">SECURITY ALERT</span>
-          </q-card-section>
-          <q-card-section class="vault-modal-body">
-            <p class="vault-modal-desc">
-              Device identity changed. Messages from your partner are blocked until you decide.
-            </p>
-            <div class="vault-compromise-actions">
-              <button
-                class="vault-compromise-btn vault-compromise-btn--safe"
-                @click="markSafeCurrentChat"
-              >
-                <q-icon name="mdi-shield-check" size="16px" /> Trust this contact
+        <DialogCard title="device identity changed" @close="showCompromiseModal = false">
+          <p class="m-note">messages from this contact are blocked until you decide.</p>
+          <div class="vault-choices">
+            <button type="button" class="m-btn" @click="markSafeCurrentChat">
+              <q-icon name="mdi-shield-check" size="16px" /> trust this contact
+            </button>
+            <button type="button" class="m-btn" @click="allowMessagingForNow">
+              <q-icon name="mdi-timer" size="16px" /> allow for 5 minutes
+            </button>
+            <template v-if="quarantinedQueue.length > 0">
+              <button type="button" class="m-btn" @click="allowQuarantine">
+                <q-icon name="mdi-email-check" size="16px" /> accept quarantined messages
+              </button>
+              <button type="button" class="m-btn m-btn--danger" @click="rejectQuarantine">
+                <q-icon name="mdi-email-remove" size="16px" /> reject quarantined messages
+              </button>
+            </template>
+            <template v-if="!isSevered">
+              <button type="button" class="m-btn" @click="severLinkKeepHistory">
+                <q-icon name="mdi-link-off" size="16px" /> close, keep history
+              </button>
+              <button type="button" class="m-btn m-btn--danger" @click="severLinkAndPurge">
+                <q-icon name="mdi-delete-forever" size="16px" /> close and clear
+              </button>
+            </template>
+            <template v-else>
+              <button type="button" class="m-btn" @click="requestRelink">
+                <q-icon name="mdi-link-plus" size="16px" /> reconnect
               </button>
               <button
-                class="vault-compromise-btn vault-compromise-btn--temp"
-                @click="allowMessagingForNow"
+                type="button"
+                class="m-btn m-btn--danger"
+                @click="purgeCurrentSeveredFromHeader"
               >
-                <q-icon name="mdi-timer" size="16px" /> Allow for 5 minutes
+                <q-icon name="mdi-delete" size="16px" /> remove
               </button>
-              <template v-if="quarantinedQueue.length > 0">
-                <button
-                  class="vault-compromise-btn vault-compromise-btn--temp"
-                  @click="allowQuarantine"
-                >
-                  <q-icon name="mdi-email-check" size="16px" /> Accept quarantined messages
-                </button>
-                <button
-                  class="vault-compromise-btn vault-compromise-btn--danger"
-                  @click="rejectQuarantine"
-                >
-                  <q-icon name="mdi-email-remove" size="16px" /> Reject quarantined messages
-                </button>
-              </template>
-              <template v-if="!isSevered">
-                <button
-                  class="vault-compromise-btn vault-compromise-btn--temp"
-                  @click="severLinkKeepHistory"
-                >
-                  <q-icon name="mdi-link-off" size="16px" /> Close (keep history)
-                </button>
-                <button
-                  class="vault-compromise-btn vault-compromise-btn--danger"
-                  @click="severLinkAndPurge"
-                >
-                  <q-icon name="mdi-delete-forever" size="16px" /> Close &amp; clear
-                </button>
-              </template>
-              <template v-else>
-                <button
-                  class="vault-compromise-btn vault-compromise-btn--danger"
-                  @click="purgeCurrentSeveredFromHeader"
-                >
-                  <q-icon name="mdi-delete" size="16px" /> Remove
-                </button>
-                <button
-                  class="vault-compromise-btn vault-compromise-btn--temp"
-                  @click="requestRelink"
-                >
-                  <q-icon name="mdi-link-plus" size="16px" /> Reconnect
-                </button>
-              </template>
-              <button class="vault-compromise-btn" @click="showCompromiseModal = false">
-                Cancel
-              </button>
-            </div>
-          </q-card-section>
-        </q-card>
+            </template>
+          </div>
+        </DialogCard>
       </q-dialog>
 
       <!-- Delete Chat Modal -->
       <q-dialog v-model="showDeleteModal" persistent>
-        <q-card class="vault-modal">
-          <q-card-section class="vault-modal-head vault-modal-head--danger">
-            <span class="vault-modal-title">DELETE CHAT</span>
-          </q-card-section>
-          <q-card-section class="vault-modal-body">
-            <p class="vault-modal-desc">
-              This deletes all messages from your side. The recipient keeps their copy.
-            </p>
-          </q-card-section>
-          <q-card-actions align="right" class="vault-modal-actions">
-            <q-btn flat label="Cancel" class="vault-modal-btn" @click="showDeleteModal = false" />
-            <q-btn
-              flat
-              label="DELETE"
-              class="vault-modal-btn vault-modal-btn--danger"
-              @click="deleteChatLocal"
-            />
-          </q-card-actions>
-        </q-card>
+        <DialogCard title="delete chat" @close="showDeleteModal = false">
+          <p>deletes every message on your side. your contact keeps their copy.</p>
+          <template #actions>
+            <button type="button" class="m-btn" @click="showDeleteModal = false">cancel</button>
+            <button type="button" class="m-btn m-btn--primary" @click="deleteChatLocal">
+              delete
+            </button>
+          </template>
+        </DialogCard>
       </q-dialog>
 
       <!-- Chat Settings Modal -->
-      <q-dialog v-model="showChatSettingsModal" persistent>
-        <q-card class="vault-modal">
-          <q-card-section class="vault-modal-head">
-            <div
-              style="
-                display: flex;
-                justify-content: space-between;
-                align-items: center;
-                width: 100%;
-              "
-            >
-              <span class="vault-modal-title">CHAT SETTINGS</span>
-              <q-btn
-                flat
-                round
-                dense
-                icon="close"
-                size="sm"
-                @click="showChatSettingsModal = false"
-                style="color: var(--dash-accent)"
-              />
+      <q-dialog v-model="showChatSettingsModal">
+        <DialogCard title="chat details" @close="showChatSettingsModal = false">
+          <dl class="m-facts">
+            <dt>status</dt>
+            <dd>{{ (selectedLink?.status || 'unknown').toLowerCase() }}</dd>
+            <dt>linked</dt>
+            <dd>
+              {{ formatDiscordLikeTimestamp(new Date(selectedLink?.establishedAt || 0).getTime()) }}
+            </dd>
+            <dt>updated</dt>
+            <dd>
+              {{ formatDiscordLikeTimestamp(new Date(selectedLink?.updatedAt || 0).getTime()) }}
+            </dd>
+            <dt>expires in</dt>
+            <dd>{{ chatTimeRemaining }}</dd>
+            <dt>messages</dt>
+            <dd>{{ vaultMessages.length }}</dd>
+            <dt>active devices</dt>
+            <dd>{{ peerDevices.length }}</dd>
+          </dl>
+          <section v-if="peerDevices.length > 0" class="m-stack">
+            <div v-for="(device, idx) in peerDevices" :key="device.id">
+              <p class="m-hint q-mb-xs">device {{ idx + 1 }} key</p>
+              <p class="m-code">{{ device.devicePub || 'unavailable' }}</p>
             </div>
-          </q-card-section>
-          <q-card-section class="vault-modal-body">
-            <!-- Session Entropy Section -->
-            <div class="vault-modal-section">
-              <span class="vault-modal-section-title">CONNECTION INFO</span>
-              <div class="vault-entropy-stats">
-                <div class="vault-entropy-row">
-                  <span class="vault-entropy-label">Messages</span>
-                  <span class="vault-entropy-value">{{ vaultMessages.length }}</span>
-                </div>
-                <div class="vault-entropy-row">
-                  <span class="vault-entropy-label">Est. At</span>
-                  <span class="vault-entropy-value">{{
-                    formatDiscordLikeTimestamp(new Date(selectedLink?.establishedAt || 0).getTime())
-                  }}</span>
-                </div>
-                <div class="vault-entropy-row">
-                  <span class="vault-entropy-label">Expires In</span>
-                  <span class="vault-entropy-value">{{ chatTimeRemaining }}</span>
-                </div>
-              </div>
-              <!-- Health Bar -->
-              <div class="vault-health-bar">
-                <div
-                  class="vault-health-bar-fill"
-                  :style="{ width: ((vaultMessages.length % 100) / 100) * 100 + '%' }"
-                />
-              </div>
-              <span class="vault-health-label">Protocol Health</span>
-            </div>
-
-            <div style="height: 16px" />
-
-            <!-- Encryption Proof Section -->
-            <div class="vault-modal-section">
-              <span class="vault-modal-section-title">ENCRYPTION PROOF</span>
-              <div v-if="peerDevices.length > 0" class="vault-device-list">
-                <div
-                  v-for="(device, idx) in peerDevices"
-                  :key="device.id"
-                  class="vault-device-item"
-                >
-                  <div class="vault-device-header">
-                    <span class="vault-device-label">Device {{ idx + 1 }}</span>
-                  </div>
-                  <div class="vault-fingerprint-value vault-device-fp">
-                    {{ device.devicePub?.slice(0, 32) || 'N/A' }}
-                  </div>
-                  <div class="vault-fingerprint-value vault-device-fp">
-                    {{ device.devicePub?.slice(32) || '' }}
-                  </div>
-                </div>
-              </div>
-              <div v-else class="vault-empty-devices">No active devices</div>
-            </div>
-
-            <div style="height: 16px" />
-
-            <!-- Link Health Proof Section -->
-            <div class="vault-modal-section">
-              <span class="vault-modal-section-title">LINK HEALTH</span>
-              <div class="vault-health-info">
-                <div class="vault-health-row">
-                  <span class="vault-health-key">Active Devices</span>
-                  <span class="vault-health-value">{{ peerDevices.length }}</span>
-                </div>
-                <div class="vault-health-row">
-                  <span class="vault-health-key">Link Status</span>
-                  <span
-                    class="vault-health-value"
-                    :class="'status-' + (selectedLink?.status || 'unknown').toLowerCase()"
-                  >
-                    {{ selectedLink?.status || 'UNKNOWN' }}
-                  </span>
-                </div>
-                <div class="vault-health-row">
-                  <span class="vault-health-key">Last Updated</span>
-                  <span class="vault-health-value">{{
-                    formatDiscordLikeTimestamp(new Date(selectedLink?.updatedAt || 0).getTime())
-                  }}</span>
-                </div>
-              </div>
-            </div>
-
-            <div style="height: 16px" />
-
-            <!-- Verification Section -->
-            <div class="vault-modal-section">
-              <span class="vault-modal-section-title">VERIFICATION</span>
-              <button class="vault-verify-btn" @click="showVerificationModal = true">
-                <q-icon name="mdi-shield-check" size="14px" />
-                <span>Verify Peer</span>
-              </button>
-              <span class="vault-verify-hint">Core Fingerprint</span>
-            </div>
-          </q-card-section>
-        </q-card>
+          </section>
+          <template #actions>
+            <button type="button" class="m-btn" @click="showVerificationModal = true">
+              <q-icon name="mdi-shield-check" size="16px" /> verify contact
+            </button>
+          </template>
+        </DialogCard>
       </q-dialog>
 
       <!-- Verification Modal (Peer Ed25519 Fingerprint) -->
-      <q-dialog v-model="showVerificationModal" persistent>
-        <q-card class="vault-modal">
-          <q-card-section class="vault-modal-head">
-            <span class="vault-modal-title">PEER VERIFICATION</span>
-          </q-card-section>
-          <q-card-section class="vault-modal-body">
-            <p class="vault-modal-desc">
-              Use this fingerprint to verify your peer's identity over a secondary channel.
-            </p>
-            <div class="vault-fingerprint-block">
-              <div class="vault-fingerprint-row">
-                <span class="vault-fingerprint-label">Device Fingerprint</span>
-                <button class="vault-fingerprint-copy" @click="copyDeviceFingerprint">
-                  <q-icon name="mdi-content-copy" size="14px" />
-                </button>
-              </div>
-              <div class="vault-fingerprint-value">{{ peerDevicePub?.slice(0, 32) || 'N/A' }}</div>
-              <div class="vault-fingerprint-value">{{ peerDevicePub?.slice(32) || '' }}</div>
-            </div>
-          </q-card-section>
-          <q-card-actions align="right" class="vault-modal-actions">
-            <q-btn
-              flat
-              label="Close"
-              class="vault-modal-btn"
-              @click="showVerificationModal = false"
-            />
-          </q-card-actions>
-        </q-card>
+      <q-dialog v-model="showVerificationModal">
+        <DialogCard title="verify contact" @close="showVerificationModal = false">
+          <p>
+            compare this fingerprint with your contact in person or over a call. if it differs, do
+            not trust the chat.
+          </p>
+          <p class="m-code">{{ peerDevicePub || 'unavailable' }}</p>
+          <template #actions>
+            <button type="button" class="m-btn" @click="copyDeviceFingerprint">
+              <q-icon name="mdi-content-copy" size="14px" /> copy
+            </button>
+          </template>
+        </DialogCard>
       </q-dialog>
 
       <MessageContextMenu
@@ -2701,7 +2498,7 @@
                  Capacitor WebView); on desktop it opens the save dialog. -->
             <button
               :disabled="imagePreviewDownloading"
-              title="Save image"
+              title="save image"
               @click.stop="saveImagePreview()"
             >
               <q-icon
@@ -2745,390 +2542,251 @@
       </q-dialog>
 
       <!-- GROUP DISCOVER POPUP -->
-      <q-dialog v-model="groupDiscoverOpen" class="group-discover-dialog" dark>
-        <q-card class="group-discover-card">
-          <q-card-section class="group-discover-head">
-            <div class="group-discover-title">
-              <q-icon name="mdi-earth" size="18px" />
-              <span>DISCOVER SUITES</span>
-            </div>
-            <div class="group-discover-head-actions">
-              <q-btn
-                flat
-                dense
-                no-caps
-                icon="mdi-plus"
-                label="CREATE"
-                class="vault-create-btn"
-                :disable="ownedSuiteCount >= 3"
-                @click="openCreateSuite()"
-              />
-              <q-btn
-                flat
-                round
-                dense
-                icon="mdi-close"
-                size="sm"
-                @click="groupDiscoverOpen = false"
-              />
-            </div>
-          </q-card-section>
-
-          <q-card-section class="group-discover-search">
-            <q-input
-              :model-value="groupDiscoverQuery"
-              dense
-              outlined
-              dark
-              bg-color="transparent"
-              placeholder="Search public suites by name…"
-              @update:model-value="onGroupDiscoverSearch"
+      <q-dialog v-model="groupDiscoverOpen">
+        <DialogCard title="discover suites" size="md" @close="groupDiscoverOpen = false">
+          <template #head>
+            <button
+              type="button"
+              class="m-btn m-btn--sm"
+              :disabled="ownedSuiteCount >= 3"
+              @click="openCreateSuite()"
             >
-              <template #prepend>
-                <q-icon name="mdi-magnify" />
-              </template>
-            </q-input>
-          </q-card-section>
-
-          <q-card-section class="group-discover-body">
-            <div v-if="groupDiscoverLoading" class="group-discover-empty">
-              <q-spinner color="primary" size="24px" />
+              create
+            </button>
+          </template>
+          <q-input
+            :model-value="groupDiscoverQuery"
+            dense
+            outlined
+            square
+            placeholder="search public suites"
+            aria-label="search public suites"
+            @update:model-value="onGroupDiscoverSearch"
+          >
+            <template #prepend><q-icon name="mdi-magnify" size="18px" /></template>
+          </q-input>
+          <div class="m-list vault-pick-list">
+            <div v-if="groupDiscoverLoading" class="m-empty">
+              <q-spinner color="primary" size="20px" />
             </div>
-            <div v-else-if="groupDiscoverResults.length === 0" class="group-discover-empty">
-              {{
-                groupDiscoverQuery ? 'No public suites match that name.' : 'No public suites yet.'
-              }}
-            </div>
-
-            <div v-else class="group-discover-list">
-              <div v-for="g in groupDiscoverResults" :key="g.id" class="group-discover-item">
-                <q-avatar size="40px" class="group-discover-avatar">
+            <p v-else-if="groupDiscoverResults.length === 0" class="m-empty">
+              {{ groupDiscoverQuery ? 'no match' : 'no public suites yet' }}
+            </p>
+            <template v-else>
+              <div v-for="g in groupDiscoverResults" :key="g.id" class="m-row">
+                <q-avatar size="36px">
                   <img v-if="g.avatarUrl" :src="g.avatarUrl" :alt="g.name" />
-                  <q-icon v-else name="mdi-shape" size="20px" color="grey-6" />
+                  <q-icon v-else name="mdi-shape" size="18px" />
                 </q-avatar>
-                <div class="group-discover-info">
-                  <span class="group-discover-name">{{ g.name }}</span>
-                  <span v-if="g.description" class="group-discover-description">{{
-                    g.description
-                  }}</span>
-                  <span class="group-discover-sub">{{ g.memberCount }} members</span>
+                <div class="m-row__main">
+                  <span class="m-row__title">{{ g.name }}</span>
+                  <span v-if="g.description" class="m-row__sub">{{ g.description }}</span>
+                  <span class="m-row__sub">{{ g.memberCount }} members</span>
                 </div>
-                <q-btn
-                  v-if="myGroupIds.has(g.id)"
-                  flat
-                  dense
-                  no-caps
-                  disable
-                  label="Already in Suite"
-                  class="btn-secondary group-discover-requested"
-                />
-                <q-btn
-                  v-else-if="joinRequestStatus(g.id) === 'PENDING'"
-                  flat
-                  dense
-                  no-caps
-                  disable
-                  label="Pending"
-                  class="btn-secondary group-discover-requested"
-                />
-                <q-btn
+                <span v-if="myGroupIds.has(g.id)" class="m-hint">joined</span>
+                <span v-else-if="joinRequestStatus(g.id) === 'PENDING'" class="m-hint"
+                  >pending</span
+                >
+                <button
                   v-else
-                  unelevated
-                  dense
-                  no-caps
-                  icon="mdi-account-plus"
-                  :label="joinRequestStatus(g.id) === 'REJECTED' ? 'Request again' : 'Join'"
-                  class="btn-primary-action"
-                  :loading="requestingGroupIds.has(g.id)"
+                  type="button"
+                  class="m-btn m-btn--sm"
+                  :disabled="requestingGroupIds.has(g.id)"
                   @click="requestJoinGroup(g.id)"
-                />
+                >
+                  {{ joinRequestStatus(g.id) === 'REJECTED' ? 'request again' : 'join' }}
+                </button>
               </div>
-            </div>
-          </q-card-section>
-        </q-card>
+            </template>
+          </div>
+        </DialogCard>
       </q-dialog>
 
       <!-- NEW CHAT POPUP — opened from the (+) on the filter row. Searching a user
            shows "go to chat" when a link with them already exists (either
            direction), otherwise a send-link action, mirroring the Discover flow. -->
-      <q-dialog v-model="newChatOpen" class="new-chat-dialog" dark>
-        <q-card class="modal-card new-chat-card">
-          <div class="modal-header">
-            <h3>new chat</h3>
-            <q-btn
-              flat
-              round
-              dense
-              icon="mdi-close"
-              size="sm"
-              class="btn-secondary"
-              @click="newChatOpen = false"
-            />
-          </div>
-          <div class="modal-body">
-            <q-input
-              v-model="newChatQuery"
-              dense
-              outlined
-              dark
-              bg-color="transparent"
-              placeholder="Search a user…"
-              class="new-chat-search"
-              @update:model-value="onNewChatSearch"
-            >
-              <template #prepend>
-                <q-icon name="mdi-magnify" />
-              </template>
-              <template #append>
-                <q-spinner v-if="newChatLoading" color="primary" size="xs" />
-                <q-icon
-                  v-else-if="newChatQuery"
-                  name="mdi-close"
-                  class="cursor-pointer"
-                  @click="newChatQuery = ''"
+      <q-dialog v-model="newChatOpen">
+        <DialogCard title="new chat" @close="newChatOpen = false">
+          <q-input
+            v-model="newChatQuery"
+            dense
+            outlined
+            square
+            autofocus
+            placeholder="search users"
+            aria-label="search users"
+            @update:model-value="onNewChatSearch"
+          >
+            <template #prepend><q-icon name="mdi-magnify" size="18px" /></template>
+            <template #append>
+              <q-spinner v-if="newChatLoading" color="primary" size="16px" />
+              <q-icon
+                v-else-if="newChatQuery"
+                name="mdi-close"
+                size="16px"
+                class="cursor-pointer"
+                @click="newChatQuery = ''"
+              />
+            </template>
+          </q-input>
+          <div class="m-list vault-pick-list">
+            <div v-for="u in newChatResults" :key="u.id" class="m-row">
+              <q-avatar size="36px">
+                <img
+                  v-if="u.profile?.profilePicture"
+                  :src="u.profile.profilePicture"
+                  :alt="u.username"
                 />
-              </template>
-            </q-input>
-
-            <q-scroll-area class="new-chat-list">
-              <div v-for="u in newChatResults" :key="u.id" class="new-chat-row">
-                <q-avatar size="36px" class="new-chat-avatar">
-                  <img
-                    v-if="u.profile?.profilePicture"
-                    :src="u.profile.profilePicture"
-                    :alt="u.username"
-                  />
-                  <q-icon v-else name="mdi-account" size="18px" color="grey-6" />
-                </q-avatar>
-                <div class="new-chat-info">
-                  <span class="new-chat-name">{{ u.profile?.displayName || u.username }}</span>
-                  <span class="new-chat-handle">@{{ u.username }}</span>
-                </div>
-                <button
-                  v-if="existingLinkFor(u.id)"
-                  type="button"
-                  class="new-chat-action is-goto"
-                  @click="goToChatWith(u.id)"
-                >
-                  go to chat
-                </button>
-                <button
-                  v-else
-                  type="button"
-                  class="new-chat-action"
-                  :disabled="newChatSendingId === u.id"
-                  @click="sendLinkTo(u.id)"
-                >
-                  <q-icon name="mdi-link-variant-plus" size="15px" />
-                  <span>send link</span>
-                </button>
+                <q-icon v-else name="mdi-account" size="18px" />
+              </q-avatar>
+              <div class="m-row__main">
+                <span class="m-row__title">{{ u.profile?.displayName || u.username }}</span>
+                <span class="m-row__sub">@{{ u.username }}</span>
               </div>
-
-              <div
-                v-if="
-                  !newChatLoading && newChatQuery.trim().length >= 1 && newChatResults.length === 0
-                "
-                class="vault-empty-label"
+              <button
+                v-if="existingLinkFor(u.id)"
+                type="button"
+                class="m-btn m-btn--sm"
+                @click="goToChatWith(u.id)"
               >
-                NO USERS
-              </div>
-              <div v-else-if="newChatQuery.trim().length < 1" class="vault-empty-label">
-                TYPE A USERNAME
-              </div>
-            </q-scroll-area>
+                open chat
+              </button>
+              <button
+                v-else
+                type="button"
+                class="m-btn m-btn--sm m-btn--primary"
+                :disabled="newChatSendingId === u.id"
+                @click="sendLinkTo(u.id)"
+              >
+                send link
+              </button>
+            </div>
+            <p
+              v-if="
+                !newChatLoading && newChatQuery.trim().length >= 1 && newChatResults.length === 0
+              "
+              class="m-empty"
+            >
+              no match
+            </p>
           </div>
-        </q-card>
+        </DialogCard>
       </q-dialog>
 
       <!-- CREATE SUITE POPUP -->
-      <q-dialog v-model="createSuiteOpen" class="create-suite-dialog" dark>
-        <q-card class="create-suite-card">
-          <!-- Stage 1: select members -->
-          <q-card-section v-show="createStage === 'select'" class="create-suite-stage">
-            <div class="create-suite-head">
-              <div class="create-suite-title">
-                <q-icon name="mdi-account-multiple-plus" size="18px" />
-                <span>CREATE SUITE</span>
-              </div>
-              <q-btn flat round dense icon="mdi-close" size="sm" @click="createSuiteOpen = false" />
-            </div>
-
-            <!-- Added chips (WhatsApp-style) -->
+      <q-dialog v-model="createSuiteOpen">
+        <DialogCard
+          :title="createStage === 'select' ? 'new suite: members' : 'new suite: details'"
+          @close="createSuiteOpen = false"
+        >
+          <div v-show="createStage === 'select'" class="m-stack">
             <div v-if="addedMembers.length" class="create-suite-chips">
-              <div v-for="m in addedMembers" :key="m.id" class="create-suite-chip">
-                <q-avatar size="40px" class="create-suite-chip-avatar">
-                  <img
-                    v-if="m.profile?.profilePicture"
-                    :src="m.profile.profilePicture"
-                    :alt="m.username"
-                  />
-                  <q-icon v-else name="mdi-account" size="20px" color="grey-6" />
-                </q-avatar>
-                <span class="create-suite-chip-name">{{
-                  m.profile?.displayName || m.username
-                }}</span>
-                <q-btn
-                  flat
-                  round
-                  dense
-                  icon="mdi-close"
-                  size="xs"
-                  class="create-suite-chip-remove"
-                  @click="removeAdded(m.id)"
-                />
-              </div>
+              <button
+                v-for="m in addedMembers"
+                :key="m.id"
+                type="button"
+                class="create-suite-chip"
+                :aria-label="`remove ${m.username}`"
+                @click="removeAdded(m.id)"
+              >
+                {{ m.profile?.displayName || m.username }}
+                <q-icon name="mdi-close" size="14px" />
+              </button>
             </div>
-
-            <!-- Search any user -->
             <q-input
               :model-value="createSearchQuery"
               dense
               outlined
-              dark
-              bg-color="transparent"
-              placeholder="Search any user…"
-              class="create-suite-search"
+              square
+              placeholder="search users"
+              aria-label="search users"
               @update:model-value="onCreateSearch"
             >
-              <template #prepend>
-                <q-icon name="mdi-magnify" />
-              </template>
+              <template #prepend><q-icon name="mdi-magnify" size="18px" /></template>
             </q-input>
-
-            <!-- Connections (default) + search results -->
-            <q-scroll-area class="create-suite-list">
-              <div
-                v-for="u in createCandidateList"
-                :key="u.id"
-                class="create-suite-cand"
-                :class="{ 'is-added': isAdded(u.id) }"
-              >
-                <q-avatar size="36px" class="create-suite-cand-avatar">
+            <div class="m-list vault-pick-list">
+              <div v-for="u in createCandidateList" :key="u.id" class="m-row">
+                <q-avatar size="36px">
                   <img
                     v-if="u.profile?.profilePicture"
                     :src="u.profile.profilePicture"
                     :alt="u.username"
                   />
-                  <q-icon v-else name="mdi-account" size="18px" color="grey-6" />
+                  <q-icon v-else name="mdi-account" size="18px" />
                 </q-avatar>
-                <div class="create-suite-cand-info">
-                  <span class="create-suite-cand-name">{{
-                    u.profile?.displayName || u.username
-                  }}</span>
-                  <span class="create-suite-cand-handle">@{{ u.username }}</span>
+                <div class="m-row__main">
+                  <span class="m-row__title">{{ u.profile?.displayName || u.username }}</span>
+                  <span class="m-row__sub">@{{ u.username }}</span>
                 </div>
-                <q-btn
+                <button
                   v-if="!isAdded(u.id)"
-                  flat
-                  round
-                  dense
-                  icon="mdi-plus"
-                  size="sm"
-                  class="create-suite-cand-add"
+                  type="button"
+                  class="m-btn m-btn--sm"
                   @click="addMember(u)"
-                />
-                <q-icon v-else name="mdi-check" size="18px" class="create-suite-cand-added" />
-              </div>
-            </q-scroll-area>
-          </q-card-section>
-
-          <!-- Stage 2: configure -->
-          <q-card-section v-show="createStage === 'configure'" class="create-suite-stage">
-            <div class="create-suite-head">
-              <div class="create-suite-title">
-                <q-icon name="mdi-cog-outline" size="18px" />
-                <span>CONFIGURE SUITE</span>
-              </div>
-              <q-btn flat round dense icon="mdi-close" size="sm" @click="createSuiteOpen = false" />
-            </div>
-
-            <div class="create-suite-form">
-              <div class="create-suite-field">
-                <label class="create-suite-label">Group Avatar URL</label>
-                <q-input
-                  v-model="newGroupAvatarUrl"
-                  dense
-                  outlined
-                  dark
-                  bg-color="transparent"
-                  placeholder="https://example.com/avatar.png"
-                />
-              </div>
-              <div class="create-suite-field">
-                <label class="create-suite-label">Group Name *</label>
-                <q-input
-                  v-model="newGroupName"
-                  dense
-                  outlined
-                  dark
-                  bg-color="transparent"
-                  :error="!newGroupName.trim()"
-                  error-message="Name is required"
-                />
-              </div>
-
-              <div class="create-suite-field">
-                <label class="create-suite-label">Default permissions</label>
-                <div class="create-suite-permissions-summary">
-                  <div class="create-suite-perm-row">
-                    <span>change options</span><span class="create-suite-perm-val">owner only</span>
-                  </div>
-                  <div class="create-suite-perm-row">
-                    <span>send media</span><span class="create-suite-perm-val">everyone</span>
-                  </div>
-                  <div class="create-suite-perm-row">
-                    <span>pin messages</span><span class="create-suite-perm-val">admin only</span>
-                  </div>
-                  <div class="create-suite-perm-row">
-                    <span>add members</span><span class="create-suite-perm-val">admin only</span>
-                  </div>
-                </div>
-              </div>
-
-              <div class="create-suite-field">
-                <label class="create-suite-label">Visibility</label>
-                <q-btn-toggle
-                  v-model="isPublicSuite"
-                  dense
-                  no-caps
-                  spread
-                  class="create-suite-visibility"
-                  :options="[
-                    { label: 'PRIVATE', value: false },
-                    { label: 'PUBLIC', value: true },
-                  ]"
-                />
-                <span class="create-suite-hint">
-                  {{
-                    isPublicSuite ? 'Discoverable by anyone' : 'Invite-only — hidden from discovery'
-                  }}
-                </span>
+                >
+                  add
+                </button>
+                <span v-else class="m-hint">added</span>
               </div>
             </div>
-          </q-card-section>
+          </div>
 
-          <!-- Footer -->
-          <q-separator />
-          <q-card-actions class="create-suite-footer">
-            <q-btn flat label="Cancel" class="btn-secondary" @click="createSuiteOpen = false" />
-            <q-btn
+          <div v-show="createStage === 'configure'" class="m-stack">
+            <div class="m-field">
+              <label class="m-label" for="suite-name">name</label>
+              <q-input v-model="newGroupName" for="suite-name" dense outlined square />
+            </div>
+            <div class="m-field">
+              <label class="m-label" for="suite-avatar">avatar url (optional)</label>
+              <q-input
+                v-model="newGroupAvatarUrl"
+                for="suite-avatar"
+                dense
+                outlined
+                square
+                placeholder="https://"
+              />
+            </div>
+            <div class="m-setting">
+              <div class="m-setting__text">
+                public
+                <small>{{
+                  isPublicSuite ? 'anyone can find it and ask to join' : 'invite only'
+                }}</small>
+              </div>
+              <q-toggle v-model="isPublicSuite" dense aria-label="public suite" />
+            </div>
+          </div>
+
+          <template #actions>
+            <button
+              type="button"
+              class="m-btn"
+              @click="
+                createStage === 'select' ? (createSuiteOpen = false) : (createStage = 'select')
+              "
+            >
+              {{ createStage === 'select' ? 'cancel' : 'back' }}
+            </button>
+            <button
               v-if="createStage === 'select'"
-              unelevated
-              label="Next"
-              class="btn-primary-action"
+              type="button"
+              class="m-btn m-btn--primary"
               @click="createStage = 'configure'"
-            />
-            <q-btn
+            >
+              next
+            </button>
+            <button
               v-else
-              unelevated
-              label="Create"
-              class="btn-primary-action"
-              :loading="creatingSuite"
-              :disable="!newGroupName.trim()"
+              type="button"
+              class="m-btn m-btn--primary"
+              :disabled="creatingSuite || !newGroupName.trim()"
               @click="createSuite()"
-            />
-          </q-card-actions>
-        </q-card>
+            >
+              {{ creatingSuite ? 'creating…' : 'create' }}
+            </button>
+          </template>
+        </DialogCard>
       </q-dialog>
 
       <!-- GROUP SETTINGS MODAL -->
@@ -3167,7 +2825,7 @@
                 "
               >
                 <q-icon name="mdi-account-group-outline" size="18px" />
-                <span>Members</span>
+                <span>members</span>
               </div>
             </template>
           </template>
@@ -3183,7 +2841,7 @@
               "
             >
               <q-icon name="mdi-account-plus" size="18px" />
-              <span>Invite</span>
+              <span>invite</span>
             </div>
             <div
               class="suite-ctx-item"
@@ -3193,7 +2851,7 @@
               "
             >
               <q-icon name="mdi-cog-outline" size="18px" />
-              <span>Settings</span>
+              <span>settings</span>
             </div>
             <div
               class="suite-ctx-item suite-ctx-report"
@@ -3203,7 +2861,7 @@
               "
             >
               <q-icon name="mdi-alert-octagon-outline" size="18px" />
-              <span>Report Suite</span>
+              <span>report suite</span>
             </div>
             <div class="suite-ctx-sep" />
             <div
@@ -3214,7 +2872,7 @@
               "
             >
               <q-icon name="mdi-exit-to-app" size="18px" />
-              <span>Leave Suite</span>
+              <span>leave suite</span>
             </div>
           </template>
           <!-- For left groups -->
@@ -3227,414 +2885,271 @@
               "
             >
               <q-icon name="mdi-delete" size="18px" />
-              <span>Remove from Device</span>
+              <span>remove from device</span>
             </div>
           </template>
         </div>
       </div>
 
       <!-- BROADCAST MEMBER-PICKER DIALOG (admin remove/re-add) -->
-      <q-dialog v-model="broadcastMembersOpen" class="group-invite-dialog" dark>
-        <q-card class="modal-card broadcast-members-card">
-          <div class="modal-header">
-            <h3>announcement members</h3>
-            <q-btn
-              flat
-              round
-              dense
-              icon="mdi-close"
-              size="sm"
-              class="btn-secondary"
-              @click="broadcastMembersOpen = false"
-            />
+      <q-dialog v-model="broadcastMembersOpen">
+        <DialogCard title="announcement members" size="md" @close="broadcastMembersOpen = false">
+          <div v-if="broadcastMembersLoading" class="m-empty">
+            <q-spinner color="primary" size="20px" />
           </div>
-          <q-scroll-area class="broadcast-members-scroll">
-            <q-inner-loading :showing="broadcastMembersLoading" />
-            <template v-if="!broadcastMembersLoading">
-              <template v-if="broadcastStore.groupedMembers.owners.length > 0">
-                <div class="suite-panel-category">
-                  <span>OWNER</span>
-                  <span class="suite-panel-category-count">
-                    {{ broadcastStore.groupedMembers.owners.length }}
-                  </span>
+          <template v-else>
+            <section v-if="broadcastStore.groupedMembers.owners.length > 0">
+              <h3 class="m-hint">owner · {{ broadcastStore.groupedMembers.owners.length }}</h3>
+              <div
+                v-for="member in broadcastStore.groupedMembers.owners"
+                :key="member.userId"
+                class="m-row"
+              >
+                <q-avatar size="36px">
+                  <img
+                    v-if="member.profilePicture"
+                    :src="member.profilePicture"
+                    :alt="member.username || ''"
+                  />
+                  <q-icon v-else name="mdi-account" size="18px" />
+                </q-avatar>
+                <div class="m-row__main">
+                  <span class="m-row__title">{{
+                    member.displayName || member.username || 'member'
+                  }}</span>
+                  <span class="m-row__sub">@{{ member.username || 'user' }}</span>
                 </div>
-                <div
-                  v-for="member in broadcastStore.groupedMembers.owners"
-                  :key="member.userId"
-                  class="suite-panel-member"
-                >
-                  <q-avatar size="32px" class="suite-panel-member-avatar">
-                    <img
-                      v-if="member.profilePicture"
-                      :src="member.profilePicture"
-                      :alt="member.username || ''"
-                    />
-                    <q-icon v-else name="mdi-account" size="16px" color="grey-6" />
-                  </q-avatar>
-                  <div class="suite-panel-member-copy">
-                    <span class="suite-panel-member-name">{{
-                      member.displayName || member.username || 'Member'
-                    }}</span>
-                    <span class="suite-panel-member-handle">@{{ member.username || 'user' }}</span>
-                  </div>
-                  <span class="suite-role-badge">OWNER</span>
-                </div>
-              </template>
-
-              <template v-if="broadcastStore.groupedMembers.admins.length > 0">
-                <div class="suite-panel-category">
-                  <span>ADMINS</span>
-                  <span class="suite-panel-category-count">
-                    {{ broadcastStore.groupedMembers.admins.length }}
-                  </span>
-                </div>
-                <div
-                  v-for="member in broadcastStore.groupedMembers.admins"
-                  :key="member.userId"
-                  class="suite-panel-member"
-                >
-                  <q-avatar size="32px" class="suite-panel-member-avatar">
-                    <img
-                      v-if="member.profilePicture"
-                      :src="member.profilePicture"
-                      :alt="member.username || ''"
-                    />
-                    <q-icon v-else name="mdi-account" size="16px" color="grey-6" />
-                  </q-avatar>
-                  <div class="suite-panel-member-copy">
-                    <span class="suite-panel-member-name">{{
-                      member.displayName || member.username || 'Member'
-                    }}</span>
-                    <span class="suite-panel-member-handle">@{{ member.username || 'user' }}</span>
-                  </div>
-                  <div class="broadcast-member-actions">
-                    <q-btn
-                      v-if="broadcastStore.isAdmin && !isSelfMember(member.userId)"
-                      flat
-                      dense
-                      no-caps
-                      icon="mdi-account-key-outline"
-                      size="sm"
-                      class="suite-role-badge suite-role-badge--action"
-                      label="READD"
-                      @click="readdBroadcastMember(member.userId)"
-                    />
-                    <q-btn
-                      v-if="broadcastStore.isAdmin && !isSelfMember(member.userId)"
-                      flat
-                      dense
-                      no-caps
-                      icon="mdi-account-remove-outline"
-                      size="sm"
-                      class="suite-role-badge suite-role-badge--action suite-role-badge--danger"
-                      label="REMOVE"
-                      @click="removeBroadcastMember(member.userId)"
-                    />
-                  </div>
-                </div>
-              </template>
-
-              <template v-if="broadcastStore.groupedMembers.members.length > 0">
-                <div class="suite-panel-category">
-                  <span>MEMBERS</span>
-                  <span class="suite-panel-category-count">
-                    {{ broadcastStore.groupedMembers.members.length }}
-                  </span>
-                </div>
-                <div
-                  v-for="member in broadcastStore.groupedMembers.members"
-                  :key="member.userId"
-                  class="suite-panel-member"
-                >
-                  <q-avatar size="32px" class="suite-panel-member-avatar">
-                    <img
-                      v-if="member.profilePicture"
-                      :src="member.profilePicture"
-                      :alt="member.username || ''"
-                    />
-                    <q-icon v-else name="mdi-account" size="16px" color="grey-6" />
-                  </q-avatar>
-                  <div class="suite-panel-member-copy">
-                    <span class="suite-panel-member-name">{{
-                      member.displayName || member.username || 'Member'
-                    }}</span>
-                    <span class="suite-panel-member-handle">@{{ member.username || 'user' }}</span>
-                  </div>
-                  <div class="broadcast-member-actions">
-                    <q-btn
-                      v-if="broadcastStore.isAdmin && !isSelfMember(member.userId)"
-                      flat
-                      dense
-                      no-caps
-                      icon="mdi-account-key-outline"
-                      size="sm"
-                      class="suite-role-badge suite-role-badge--action"
-                      label="READD"
-                      @click="readdBroadcastMember(member.userId)"
-                    />
-                    <q-btn
-                      v-if="broadcastStore.isAdmin && !isSelfMember(member.userId)"
-                      flat
-                      dense
-                      no-caps
-                      icon="mdi-account-remove-outline"
-                      size="sm"
-                      class="suite-role-badge suite-role-badge--action suite-role-badge--danger"
-                      label="REMOVE"
-                      @click="removeBroadcastMember(member.userId)"
-                    />
-                  </div>
-                </div>
-              </template>
-
-              <div v-if="broadcastStore.members.length === 0" class="suite-panel-empty">
-                No members.
               </div>
-            </template>
-          </q-scroll-area>
-        </q-card>
+            </section>
+            <section v-if="broadcastStore.groupedMembers.admins.length > 0">
+              <h3 class="m-hint">admins · {{ broadcastStore.groupedMembers.admins.length }}</h3>
+              <div
+                v-for="member in broadcastStore.groupedMembers.admins"
+                :key="member.userId"
+                class="m-row"
+              >
+                <q-avatar size="36px">
+                  <img
+                    v-if="member.profilePicture"
+                    :src="member.profilePicture"
+                    :alt="member.username || ''"
+                  />
+                  <q-icon v-else name="mdi-account" size="18px" />
+                </q-avatar>
+                <div class="m-row__main">
+                  <span class="m-row__title">{{
+                    member.displayName || member.username || 'member'
+                  }}</span>
+                  <span class="m-row__sub">@{{ member.username || 'user' }}</span>
+                </div>
+                <div
+                  v-if="broadcastStore.isAdmin && !isSelfMember(member.userId)"
+                  class="m-row__actions"
+                >
+                  <button
+                    type="button"
+                    class="m-btn m-btn--sm"
+                    @click="readdBroadcastMember(member.userId)"
+                  >
+                    re-add
+                  </button>
+                  <button
+                    type="button"
+                    class="m-btn m-btn--sm m-btn--danger"
+                    @click="removeBroadcastMember(member.userId)"
+                  >
+                    remove
+                  </button>
+                </div>
+              </div>
+            </section>
+            <section v-if="broadcastStore.groupedMembers.members.length > 0">
+              <h3 class="m-hint">members · {{ broadcastStore.groupedMembers.members.length }}</h3>
+              <div
+                v-for="member in broadcastStore.groupedMembers.members"
+                :key="member.userId"
+                class="m-row"
+              >
+                <q-avatar size="36px">
+                  <img
+                    v-if="member.profilePicture"
+                    :src="member.profilePicture"
+                    :alt="member.username || ''"
+                  />
+                  <q-icon v-else name="mdi-account" size="18px" />
+                </q-avatar>
+                <div class="m-row__main">
+                  <span class="m-row__title">{{
+                    member.displayName || member.username || 'member'
+                  }}</span>
+                  <span class="m-row__sub">@{{ member.username || 'user' }}</span>
+                </div>
+                <div
+                  v-if="broadcastStore.isAdmin && !isSelfMember(member.userId)"
+                  class="m-row__actions"
+                >
+                  <button
+                    type="button"
+                    class="m-btn m-btn--sm"
+                    @click="readdBroadcastMember(member.userId)"
+                  >
+                    re-add
+                  </button>
+                  <button
+                    type="button"
+                    class="m-btn m-btn--sm m-btn--danger"
+                    @click="removeBroadcastMember(member.userId)"
+                  >
+                    remove
+                  </button>
+                </div>
+              </div>
+            </section>
+            <p v-if="broadcastStore.members.length === 0" class="m-empty">no members</p>
+          </template>
+        </DialogCard>
       </q-dialog>
 
       <!-- INVITE TO EXISTING GROUP DIALOG -->
-      <q-dialog v-model="groupInviteOpen" class="group-invite-dialog" dark>
-        <q-card class="modal-card group-invite-card">
-          <div class="modal-header">
-            <h3>invite to suite</h3>
-            <q-btn
-              flat
-              round
-              dense
-              icon="mdi-close"
-              size="sm"
-              class="btn-secondary"
-              @click="groupInviteOpen = false"
-            />
-          </div>
-          <div class="modal-body">
-            <div class="form-group">
-              <label class="form-label">search users</label>
-              <input
-                class="form-input"
-                placeholder="type a username…"
-                :value="groupInviteQuery"
-                @input="onGroupInviteSearch(($event.target as HTMLInputElement).value)"
-              />
-            </div>
-            <div class="group-invite-results">
-              <div v-if="groupInviteLoading" class="vault-empty-state">
-                <q-spinner color="primary" size="20px" />
+      <q-dialog v-model="groupInviteOpen">
+        <DialogCard title="invite to suite" @close="groupInviteOpen = false">
+          <q-input
+            :model-value="groupInviteQuery"
+            dense
+            outlined
+            square
+            autofocus
+            placeholder="search users"
+            aria-label="search users"
+            @update:model-value="onGroupInviteSearch(String($event ?? ''))"
+          >
+            <template #prepend><q-icon name="mdi-magnify" size="18px" /></template>
+            <template #append>
+              <q-spinner v-if="groupInviteLoading" color="primary" size="16px" />
+            </template>
+          </q-input>
+          <div class="m-list vault-pick-list">
+            <div v-for="u in groupInviteResults" :key="u.id" class="m-row">
+              <q-avatar size="36px">
+                <img
+                  v-if="u.profile?.profilePicture"
+                  :src="u.profile.profilePicture"
+                  :alt="u.username"
+                />
+                <q-icon v-else name="mdi-account" size="18px" />
+              </q-avatar>
+              <div class="m-row__main">
+                <span class="m-row__title">{{ u.profile?.displayName || u.username }}</span>
+                <span class="m-row__sub">@{{ u.username }}</span>
               </div>
-              <button
-                v-for="u in groupInviteResults"
-                :key="u.id"
-                type="button"
-                class="group-invite-user"
-                @click="inviteUserFromDialog(u)"
-              >
-                <q-avatar size="32px">
-                  <img
-                    v-if="u.profile?.profilePicture"
-                    :src="u.profile.profilePicture"
-                    :alt="u.username"
-                  />
-                  <q-icon v-else name="mdi-account" size="18px" color="grey-6" />
-                </q-avatar>
-                <span class="group-invite-user-name">{{
-                  u.profile?.displayName || u.username
-                }}</span>
-                <span class="group-invite-user-handle">@{{ u.username }}</span>
-                <span class="group-invite-user-add">+ invite</span>
+              <button type="button" class="m-btn m-btn--sm" @click="inviteUserFromDialog(u)">
+                invite
               </button>
-              <div
-                v-if="
-                  !groupInviteLoading &&
-                  groupInviteQuery.length >= 1 &&
-                  groupInviteResults.length === 0
-                "
-                class="vault-empty-label"
-              >
-                NO USERS
-              </div>
             </div>
+            <p
+              v-if="
+                !groupInviteLoading &&
+                groupInviteQuery.length >= 1 &&
+                groupInviteResults.length === 0
+              "
+              class="m-empty"
+            >
+              no match
+            </p>
           </div>
-        </q-card>
+        </DialogCard>
       </q-dialog>
 
       <!-- LEAVE GROUP CONFIRM -->
-      <q-dialog v-model="leaveConfirmOpen" class="group-leave-dialog" dark>
-        <q-card class="group-leave-card bg-dark">
-          <q-card-section>
-            <div class="group-leave-title">
-              <q-icon name="mdi-exit-to-app" size="18px" />
-              <span>Leave this suite?</span>
-            </div>
-            <p class="group-leave-body">
-              You'll stop receiving messages. You can be re-invited later.
-            </p>
-          </q-card-section>
-          <q-card-actions align="right">
-            <q-btn flat label="Cancel" class="btn-secondary" v-close-popup />
-            <q-btn unelevated label="Leave" class="btn-danger" @click="leaveGroupConfirmed" />
-          </q-card-actions>
-        </q-card>
+      <q-dialog v-model="leaveConfirmOpen">
+        <DialogCard title="leave suite?" @close="leaveConfirmOpen = false">
+          <p>you stop receiving its messages. you can be invited back.</p>
+          <template #actions>
+            <button type="button" class="m-btn" @click="leaveConfirmOpen = false">cancel</button>
+            <button type="button" class="m-btn m-btn--primary" @click="leaveGroupConfirmed">
+              leave
+            </button>
+          </template>
+        </DialogCard>
       </q-dialog>
 
       <!-- OWNER LEAVE DIALOG (transfer ownership or delete) -->
-      <q-dialog v-model="ownerLeaveOpen" class="owner-leave-dialog" dark>
-        <q-card class="owner-leave-card bg-dark">
-          <q-card-section>
-            <div class="group-leave-title">
-              <q-icon name="mdi-crown" size="18px" class="text-warning" />
-              <span>You're the owner</span>
-            </div>
-            <p class="group-leave-body">
-              <template v-if="otherGroupMembers.length === 0">
-                You're the only member. You can delete this suite entirely.
-              </template>
-              <template v-else-if="otherGroupMembers.length === 1">
-                Ownership will be transferred to:
-                <strong>{{ otherGroupMembers[0]?.displayName || 'the other member' }}</strong>
-              </template>
-              <template v-else> Select a new owner before leaving: </template>
-            </p>
-
-            <!-- Owner selection for multiple members -->
-            <div v-if="otherGroupMembers.length > 1" class="owner-select q-mt-md">
-              <q-option-group
-                v-model="selectedNewOwner"
-                :options="otherGroupMembers.map((m) => ({ label: m.displayName, value: m.userId }))"
-                type="radio"
-                color="primary"
-              />
-            </div>
-          </q-card-section>
-          <q-card-actions align="right">
-            <q-btn flat label="Cancel" class="btn-secondary" v-close-popup />
-            <q-btn
-              v-if="otherGroupMembers.length === 0"
-              unelevated
-              class="btn-danger"
-              label="Delete Suite"
-              @click="handleOwnerLeave"
+      <q-dialog v-model="ownerLeaveOpen">
+        <DialogCard title="leave suite?" @close="ownerLeaveOpen = false">
+          <p v-if="otherGroupMembers.length === 0">
+            you are the only member. leaving deletes the suite and all its messages.
+          </p>
+          <p v-else-if="otherGroupMembers.length === 1">
+            ownership goes to
+            <strong>{{ otherGroupMembers[0]?.displayName || 'the other member' }}</strong
+            >.
+          </p>
+          <template v-else>
+            <p>choose the new owner</p>
+            <q-option-group
+              v-model="selectedNewOwner"
+              dense
+              :options="otherGroupMembers.map((m) => ({ label: m.displayName, value: m.userId }))"
+              type="radio"
             />
-            <q-btn
-              v-else
-              unelevated
-              class="btn-primary-action"
-              label="Transfer & Leave"
-              :loading="isTransferringOwnership"
+          </template>
+          <template #actions>
+            <button type="button" class="m-btn" @click="ownerLeaveOpen = false">cancel</button>
+            <button
+              type="button"
+              class="m-btn m-btn--primary"
+              :disabled="isTransferringOwnership"
               @click="handleOwnerLeave"
-            />
-          </q-card-actions>
-        </q-card>
+            >
+              {{ otherGroupMembers.length === 0 ? 'delete suite' : 'transfer and leave' }}
+            </button>
+          </template>
+        </DialogCard>
       </q-dialog>
 
       <!-- DELETE GROUP CONFIRM -->
-      <q-dialog v-model="deleteGroupOpen" class="delete-group-dialog" dark>
-        <q-card class="delete-group-card bg-dark">
-          <q-card-section>
-            <div class="group-leave-title text-negative">
-              <q-icon name="mdi-delete" size="18px" />
-              <span>Delete this suite?</span>
-            </div>
-            <p class="group-leave-body">
-              This will permanently delete the suite and all its messages. This action cannot be
-              undone.
-            </p>
-          </q-card-section>
-          <q-card-actions align="right">
-            <q-btn flat label="Cancel" class="btn-secondary" v-close-popup />
-            <q-btn unelevated label="Delete" class="btn-danger" @click="handleDeleteGroup" />
-          </q-card-actions>
-        </q-card>
+      <q-dialog v-model="deleteGroupOpen">
+        <DialogCard title="delete suite?" @close="deleteGroupOpen = false">
+          <p>deletes the suite and all its messages for everyone. this cannot be undone.</p>
+          <template #actions>
+            <button type="button" class="m-btn" @click="deleteGroupOpen = false">cancel</button>
+            <button type="button" class="m-btn m-btn--primary" @click="handleDeleteGroup">
+              delete
+            </button>
+          </template>
+        </DialogCard>
       </q-dialog>
     </q-page>
 
     <!-- COMS SETTINGS DIALOG -->
-    <q-dialog v-model="showComsSettingsDialog" persistent dark>
-      <q-card class="modal-card coms-settings-card">
-        <q-card-section class="modal-header coms-settings-header">
-          <div class="coms-settings-header-title">
-            <q-icon name="mdi-shield-account-variant" size="18px" class="text-primary" />
-            <span>Coms Settings</span>
+    <q-dialog v-model="showComsSettingsDialog" persistent>
+      <DialogCard title="chat settings" size="md" @close="closeComsSettings">
+        <div>
+          <div class="m-setting">
+            <div class="m-setting__text">download images and videos automatically</div>
+            <q-toggle
+              v-model="autoDownloadMedia"
+              dense
+              aria-label="download images and videos automatically"
+            />
           </div>
-          <q-btn
-            flat
-            round
-            dense
-            icon="mdi-close"
-            size="sm"
-            class="btn-secondary"
-            @click="closeComsSettings"
-          />
-        </q-card-section>
-
-        <q-separator />
-
-        <q-card-section class="modal-body coms-settings-content">
-          <!-- Auto Download Media -->
-          <CallSettings v-if="callsStore.enabled" class="q-mb-md" />
-          <div class="coms-settings-section">
-            <div class="coms-settings-row">
-              <div class="coms-settings-label">
-                <span>Auto Download Media</span>
-                <span class="coms-settings-desc"
-                  >Automatically download images and videos in chats</span
-                >
-              </div>
-              <label class="toggle-item compact">
-                <input v-model="autoDownloadMedia" type="checkbox" />
-                <span class="toggle-switch" aria-hidden="true" />
-              </label>
-            </div>
+          <div class="m-setting">
+            <div class="m-setting__text">message banners while the app is open</div>
+            <q-toggle v-model="inAppBannerEnabledProxy" dense aria-label="message banners" />
           </div>
-
-          <q-separator class="q-my-sm" />
-
-          <!-- In-app message banner -->
-          <div class="coms-settings-section">
-            <div class="coms-settings-row">
-              <div class="coms-settings-label">
-                <span>In-app Message Banners</span>
-                <span class="coms-settings-desc"
-                  >Show a banner with the sender and message when one arrives while the app is
-                  open</span
-                >
-              </div>
-              <label class="toggle-item compact">
-                <input v-model="inAppBannerEnabledProxy" type="checkbox" />
-                <span class="toggle-switch" aria-hidden="true" />
-              </label>
-            </div>
+          <div class="m-setting">
+            <div class="m-setting__text">who can message you</div>
+            <button type="button" class="m-btn m-btn--sm" @click="openComsSettingsDashboard">
+              privacy settings
+            </button>
           </div>
-
-          <q-separator class="q-my-sm" />
-
-          <!-- Link to Dashboard Privacy Settings -->
-          <div class="coms-settings-section">
-            <div class="coms-settings-row">
-              <div class="coms-settings-label">
-                <span>Privacy Settings</span>
-                <span class="coms-settings-desc">Configure who can message you and more</span>
-              </div>
-              <q-btn
-                flat
-                dense
-                class="btn-secondary"
-                label="Open Dashboard"
-                icon="mdi-open-in-new"
-                size="sm"
-                @click="openComsSettingsDashboard"
-              />
-            </div>
-          </div>
-        </q-card-section>
-
-        <q-card-actions align="right">
-          <q-btn flat label="Cancel" class="btn-secondary" @click="closeComsSettings" />
-          <q-btn unelevated label="Save" class="btn-primary-action" @click="saveComsSettings" />
-        </q-card-actions>
-      </q-card>
+        </div>
+        <CallSettings v-if="callsStore.enabled" />
+        <template #actions>
+          <button type="button" class="m-btn" @click="closeComsSettings">cancel</button>
+          <button type="button" class="m-btn m-btn--primary" @click="saveComsSettings">save</button>
+        </template>
+      </DialogCard>
     </q-dialog>
   </div>
 </template>
@@ -3656,6 +3171,7 @@ import { useQuasar } from 'quasar';
 import { useLinksStore } from 'stores/links';
 import { useCallsStore } from 'src/stores/calls';
 import { canOfferVoiceCall } from 'src/calls/eligibility';
+import DialogCard from 'src/components/DialogCard.vue';
 import CallSettings from 'src/components/calls/CallSettings.vue';
 import CallsList from 'src/components/calls/CallsList.vue';
 import ChatCallRow from 'src/components/calls/ChatCallRow.vue';
@@ -3666,9 +3182,23 @@ import { useNotificationsStore } from 'stores/notifications';
 import { isOfflineVaultEnabled } from 'src/crypto/offlineVault';
 import { isDeviceBindingRequired } from 'src/utils/apiAuthFailure';
 import { useNavigation } from 'src/composables/useNavigation';
-import { purgeAttachmentAccount, purgeAttachmentMessage, purgeAttachmentSession, type AttachmentCacheContext } from 'src/composables/useBlobAttachmentCache';
-import { useVaultBlobAttachments, mediaAutoDownloadEnabled } from 'src/composables/useVaultBlobAttachments';
-import { sameAccount, messageText, isSendEnter, useUiLifetime, type AccountSnapshot } from 'src/components/messaging/uiSafety';
+import {
+  purgeAttachmentAccount,
+  purgeAttachmentMessage,
+  purgeAttachmentSession,
+  type AttachmentCacheContext,
+} from 'src/composables/useBlobAttachmentCache';
+import {
+  useVaultBlobAttachments,
+  mediaAutoDownloadEnabled,
+} from 'src/composables/useVaultBlobAttachments';
+import {
+  sameAccount,
+  messageText,
+  isSendEnter,
+  useUiLifetime,
+  type AccountSnapshot,
+} from 'src/components/messaging/uiSafety';
 import { useAppSettingsStore } from 'stores/appSettings';
 import { scrollToHighlightedMessage } from 'src/composables/useMessageNavigation';
 import { usePlatform } from 'src/composables/usePlatform';
@@ -3732,8 +3262,12 @@ const linksStore = useLinksStore();
 const authStore = useAuthStore();
 const notificationsStore = useNotificationsStore();
 const lifetime = useUiLifetime();
-const accountSnapshot = (): AccountSnapshot => ({ accountId: authStore.user?.id ?? '', generation: authStore.authOperationGeneration });
-const currentAccount = (snapshot: AccountSnapshot) => lifetime.isAlive() && sameAccount(snapshot, accountSnapshot());
+const accountSnapshot = (): AccountSnapshot => ({
+  accountId: authStore.user?.id ?? '',
+  generation: authStore.authOperationGeneration,
+});
+const currentAccount = (snapshot: AccountSnapshot) =>
+  lifetime.isAlive() && sameAccount(snapshot, accountSnapshot());
 
 /** Offline messages badge only on the desktop (Tauri) runtime — zero web surface. */
 const isDesktopVault = computed(() => isOfflineVaultEnabled());
@@ -3813,7 +3347,7 @@ const confirmModal = ref<{
   confirmLabel: string;
   danger: boolean;
   onConfirm: () => void;
-}>({ title: '', message: '', confirmLabel: 'Confirm', danger: false, onConfirm: () => {} });
+}>({ title: '', message: '', confirmLabel: 'confirm', danger: false, onConfirm: () => {} });
 
 function openConfirm(opts: typeof confirmModal.value) {
   confirmModal.value = opts;
@@ -3839,12 +3373,19 @@ const selectedLink = ref<Link | null>(null);
 const showCallButton = computed(() => {
   const link = selectedLink.value;
   if (link && vaultStore.compromisedLinks[link.id]) return false;
-  return canOfferVoiceCall(link, authStore.user?.id, callsStore, vaultStore.currentServerEpochMs(),
-    link ? vaultStore.quarantinedDevices[link.id] : undefined);
+  return canOfferVoiceCall(
+    link,
+    authStore.user?.id,
+    callsStore,
+    vaultStore.currentServerEpochMs(),
+    link ? vaultStore.quarantinedDevices[link.id] : undefined,
+  );
 });
 const missedCallCount = computed(() => {
   const me = authStore.user?.id;
-  return callsStore.history.filter((call) => call.callerId !== me && (call.state === 'MISSED' || call.endReason === 'timeout')).length;
+  return callsStore.history.filter(
+    (call) => call.callerId !== me && (call.state === 'MISSED' || call.endReason === 'timeout'),
+  ).length;
 });
 function callableLink(linkId: string): boolean {
   return (linksStore.activeChains as Link[]).some((link) => link.id === linkId);
@@ -3883,11 +3424,11 @@ const mobileChatOpen = computed(
     isMobile.value &&
     Boolean(
       selectedLink.value ||
-        groupStore.activeGroupId ||
-        broadcastActive.value ||
-        // closeConversation() clears this too, and the chat pane can be driven by
-        // it alone — without it, back fell through to history and landed on home.
-        vaultStore.activeLinkId,
+      groupStore.activeGroupId ||
+      broadcastActive.value ||
+      // closeConversation() clears this too, and the chat pane can be driven by
+      // it alone — without it, back fell through to history and landed on home.
+      vaultStore.activeLinkId,
     ),
 );
 
@@ -4294,21 +3835,37 @@ const {
   saveBlobObjectUrl,
 } = useVaultBlobAttachments({
   context: vaultAttachmentContext,
-  scopeKey: () => `${authStore.user?.id}:${authStore.authOperationGeneration}:${selectedLink.value?.id}`,
+  scopeKey: () =>
+    `${authStore.user?.id}:${authStore.authOperationGeneration}:${selectedLink.value?.id}`,
 });
 
-function vaultAttachmentContext(attachment: BlobAttachment, messageId?: string, timestamp?: number): AttachmentCacheContext | null {
+function vaultAttachmentContext(
+  attachment: BlobAttachment,
+  messageId?: string,
+  timestamp?: number,
+): AttachmentCacheContext | null {
   const accountId = authStore.user?.id;
   const link = selectedLink.value;
   if (!accountId || !link) return null;
-  const message = (vaultStore.messages[link.id] ?? []).find((m) => parseBlobAttachment(parseMessageEnvelope(m.plaintext).text)?.blobId === attachment.blobId);
+  const message = (vaultStore.messages[link.id] ?? []).find(
+    (m) =>
+      parseBlobAttachment(parseMessageEnvelope(m.plaintext).text)?.blobId === attachment.blobId,
+  );
   const id = messageId ?? message?.id;
   if (!id) return null;
   const settings = vaultStore.activeSettings[link.id] ?? vaultStore.accountRetention;
   const deadlines: number[] = [];
   if (link.expiresAt) deadlines.push(new Date(link.expiresAt).getTime());
-  if (settings?.mode === 'ephemeral_time') deadlines.push((timestamp ?? message?.timestamp ?? 0) + (settings.retainHours ?? 24) * 3600000);
-  return { accountId, conversationId: link.id, messageId: id, expiresAt: deadlines.length ? Math.min(...deadlines) : null, sessionId: settings?.mode === 'ephemeral_session' ? vaultStore.sessionId : null, keyHex: attachment.keyHex };
+  if (settings?.mode === 'ephemeral_time')
+    deadlines.push((timestamp ?? message?.timestamp ?? 0) + (settings.retainHours ?? 24) * 3600000);
+  return {
+    accountId,
+    conversationId: link.id,
+    messageId: id,
+    expiresAt: deadlines.length ? Math.min(...deadlines) : null,
+    sessionId: settings?.mode === 'ephemeral_session' ? vaultStore.sessionId : null,
+    keyHex: attachment.keyHex,
+  };
 }
 
 interface VaultMsgView {
@@ -4357,9 +3914,13 @@ function closeComsSettings() {
 }
 
 function saveComsSettings() {
-  try { localStorage.setItem('mourn_auto_download_media', autoDownloadMedia.value ? 'true' : 'false'); } catch { /* preference remains in memory */ }
+  try {
+    localStorage.setItem('mourn_auto_download_media', autoDownloadMedia.value ? 'true' : 'false');
+  } catch {
+    /* preference remains in memory */
+  }
   showComsSettingsDialog.value = false;
-  $q.notify({ type: 'positive', message: 'Settings saved', position: 'bottom-right' });
+  $q.notify({ type: 'positive', message: 'settings saved' });
 }
 
 function openComsSettingsDashboard() {
@@ -4460,9 +4021,7 @@ const chatTimeline = computed<VaultMsgView[]>(() => {
       call,
     });
   }
-  return rows.sort(
-    (a, b) => a.timestamp - b.timestamp || String(a.id).localeCompare(String(b.id)),
-  );
+  return rows.sort((a, b) => a.timestamp - b.timestamp || String(a.id).localeCompare(String(b.id)));
 });
 
 function isVaultReplyToMe(message: VaultMsgView): boolean {
@@ -4474,10 +4033,25 @@ function isVaultReplyToMe(message: VaultMsgView): boolean {
 
 const draftMessage = ref('');
 const emojiAutocomplete = useEmojiShortcodeAutocomplete(draftMessage);
-const { listId: emojiListId, suggestions: emojiSuggestions, activeIndex: emojiActiveIndex, inputAttrs: emojiInputAttrs } = emojiAutocomplete;
-watch([() => selectedLink.value?.id, () => authStore.authOperationGeneration], emojiAutocomplete.reset, { flush: 'sync' });
+const {
+  listId: emojiListId,
+  suggestions: emojiSuggestions,
+  activeIndex: emojiActiveIndex,
+  inputAttrs: emojiInputAttrs,
+} = emojiAutocomplete;
+watch(
+  [() => selectedLink.value?.id, () => authStore.authOperationGeneration],
+  emojiAutocomplete.reset,
+  { flush: 'sync' },
+);
 let draftRevision = 0;
-watch([draftMessage, replyingTo], () => { ++draftRevision; }, { flush: 'sync' });
+watch(
+  [draftMessage, replyingTo],
+  () => {
+    ++draftRevision;
+  },
+  { flush: 'sync' },
+);
 
 function conversationSnapshot() {
   const account = accountSnapshot();
@@ -4487,34 +4061,54 @@ function conversationSnapshot() {
   const recipientId = link.senderId === account.accountId ? link.receiverId : link.senderId;
   return { ...account, linkId: link.id, recipientId };
 }
-function currentConversation(snapshot: NonNullable<ReturnType<typeof conversationSnapshot>>): boolean {
+function currentConversation(
+  snapshot: NonNullable<ReturnType<typeof conversationSnapshot>>,
+): boolean {
   if (!currentAccount(snapshot) || selectedLink.value?.id !== snapshot.linkId) return false;
   const link = linksStore.links.find((item) => item.id === snapshot.linkId);
-  if (!link || (link.senderId !== snapshot.accountId && link.receiverId !== snapshot.accountId)) return false;
-  return (link.senderId === snapshot.accountId ? link.receiverId : link.senderId) === snapshot.recipientId &&
+  if (!link || (link.senderId !== snapshot.accountId && link.receiverId !== snapshot.accountId))
+    return false;
+  return (
+    (link.senderId === snapshot.accountId ? link.receiverId : link.senderId) ===
+      snapshot.recipientId &&
     (link.status === 'ESTABLISHED' || link.status === 'ANCHORED') &&
-    (!link.expiresAt || new Date(link.expiresAt).getTime() > Date.now());
+    (!link.expiresAt || new Date(link.expiresAt).getTime() > Date.now())
+  );
 }
 function recipientDevices(snapshot: NonNullable<ReturnType<typeof conversationSnapshot>>) {
   const link = linksStore.links.find((item) => item.id === snapshot.linkId);
   const partner = link?.senderId === snapshot.accountId ? link.receiver : link?.sender;
-  return (partner?.devices ?? []).filter((device) => Boolean(device.id && device.devicePub)).map((device) => ({ ...device }));
+  return (partner?.devices ?? [])
+    .filter((device) => Boolean(device.id && device.devicePub))
+    .map((device) => ({ ...device }));
 }
-watch(() => selectedLink.value?.id, () => {
-  ++draftRevision;
-  closeContextMenu();
-  closeEmojiPicker();
-  imagePreview.value.visible = false;
-  videoPreview.value.visible = false;
-}, { flush: 'sync' });
-watch(() => [authStore.user?.id, authStore.authOperationGeneration] as const, (_next, previous) => {
-  if (previous?.[0]) void purgeAttachmentAccount(previous[0]).catch(() => {});
-  closeConversation();
-  draftMessage.value = '';
-}, { flush: 'sync' });
-watch(() => vaultStore.sessionId, (_next, previous) => {
-  if (previous && authStore.user?.id) void purgeAttachmentSession(authStore.user.id, previous).catch(() => {});
-});
+watch(
+  () => selectedLink.value?.id,
+  () => {
+    ++draftRevision;
+    closeContextMenu();
+    closeEmojiPicker();
+    imagePreview.value.visible = false;
+    videoPreview.value.visible = false;
+  },
+  { flush: 'sync' },
+);
+watch(
+  () => [authStore.user?.id, authStore.authOperationGeneration] as const,
+  (_next, previous) => {
+    if (previous?.[0]) void purgeAttachmentAccount(previous[0]).catch(() => {});
+    closeConversation();
+    draftMessage.value = '';
+  },
+  { flush: 'sync' },
+);
+watch(
+  () => vaultStore.sessionId,
+  (_next, previous) => {
+    if (previous && authStore.user?.id)
+      void purgeAttachmentSession(authStore.user.id, previous).catch(() => {});
+  },
+);
 const linksFetchedAt = ref(0);
 const messageInputRef = ref<{ focus: () => void; $el?: HTMLElement } | null>(null);
 
@@ -4552,14 +4146,23 @@ const pageListeners: PageListener[] = [];
 /** The QScrollArea's scroll element, kept so teardown can remove its listener. */
 let pageScrollTarget: Element | null = null;
 const onScrollTargetScroll = (): void => checkScrollPosition();
-function listen(target: PageListener['target'], type: string, handler: (event: Event) => void, options?: AddEventListenerOptions) {
+function listen(
+  target: PageListener['target'],
+  type: string,
+  handler: (event: Event) => void,
+  options?: AddEventListenerOptions,
+) {
   const host = target === 'window' ? window : document;
   host.addEventListener(type, handler as EventListener, options);
   pageListeners.push({ target, type, handler, options });
 }
 function releasePageListeners() {
   for (const { target, type, handler, options } of pageListeners.splice(0)) {
-    (target === 'window' ? window : document).removeEventListener(type, handler as EventListener, options);
+    (target === 'window' ? window : document).removeEventListener(
+      type,
+      handler as EventListener,
+      options,
+    );
   }
 }
 
@@ -4793,7 +4396,7 @@ function toggleAudioPlayback(key: string) {
   }
   if (el.paused) {
     void el.play().catch(() => {
-      $q.notify({ type: 'negative', message: 'Cannot play this audio', timeout: 2500 });
+      $q.notify({ type: 'negative', message: 'cannot play this audio', timeout: 2500 });
       if (audioStates[key]) audioStates[key].playing = false;
     });
     if (audioStates[key]) audioStates[key].playing = true;
@@ -5286,9 +4889,9 @@ async function ctxCopyText() {
   if (!contextMenu.value.msg) return;
   try {
     await navigator.clipboard.writeText(contextMenu.value.msg.text);
-    $q.notify({ type: 'info', message: 'Copied to clipboard', timeout: 1500 });
+    $q.notify({ type: 'info', message: 'copied to clipboard', timeout: 1500 });
   } catch {
-    $q.notify({ type: 'negative', message: 'Failed to copy', timeout: 1500 });
+    $q.notify({ type: 'negative', message: 'failed to copy', timeout: 1500 });
   }
   closeContextMenu();
 }
@@ -5364,9 +4967,14 @@ async function ctxDeleteForEveryone() {
     await refreshLinks({ skipSessionCheck: true });
     if (!currentConversation(snapshot)) return;
     const devices = recipientDevices(snapshot);
-    const deleted = await vaultStore.deleteMessagesForEveryone(snapshot.linkId, snapshot.recipientId, devices, [msg.id]);
+    const deleted = await vaultStore.deleteMessagesForEveryone(
+      snapshot.linkId,
+      snapshot.recipientId,
+      devices,
+      [msg.id],
+    );
     if (deleted > 0 && currentConversation(snapshot)) {
-      $q.notify({ type: 'info', message: 'Delete request sent', timeout: 2000 });
+      $q.notify({ type: 'info', message: 'delete request sent', timeout: 2000 });
     }
   } catch (error) {
     if (currentAccount(snapshot)) handleSendError(error);
@@ -5398,9 +5006,9 @@ async function ctxCopyMediaLink() {
   if (!contextMenu.value.mediaUrl) return;
   try {
     await navigator.clipboard.writeText(contextMenu.value.mediaUrl);
-    $q.notify({ type: 'info', message: 'Link copied', timeout: 1500 });
+    $q.notify({ type: 'info', message: 'link copied', timeout: 1500 });
   } catch {
-    $q.notify({ type: 'negative', message: 'Failed to copy', timeout: 1500 });
+    $q.notify({ type: 'negative', message: 'failed to copy', timeout: 1500 });
   }
   closeContextMenu();
 }
@@ -5411,14 +5019,14 @@ async function ctxCopyImage() {
     const resp = await fetch(contextMenu.value.mediaUrl);
     const blob = await resp.blob();
     await navigator.clipboard.write([new ClipboardItem({ [blob.type]: blob })]);
-    $q.notify({ type: 'info', message: 'Image copied', timeout: 1500 });
+    $q.notify({ type: 'info', message: 'image copied', timeout: 1500 });
   } catch {
     // Fallback: copy the URL instead
     try {
       await navigator.clipboard.writeText(contextMenu.value.mediaUrl);
-      $q.notify({ type: 'info', message: 'Image URL copied', timeout: 1500 });
+      $q.notify({ type: 'info', message: 'image url copied', timeout: 1500 });
     } catch {
-      $q.notify({ type: 'negative', message: 'Failed to copy', timeout: 1500 });
+      $q.notify({ type: 'negative', message: 'failed to copy', timeout: 1500 });
     }
   }
   closeContextMenu();
@@ -5444,7 +5052,7 @@ async function ctxSaveMedia() {
         const { writeFile } = await import('@tauri-apps/plugin-fs');
         const arrayBuf = await blob.arrayBuffer();
         await writeFile(filePath, new Uint8Array(arrayBuf));
-        $q.notify({ type: 'info', message: 'Saved', timeout: 1500 });
+        $q.notify({ type: 'info', message: 'saved', timeout: 1500 });
       }
     } else {
       // Web fallback
@@ -5455,7 +5063,7 @@ async function ctxSaveMedia() {
       a.click();
       document.body.removeChild(a);
       URL.revokeObjectURL(a.href);
-      $q.notify({ type: 'info', message: 'Download started', timeout: 1500 });
+      $q.notify({ type: 'info', message: 'download started', timeout: 1500 });
     }
   } catch {
     window.open(url, '_blank', 'noopener,noreferrer');
@@ -5505,9 +5113,20 @@ async function addReaction(msgId: string, emoji: string) {
     if (!currentConversation(snapshot)) return;
     const devices = recipientDevices(snapshot);
     if (!devices.length) throw new Error('Partner has no active devices');
-    await vaultStore.sendMessage(snapshot.linkId, snapshot.recipientId, devices,
-      JSON.stringify({ v: 1, type: 'reaction', targetId: msgId, emoji, sender: snapshot.accountId, remove }),
-      { persistLocal: false });
+    await vaultStore.sendMessage(
+      snapshot.linkId,
+      snapshot.recipientId,
+      devices,
+      JSON.stringify({
+        v: 1,
+        type: 'reaction',
+        targetId: msgId,
+        emoji,
+        sender: snapshot.accountId,
+        remove,
+      }),
+      { persistLocal: false },
+    );
     if (!currentAccount(snapshot)) return;
     await vaultStore.toggleReaction(snapshot.linkId, msgId, emoji, snapshot.accountId, remove);
     if (currentConversation(snapshot)) closeEmojiPicker();
@@ -5526,14 +5145,16 @@ async function retryMessage(msgId: string) {
     const devices = recipientDevices(snapshot);
     if (!devices.length) throw new Error('NO_PARTNER_DEVICES');
     await vaultStore.retryMessage(snapshot.linkId, msgId, snapshot.recipientId, devices);
-  } catch (error) { if (currentAccount(snapshot)) handleSendError(error); }
+  } catch (error) {
+    if (currentAccount(snapshot)) handleSendError(error);
+  }
 }
 
 async function deleteLocalMessage(msgId: string) {
   if (!selectedLink.value) return;
   const linkId = selectedLink.value.id;
   await vaultStore.deleteLocalMessage(linkId, msgId);
-  $q.notify({ type: 'info', message: 'Message deleted' });
+  $q.notify({ type: 'info', message: 'message deleted' });
 }
 
 // ── File Attachment System (P2P WebRTC) ──────────────────────────────────
@@ -5613,12 +5234,11 @@ async function sendLinkTo(userId: string) {
   try {
     await linksStore.requestLink(userId);
     await linksStore.fetchLinks();
-    $q.notify({ type: 'positive', message: 'Link request sent', position: 'bottom-right' });
+    $q.notify({ type: 'positive', message: 'link request sent' });
   } catch (err: unknown) {
     $q.notify({
       type: 'negative',
-      message: (err as Error).message || 'Could not send link request',
-      position: 'bottom-right',
+      message: (err as Error).message || 'could not send link request',
     });
   } finally {
     newChatSendingId.value = null;
@@ -5755,7 +5375,9 @@ async function pickPhoto(source: 'camera' | 'photos') {
 
 /** Files may only be attached while the composer itself accepts messages. */
 const isUploadingAttachment = ref(false);
-const canAttachFiles = computed(() => Boolean(selectedLink.value) && !isSendBlocked.value && !isUploadingAttachment.value);
+const canAttachFiles = computed(
+  () => Boolean(selectedLink.value) && !isSendBlocked.value && !isUploadingAttachment.value,
+);
 
 /** True while a file drag is hovering the conversation pane. */
 const dragActive = ref(false);
@@ -5815,7 +5437,6 @@ function isBlobAudio(mimetype?: string): boolean {
   return Boolean(mimetype?.startsWith('audio/'));
 }
 
-
 async function ensureBlobPreview(text: string) {
   await ensurePreview(parseBlobAttachment(text));
 }
@@ -5855,7 +5476,8 @@ async function sendVaultFiles(picked: File[]) {
   const snapshot = conversationSnapshot();
   if (!snapshot || !canAttachFiles.value || !picked.length) return;
   const files = picked.filter((file) => file.size <= MAX_ATTACHMENT_BYTES);
-  if (files.length !== picked.length) $q.notify({ type: "negative", message: "Maximum attachment size is 100 MB" });
+  if (files.length !== picked.length)
+    $q.notify({ type: 'negative', message: 'maximum attachment size is 100 mb' });
   if (!files.length) return;
   const randomize = dashboardStore.randomizeFileNames;
   isUploadingAttachment.value = true;
@@ -5874,14 +5496,24 @@ async function sendVaultFiles(picked: File[]) {
       if (!currentConversation(snapshot)) return;
       const name = resolveUploadFileName(attachmentFileName(file), randomize);
       const upload = name !== file.name ? new File([file], name, { type: file.type }) : file;
-      const attachment = await encryptAndUploadBlob(upload, { kind: "link", id: snapshot.linkId }, csrf, resolveApiUrl(""), { displayFilename: name });
+      const attachment = await encryptAndUploadBlob(
+        upload,
+        { kind: 'link', id: snapshot.linkId },
+        csrf,
+        resolveApiUrl(''),
+        { displayFilename: name },
+      );
       if (!currentConversation(snapshot)) return;
       const id = createClientMessageId();
       const envelope = buildMessageEnvelope(buildBlobMessageText(attachment), null, id);
-      await vaultStore.sendMessage(snapshot.linkId, snapshot.recipientId, devices, envelope, { persistLocal: true, localMessageId: id });
+      await vaultStore.sendMessage(snapshot.linkId, snapshot.recipientId, devices, envelope, {
+        persistLocal: true,
+        localMessageId: id,
+      });
       if (!currentConversation(snapshot)) return;
       const context = vaultAttachmentContext(attachment, id, Date.now());
-      if (context) await cacheAttachmentBlob(attachment.blobId, upload, attachment, context).catch(() => {});
+      if (context)
+        await cacheAttachmentBlob(attachment.blobId, upload, attachment, context).catch(() => {});
       if (currentConversation(snapshot)) pinToBottom();
     }
   } catch (error) {
@@ -5931,9 +5563,9 @@ const emojiCategory = ref<'recent' | 'quick' | 'all'>('all');
 const emojiRecents = ref<string[]>([]);
 
 const EMOJI_CATEGORIES = [
-  { key: 'recent', label: 'Recently used', icon: '\u{1F550}' },
-  { key: 'quick', label: 'Quick reactions', icon: '\u{26A1}' },
-  { key: 'all', label: 'All emoji', icon: '\u{1F600}' },
+  { key: 'recent', label: 'recent', icon: '\u{1F550}' },
+  { key: 'quick', label: 'quick reactions', icon: '\u{26A1}' },
+  { key: 'all', label: 'all emoji', icon: '\u{1F600}' },
 ] as const;
 
 function loadEmojiRecents() {
@@ -5952,7 +5584,10 @@ function loadEmojiRecents() {
 
 /** Recency list, most-recent-first, deduped and capped. */
 function rememberEmoji(emoji: string) {
-  const next = [emoji, ...emojiRecents.value.filter((e) => e !== emoji)].slice(0, EMOJI_RECENTS_MAX);
+  const next = [emoji, ...emojiRecents.value.filter((e) => e !== emoji)].slice(
+    0,
+    EMOJI_RECENTS_MAX,
+  );
   emojiRecents.value = next;
   try {
     localStorage.setItem(EMOJI_RECENTS_KEY, JSON.stringify(next));
@@ -5985,8 +5620,8 @@ const pickerSearchQuery = computed({
 });
 
 const emojiSectionLabel = computed(() => {
-  if (emojiSearchQuery.value.trim()) return 'Search results';
-  if (emojiCategory.value === 'recent' && emojiRecents.value.length === 0) return 'No recents yet';
+  if (emojiSearchQuery.value.trim()) return 'results';
+  if (emojiCategory.value === 'recent' && emojiRecents.value.length === 0) return 'no recents yet';
   return EMOJI_CATEGORIES.find((c) => c.key === emojiCategory.value)?.label ?? 'Emoji';
 });
 
@@ -6149,7 +5784,9 @@ function scrollToSearchResult() {
     scrollToHighlightedMessage(messagesScrollRef.value as QScrollArea | null, message.id);
 }
 
-async function refreshLinks(options: { silent?: boolean; skipSessionCheck?: boolean } = { silent: true }) {
+async function refreshLinks(
+  options: { silent?: boolean; skipSessionCheck?: boolean } = { silent: true },
+) {
   const account = accountSnapshot();
   // A send/retry only needs fresh recipient devices from the links API. Running
   // a full session probe here is redundant (fetchLinks 401s on a dead session
@@ -6159,7 +5796,9 @@ async function refreshLinks(options: { silent?: boolean; skipSessionCheck?: bool
   if (!currentAccount(account)) return;
   if (options.skipSessionCheck) {
     const conversation = conversationSnapshot();
-    await linksStore.refreshLinksForMessaging({ missingPeer: Boolean(conversation && !recipientDevices(conversation).length) });
+    await linksStore.refreshLinksForMessaging({
+      missingPeer: Boolean(conversation && !recipientDevices(conversation).length),
+    });
   } else {
     await linksStore.fetchLinks({ silent: options.silent });
   }
@@ -6173,7 +5812,7 @@ async function sendVaultMessage() {
   if (linksStore.offline) {
     $q.notify({
       type: 'warning',
-      message: 'Offline mode — messaging is disabled until you reconnect.',
+      message: 'offline mode, messaging is disabled until you reconnect',
       timeout: 2500,
     });
     return;
@@ -6185,15 +5824,19 @@ async function sendVaultMessage() {
   const text = sanitizeText(pendingDraft);
   if (!snapshot || !text) return;
   if (!currentConversation(snapshot) || isChatUnavailable.value) {
-    $q.notify({ type: 'warning', message: 'Messaging is unavailable for this link.', timeout: 2500 });
+    $q.notify({
+      type: 'warning',
+      message: 'messaging is unavailable for this link',
+      timeout: 2500,
+    });
     return;
   }
   if (text.length > 16_384) {
-    $q.notify({ type: 'negative', message: 'Message exceeds Limit. Not cool.' });
+    $q.notify({ type: 'negative', message: 'message is too long' });
     return;
   }
   if (isRateLimited.value) {
-    $q.notify({ type: 'negative', message: 'Not cool, slow down.' });
+    $q.notify({ type: 'negative', message: 'slow down' });
     return;
   }
   const reply = pendingReply
@@ -6258,35 +5901,38 @@ async function sendVaultMessage() {
 function handleSendError(err: unknown) {
   const msg = err instanceof Error ? err.message : '';
   if (msg === 'MESSAGE_TOO_LONG') {
-    $q.notify({ type: 'negative', message: 'Message exceeds Limit. Not cool.' });
+    $q.notify({ type: 'negative', message: 'message is too long' });
     return;
   }
   if (msg === 'RATE_LIMIT') {
-    $q.notify({ type: 'negative', message: 'Not cool, slow down.' });
+    $q.notify({ type: 'negative', message: 'slow down' });
     return;
   }
   if (msg === 'LINK_COMPROMISED') {
     $q.notify({
       type: 'negative',
-      message: 'SECURITY: Device identity changed. Use Take Action to override.',
+      message: 'security: device identity changed. use take action to override.',
       timeout: 5000,
     });
     return;
   }
   if (msg === 'NO_PARTNER_DEVICES') {
-    $q.notify({ type: 'warning', message: 'Partner has zero active vault devices' });
+    $q.notify({ type: 'warning', message: 'this contact has no active device yet' });
     return;
   }
   if (msg === 'RECIPIENT_REFRESH_FAILED') {
-    $q.notify({ type: 'warning', message: 'Could not refresh recipient devices. Try again after reconnecting.' });
+    $q.notify({
+      type: 'warning',
+      message: 'could not refresh recipient devices. try again after reconnecting.',
+    });
     return;
   }
   if (msg === 'connect_failed' || msg === 'TRANSPORT_CONNECT_FAIL') {
-    $q.notify({ type: 'negative', message: 'Connection failed. Secure channel not ready.' });
+    $q.notify({ type: 'negative', message: 'not connected yet, try again' });
     return;
   }
   console.error('Failed to send message', err);
-  $q.notify({ type: 'negative', message: 'Unable to send message.' });
+  $q.notify({ type: 'negative', message: 'unable to send message' });
 }
 const respondingId = ref<string | null>(null);
 const cancellingLinkId = ref<string | null>(null);
@@ -6305,7 +5951,9 @@ let resizeStartWidth = 0;
 function startResize(e: MouseEvent) {
   isResizing = true;
   resizeStartX = e.clientX;
-  resizeStartWidth = (e.currentTarget as HTMLElement).previousElementSibling?.getBoundingClientRect().width ?? SIDEBAR_MIN;
+  resizeStartWidth =
+    (e.currentTarget as HTMLElement).previousElementSibling?.getBoundingClientRect().width ??
+    SIDEBAR_MIN;
   window.addEventListener('mousemove', onResizeMove);
   window.addEventListener('mouseup', stopResize);
 }
@@ -6491,7 +6139,7 @@ onMounted(async () => {
       console.error('[MessagingPage] Vault initialization failed on mount', err);
       $q.notify({
         type: 'negative',
-        message: 'Connection to The Vault failed. Please check your network.',
+        message: 'connection to the vault failed. please check your network.',
         timeout: 3500,
       });
     }
@@ -6809,8 +6457,7 @@ async function respondGroupInvite(
     if (!ok) {
       $q.notify({
         type: 'negative',
-        message: groupStore.lastError || 'Failed to respond to suite invitation',
-        position: 'bottom-right',
+        message: groupStore.lastError || 'failed to respond to suite invitation',
       });
     }
   } finally {
@@ -6859,14 +6506,12 @@ async function requestJoinGroup(groupId: string) {
     if (ok) {
       $q.notify({
         type: 'positive',
-        message: 'Join request sent to the owner.',
-        position: 'bottom',
+        message: 'join request sent to the owner',
       });
     } else {
       $q.notify({
         type: 'negative',
-        message: groupStore.lastError || 'Could not send join request.',
-        position: 'bottom',
+        message: groupStore.lastError || 'could not send join request',
       });
     }
   } finally {
@@ -6895,8 +6540,7 @@ function openCreateSuite() {
   if (ownedSuiteCount.value >= 3) {
     $q.notify({
       type: 'warning',
-      message: 'You can own a maximum of 3 suites.',
-      position: 'bottom',
+      message: 'you can own a maximum of 3 suites',
     });
     return;
   }
@@ -6985,7 +6629,6 @@ async function createSuite() {
     $q.notify({
       type: 'positive',
       message: `Suite "${newGroupName.value.trim()}" created — invites sent.`,
-      position: 'top',
       timeout: 3000,
     });
     await groupStore.fetchGroups();
@@ -6996,8 +6639,7 @@ async function createSuite() {
   } catch (err) {
     $q.notify({
       type: 'negative',
-      message: err instanceof Error ? err.message : 'Failed to create suite.',
-      position: 'bottom',
+      message: err instanceof Error ? err.message : 'failed to create suite',
     });
   } finally {
     creatingSuite.value = false;
@@ -7016,10 +6658,9 @@ async function respondGroupRequest(
       $q.notify({
         type: action === 'ACCEPTED' ? 'positive' : 'info',
         message: action === 'ACCEPTED' ? 'Request accepted.' : 'Request rejected.',
-        position: 'bottom',
       });
     } else {
-      $q.notify({ type: 'negative', message: 'Action failed.', position: 'bottom' });
+      $q.notify({ type: 'negative', message: 'action failed' });
     }
   } finally {
     groupRespondingId.value = null;
@@ -7110,13 +6751,12 @@ async function toggleBroadcastMenuMute() {
   const next = !broadcastStore.muted;
   const ok = await broadcastStore.setMuted(next);
   if (!ok) {
-    $q.notify({ type: 'negative', message: 'Failed to update mute state', position: 'bottom' });
+    $q.notify({ type: 'negative', message: 'failed to update mute state' });
     return;
   }
   $q.notify({
     type: 'positive',
-    message: next ? 'Announcements muted.' : 'Announcements unmuted.',
-    position: 'bottom',
+    message: next ? 'announcements muted' : 'announcements unmuted',
   });
 }
 
@@ -7158,19 +6798,18 @@ async function removeBroadcastMember(userId: string) {
   };
   openConfirm({
     danger: true,
-    title: 'Remove Member',
-    message: `Remove ${member?.displayName || member?.username || 'this member'} from the announcement channel? Their access is revoked and the channel key rotates.`,
-    confirmLabel: 'Remove',
+    title: 'remove member?',
+    message: `removes ${member?.displayName || member?.username || 'this member'} from the announcement channel. they lose access immediately.`,
+    confirmLabel: 'remove',
     onConfirm: async () => {
       try {
         await broadcastStore.removeMember(userId, broadcastStore.isAdmin);
         await broadcastStore.fetchMembers();
-        $q.notify({ type: 'positive', message: 'Member removed', position: 'bottom' });
+        $q.notify({ type: 'positive', message: 'member removed' });
       } catch {
         $q.notify({
           type: 'negative',
-          message: broadcastStore.lastError || 'Failed to remove member',
-          position: 'bottom',
+          message: broadcastStore.lastError || 'failed to remove member',
         });
       }
     },
@@ -7185,14 +6824,12 @@ async function readdBroadcastMember(userId: string) {
     await broadcastStore.fetchMembers();
     $q.notify({
       type: 'positive',
-      message: `${member?.displayName || member?.username || 'Member'} re-added`,
-      position: 'bottom',
+      message: `${member?.displayName || member?.username || 'member'} re-added`,
     });
   } catch {
     $q.notify({
       type: 'negative',
-      message: broadcastStore.lastError || 'Failed to re-add member',
-      position: 'bottom',
+      message: broadcastStore.lastError || 'failed to re-add member',
     });
   }
 }
@@ -7229,7 +6866,7 @@ let groupInviteTimer: ReturnType<typeof setTimeout> | null = null;
 
 function openGroupInvite(groupId: string) {
   if (!canAddMembersForGroup(groupId)) {
-    $q.notify({ type: 'negative', message: 'You do not have permission to invite members.' });
+    $q.notify({ type: 'negative', message: 'you do not have permission to invite members' });
     return;
   }
   groupInviteTarget.value = groupId;
@@ -7265,12 +6902,11 @@ async function inviteUserFromDialog(u: SearchUser) {
   const ok = await groupStore.sendGroupInvite(groupInviteTarget.value, u.id);
   if (ok) {
     groupInviteOpen.value = false;
-    $q.notify({ type: 'positive', message: `Invited @${u.username}`, position: 'bottom-right' });
+    $q.notify({ type: 'positive', message: `Invited @${u.username}` });
   } else {
     $q.notify({
       type: 'negative',
-      message: groupStore.lastError || 'Failed to invite',
-      position: 'bottom-right',
+      message: groupStore.lastError || 'failed to invite',
     });
   }
 }
@@ -7340,7 +6976,7 @@ async function handleOwnerLeave() {
     // Only one other member - auto-transfer to them
     const targetMember = otherGroupMembers.value[0];
     if (!targetMember) {
-      $q.notify({ type: 'negative', message: 'No other members found', position: 'bottom-right' });
+      $q.notify({ type: 'negative', message: 'no other members found' });
       return;
     }
     isTransferringOwnership.value = true;
@@ -7353,13 +6989,11 @@ async function handleOwnerLeave() {
       $q.notify({
         type: 'positive',
         message: `Left suite. Ownership transferred to ${targetMember.displayName}`,
-        position: 'bottom-right',
       });
     } else {
       $q.notify({
         type: 'negative',
-        message: groupStore.lastError || 'Failed to transfer ownership',
-        position: 'bottom-right',
+        message: groupStore.lastError || 'failed to transfer ownership',
       });
     }
     ownerLeaveOpen.value = false;
@@ -7368,8 +7002,7 @@ async function handleOwnerLeave() {
     if (!selectedNewOwner.value) {
       $q.notify({
         type: 'warning',
-        message: 'Please select a new owner',
-        position: 'bottom-right',
+        message: 'please select a new owner',
       });
       return;
     }
@@ -7384,13 +7017,11 @@ async function handleOwnerLeave() {
       $q.notify({
         type: 'positive',
         message: `Left suite. Ownership transferred to ${targetMember?.displayName || 'selected member'}`,
-        position: 'bottom-right',
       });
     } else {
       $q.notify({
         type: 'negative',
-        message: groupStore.lastError || 'Failed to transfer ownership',
-        position: 'bottom-right',
+        message: groupStore.lastError || 'failed to transfer ownership',
       });
     }
     ownerLeaveOpen.value = false;
@@ -7404,12 +7035,11 @@ async function handleDeleteGroup() {
   deleteGroupOpen.value = false;
 
   if (ok) {
-    $q.notify({ type: 'positive', message: 'Suite deleted', position: 'bottom-right' });
+    $q.notify({ type: 'positive', message: 'suite deleted' });
   } else {
     $q.notify({
       type: 'negative',
-      message: groupStore.lastError || 'Failed to delete suite',
-      position: 'bottom-right',
+      message: groupStore.lastError || 'failed to delete suite',
     });
   }
 }
@@ -7423,18 +7053,17 @@ function isLeftGroup(groupId: string): boolean {
 // Confirm delete a left group from device (removes locally only)
 function confirmDeleteLeftGroup(groupId: string) {
   groupStore.groups.delete(groupId);
-  $q.notify({ type: 'positive', message: 'Suite removed from device', position: 'bottom-right' });
+  $q.notify({ type: 'positive', message: 'suite removed from device' });
 }
 async function leaveGroupConfirmed() {
   const ok = await groupStore.leaveGroup(groupToLeave.value);
   leaveConfirmOpen.value = false;
   if (ok) {
-    $q.notify({ type: 'positive', message: 'Left suite', position: 'bottom-right' });
+    $q.notify({ type: 'positive', message: 'left suite' });
   } else {
     $q.notify({
       type: 'negative',
-      message: groupStore.lastError || 'Failed to leave',
-      position: 'bottom-right',
+      message: groupStore.lastError || 'failed to leave',
     });
   }
 }
@@ -7513,10 +7142,10 @@ function sortLinksForDisplay(links: Link[]): Link[] {
 
 /** Chat-list filters — these replace the old PINNED / ACTIVE / CLOSED sections. */
 const CHAT_FILTERS = [
-  { key: 'all', label: 'ALL' },
-  { key: 'unread', label: 'UNREAD' },
-  { key: 'pinned', label: 'PINNED' },
-  { key: 'unpinned', label: 'UNPINNED' },
+  { key: 'all', label: 'all' },
+  { key: 'unread', label: 'unread' },
+  { key: 'pinned', label: 'pinned' },
+  { key: 'unpinned', label: 'unpinned' },
 ] as const;
 type ChatFilterKey = (typeof CHAT_FILTERS)[number]['key'];
 const chatFilter = ref<ChatFilterKey>('all');
@@ -7846,7 +7475,8 @@ const canExchangeMessages = computed(
 
 const chatTimeRemaining = computed(() => {
   const ms = chatMsRemaining.value;
-  if (ms <= 0) return 'EXPIRED';
+  if (!Number.isFinite(ms)) return 'never';
+  if (ms <= 0) return 'expired';
   const h = Math.floor(ms / (1000 * 60 * 60));
   const m = Math.floor((ms % (1000 * 60 * 60)) / (1000 * 60));
   return h > 0 ? `${h}h ${m}m left` : `${m}m left`;
@@ -8037,11 +7667,10 @@ async function respond(linkId: string, action: 'accept' | 'reject') {
     $q.notify({
       type: action === 'accept' ? 'positive' : 'info',
       message: action === 'accept' ? 'Link established  72h timer started' : 'Link rejected',
-      position: 'bottom',
       timeout: 2000,
     });
   } catch {
-    $q.notify({ type: 'negative', message: 'Failed to respond', position: 'bottom' });
+    $q.notify({ type: 'negative', message: 'failed to respond' });
   } finally {
     respondingId.value = null;
   }
@@ -8060,12 +7689,11 @@ async function cancelOutgoingLink(linkId: string) {
     await linksStore.cancelLinkRequest(linkId);
     $q.notify({
       type: 'info',
-      message: 'Link request cancelled',
-      position: 'bottom',
+      message: 'link request cancelled',
       timeout: 2000,
     });
   } catch {
-    $q.notify({ type: 'negative', message: 'Failed to cancel request', position: 'bottom' });
+    $q.notify({ type: 'negative', message: 'failed to cancel request' });
   } finally {
     cancellingLinkId.value = null;
   }
@@ -8082,16 +7710,14 @@ async function cancelJoinRequest(groupId: string) {
     if (!ok) {
       $q.notify({
         type: 'negative',
-        message: groupStore.lastError || 'Failed to cancel request',
-        position: 'bottom',
+        message: groupStore.lastError || 'failed to cancel request',
       });
       return;
     }
     await groupStore.fetchMyJoinRequests();
     $q.notify({
       type: 'info',
-      message: 'Suite request cancelled',
-      position: 'bottom',
+      message: 'suite request cancelled',
       timeout: 2000,
     });
   } finally {
@@ -8108,12 +7734,11 @@ async function anchorCurrentChat() {
     if (updated) selectedLink.value = updated;
     $q.notify({
       type: 'positive',
-      message: 'Link anchored permanently',
-      position: 'bottom',
+      message: 'chat pinned',
       timeout: 2000,
     });
   } catch {
-    $q.notify({ type: 'negative', message: 'Failed to anchor', position: 'bottom' });
+    $q.notify({ type: 'negative', message: 'could not pin' });
   } finally {
     anchoringId.value = null;
   }
@@ -8126,10 +7751,10 @@ async function unanchorCurrentChat() {
     await refreshLinks();
     const updated = linksStore.links.find((l) => l.id === selectedLink.value?.id);
     if (updated) selectedLink.value = updated;
-    $q.notify({ type: 'info', message: 'Link unanchored', timeout: 2000 });
+    $q.notify({ type: 'info', message: 'chat unpinned', timeout: 2000 });
   } catch (err) {
     console.error('Failed to unanchor link', err);
-    $q.notify({ type: 'negative', message: 'Failed to unanchor', timeout: 2500 });
+    $q.notify({ type: 'negative', message: 'could not unpin', timeout: 2500 });
   }
 }
 
@@ -8138,22 +7763,22 @@ async function markSafeCurrentChat() {
   const link = selectedLink.value;
   await vaultStore.markLinkSafe(link.id);
   showCompromiseModal.value = false;
-  $q.notify({ type: 'positive', message: 'Link marked safe', timeout: 2000 });
+  $q.notify({ type: 'positive', message: 'link marked safe', timeout: 2000 });
 }
 
 async function allowMessagingForNow() {
   if (!selectedLink.value) return;
   await vaultStore.allowMessagingTemp(selectedLink.value.id);
   showCompromiseModal.value = false;
-  $q.notify({ type: 'warning', message: 'Unsafe window open for 5 minutes', timeout: 2500 });
+  $q.notify({ type: 'warning', message: 'unsafe window open for 5 minutes', timeout: 2500 });
 }
 
 async function severLinkKeepHistory() {
   if (!selectedLink.value) return;
   openConfirm({
-    title: 'CLOSE CONNECTION',
-    message: 'This will close the connection. Your message history will be kept on this device.',
-    confirmLabel: 'CLOSE',
+    title: 'close connection?',
+    message: 'your message history stays on this device.',
+    confirmLabel: 'close',
     danger: false,
     onConfirm: async () => {
       const linkId = selectedLink.value!.id;
@@ -8162,10 +7787,10 @@ async function severLinkKeepHistory() {
         await refreshLinks();
         const updated = linksStore.links.find((l) => l.id === linkId);
         if (updated) selectedLink.value = updated;
-        $q.notify({ type: 'warning', message: 'Connection closed (history kept)', timeout: 2000 });
+        $q.notify({ type: 'warning', message: 'connection closed (history kept)', timeout: 2000 });
       } catch (err) {
         console.error('Failed to close link', err);
-        $q.notify({ type: 'negative', message: 'Failed to close connection', timeout: 2500 });
+        $q.notify({ type: 'negative', message: 'failed to close connection', timeout: 2500 });
       } finally {
         showCompromiseModal.value = false;
       }
@@ -8176,10 +7801,9 @@ async function severLinkKeepHistory() {
 async function severLinkAndPurge() {
   if (!selectedLink.value) return;
   openConfirm({
-    title: 'CLOSE & CLEAR',
-    message:
-      'This will close the connection AND delete all messages from this device. This cannot be undone.',
-    confirmLabel: 'CLOSE & CLEAR',
+    title: 'close and clear?',
+    message: 'also deletes every message from this device. this cannot be undone.',
+    confirmLabel: 'close and clear',
     danger: true,
     onConfirm: async () => {
       const linkId = selectedLink.value!.id;
@@ -8195,12 +7819,12 @@ async function severLinkAndPurge() {
         }
         $q.notify({
           type: 'positive',
-          message: 'Connection closed and chat cleared.',
+          message: 'connection closed and chat cleared',
           timeout: 2500,
         });
       } catch (err) {
         console.error('Failed to close / clear local chat', err);
-        $q.notify({ type: 'negative', message: 'Failed to complete action', timeout: 2500 });
+        $q.notify({ type: 'negative', message: 'failed to complete action', timeout: 2500 });
       } finally {
         showCompromiseModal.value = false;
       }
@@ -8212,21 +7836,21 @@ async function deleteChatLocal() {
   if (!selectedLink.value) return;
   const linkId = selectedLink.value.id;
   await vaultStore.deleteChatLocal(linkId);
-  $q.notify({ type: 'info', message: 'Local chat deleted', timeout: 2000 });
+  $q.notify({ type: 'info', message: 'local chat deleted', timeout: 2000 });
   showDeleteModal.value = false;
 }
 
 async function copyDeviceFingerprint() {
   const fingerprint = peerDevicePub.value;
   if (!fingerprint) {
-    $q.notify({ type: 'warning', message: 'No peer device fingerprint available', timeout: 1500 });
+    $q.notify({ type: 'warning', message: 'no peer device fingerprint available', timeout: 1500 });
     return;
   }
   try {
     await navigator.clipboard.writeText(fingerprint);
-    $q.notify({ type: 'positive', message: 'Fingerprint copied to clipboard', timeout: 1500 });
+    $q.notify({ type: 'positive', message: 'fingerprint copied to clipboard', timeout: 1500 });
   } catch {
-    $q.notify({ type: 'negative', message: 'Failed to copy fingerprint', timeout: 1500 });
+    $q.notify({ type: 'negative', message: 'failed to copy fingerprint', timeout: 1500 });
   }
 }
 
@@ -8245,10 +7869,10 @@ async function requestRelink() {
     if (pending) {
       await openChat(pending);
     }
-    $q.notify({ type: 'positive', message: 'Link request sent', timeout: 2000 });
+    $q.notify({ type: 'positive', message: 'link request sent', timeout: 2000 });
   } catch (err) {
     console.error('Failed to request link', err);
-    $q.notify({ type: 'negative', message: 'Failed to send link request', timeout: 2500 });
+    $q.notify({ type: 'negative', message: 'failed to send link request', timeout: 2500 });
   }
 }
 
@@ -8268,7 +7892,7 @@ async function requestVaultSync(opts: { notify?: boolean } = {}): Promise<boolea
     if (notify) {
       $q.notify({
         type: 'positive',
-        message: 'Vault sync requested across your devices.',
+        message: 'vault sync requested across your devices',
         timeout: 2000,
         classes: 'font-mono bg-black text-white border border-dash-border',
       });
@@ -8279,7 +7903,7 @@ async function requestVaultSync(opts: { notify?: boolean } = {}): Promise<boolea
     if (notify) {
       $q.notify({
         type: 'negative',
-        message: 'Vault sync request failed',
+        message: 'vault sync request failed',
         timeout: 2500,
         classes: 'font-mono bg-black text-white border border-negative/40',
       });
@@ -8306,13 +7930,13 @@ async function onNavSync(): Promise<void> {
         type: 'positive',
         // The request is accepted here; the pull itself lands asynchronously, so
         // don't claim the history has already arrived.
-        message: 'Sync requested — history will arrive from your other devices.',
+        message: 'sync requested, history will arrive from your other devices',
         timeout: 2000,
       });
     } else {
       $q.notify({
         type: 'negative',
-        message: 'Sync failed — check your connection.',
+        message: 'sync failed, check your connection',
         timeout: 3500,
       });
     }
@@ -8346,8 +7970,7 @@ async function handleChatToggleMute(link: Link) {
   await vaultStore.setChatMuted(link.id, !muted);
   $q.notify({
     type: 'info',
-    message: muted ? 'Chat unmuted — sounds restored.' : 'Chat muted — no notification sounds.',
-    position: 'bottom',
+    message: muted ? 'chat unmuted, sounds restored' : 'chat muted, no notification sounds',
     timeout: 1800,
     classes: 'font-mono bg-black text-white border border-dash-border',
   });
@@ -8368,12 +7991,11 @@ async function handleChatAnchor(link: Link) {
       if (updated) selectedLink.value = updated;
       $q.notify({
         type: 'positive',
-        message: 'Link anchored permanently',
-        position: 'bottom',
+        message: 'chat pinned',
         timeout: 2000,
       });
     } catch {
-      $q.notify({ type: 'negative', message: 'Failed to anchor', position: 'bottom' });
+      $q.notify({ type: 'negative', message: 'could not pin' });
     } finally {
       anchoringId.value = null;
     }
@@ -8383,10 +8005,9 @@ async function handleChatAnchor(link: Link) {
 async function handleChatSever(link: Link) {
   selectedLink.value = link;
   openConfirm({
-    title: 'CLOSE CONNECTION',
-    message:
-      'This will close the connection with this contact. Your message history will be kept on this device.',
-    confirmLabel: 'CLOSE',
+    title: 'close connection?',
+    message: 'your message history stays on this device.',
+    confirmLabel: 'close',
     danger: false,
     onConfirm: async () => {
       const linkId = link.id;
@@ -8395,10 +8016,10 @@ async function handleChatSever(link: Link) {
         await refreshLinks();
         const updated = linksStore.links.find((l) => l.id === linkId);
         if (updated) selectedLink.value = updated;
-        $q.notify({ type: 'warning', message: 'Connection closed (history kept)', timeout: 2000 });
+        $q.notify({ type: 'warning', message: 'connection closed (history kept)', timeout: 2000 });
       } catch (err) {
         console.error('Failed to close link', err);
-        $q.notify({ type: 'negative', message: 'Failed to close connection', timeout: 2500 });
+        $q.notify({ type: 'negative', message: 'failed to close connection', timeout: 2500 });
       }
     },
   });
@@ -8422,10 +8043,10 @@ async function handleChatPurge(link: Link) {
           /* ignore */
         }
       }
-      $q.notify({ type: 'positive', message: 'Chat removed from this device', timeout: 2000 });
+      $q.notify({ type: 'positive', message: 'chat removed from this device', timeout: 2000 });
     } catch (err) {
       console.error('Failed to purge local chat', err);
-      $q.notify({ type: 'negative', message: 'Failed to purge local chat', timeout: 2500 });
+      $q.notify({ type: 'negative', message: 'failed to purge local chat', timeout: 2500 });
     }
     return;
   }
@@ -8436,20 +8057,20 @@ async function handleChatPurge(link: Link) {
       if (selectedLink.value?.id === linkId) {
         await vaultStore.loadMessages(linkId);
       }
-      $q.notify({ type: 'info', message: 'Local messages cleared on this device', timeout: 2000 });
+      $q.notify({ type: 'info', message: 'local messages cleared on this device', timeout: 2000 });
     } catch (err) {
       console.error('Failed to clear local messages', err);
-      $q.notify({ type: 'negative', message: 'Failed to clear local messages', timeout: 2500 });
+      $q.notify({ type: 'negative', message: 'failed to clear local messages', timeout: 2500 });
     }
     return;
   }
 
   try {
     await vaultStore.deleteChatLocal(linkId);
-    $q.notify({ type: 'info', message: 'Local messages cleared', timeout: 2000 });
+    $q.notify({ type: 'info', message: 'local messages cleared', timeout: 2000 });
   } catch (err) {
     console.error('Failed to clear local messages', err);
-    $q.notify({ type: 'negative', message: 'Failed to clear local messages', timeout: 2500 });
+    $q.notify({ type: 'negative', message: 'failed to clear local messages', timeout: 2500 });
   }
 }
 
@@ -8471,10 +8092,10 @@ async function purgeOpenLinkLocalFromHeader() {
   try {
     await vaultStore.deleteChatLocal(linkId);
     await vaultStore.loadMessages(linkId);
-    $q.notify({ type: 'info', message: 'Local messages cleared on this device', timeout: 2000 });
+    $q.notify({ type: 'info', message: 'local messages cleared on this device', timeout: 2000 });
   } catch (err) {
     console.error('Failed to clear local messages', err);
-    $q.notify({ type: 'negative', message: 'Failed to clear local messages', timeout: 2500 });
+    $q.notify({ type: 'negative', message: 'failed to clear local messages', timeout: 2500 });
   }
 }
 
@@ -8483,10 +8104,10 @@ async function handleChatDeleteLocal(link: Link) {
   const linkId = link.id;
   try {
     await vaultStore.deleteChatLocal(linkId);
-    $q.notify({ type: 'info', message: 'Local chat deleted', timeout: 2000 });
+    $q.notify({ type: 'info', message: 'local chat deleted', timeout: 2000 });
   } catch (err) {
     console.error('Failed to delete local chat', err);
-    $q.notify({ type: 'negative', message: 'Failed to delete local chat', timeout: 2500 });
+    $q.notify({ type: 'negative', message: 'failed to delete local chat', timeout: 2500 });
   }
 }
 
@@ -8528,12 +8149,14 @@ $vault-success: #00cc55;
 $vault-warning: #ffaa00;
 
 // Preserve legacy picker, loading and pull-indicator colors in default crimson.
+/* prettier-ignore */
 :global(html[data-client-theme='on']:is(:not([data-theme='crimson']), [data-theme-accent]) .messaging-page-root) {
   --vault-picker-accent-rgb: var(--m-accent-rgb, 255 0 0);
   --vault-picker-border: rgb(var(--m-accent-rgb, 255 0 0));
   --vault-pull-muted: rgb(var(--m-accent-rgb, 255 0 0) / 0.48);
 }
 
+/* prettier-ignore */
 :global(html[data-client-theme='on']:is(:not([data-theme='crimson']), [data-theme-accent]) .messaging-page-root :is(.vault-accent-spinner, .vault-accent-progress)) {
   color: rgb(var(--m-accent-rgb, 255 0 0)) !important;
 }
@@ -8565,10 +8188,10 @@ $vault-warning: #ffaa00;
 
 /* Offline messages badge — red mono, matches the other offline surfaces. */
 .vault-offline-badge {
-  font-family: 'Courier New', 'Consolas', monospace;
-  font-size: 9px;
-  letter-spacing: 0.25em;
-  text-transform: uppercase;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  letter-spacing: var(--ls-wide);
+  text-transform: lowercase;
   color: rgb(var(--m-accent-rgb, 255 0 0));
   background: rgba(0, 0, 0, 0.55);
   border-left: 2px solid rgb(var(--m-accent-rgb, 255 0 0));
@@ -8612,8 +8235,8 @@ $vault-warning: #ffaa00;
 }
 
 .vault-logo-glyph {
-  font-family: monospace;
-  font-size: 16px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xl);
   font-weight: 900;
   color: $vault-accent;
   letter-spacing: -0.05em;
@@ -8621,8 +8244,8 @@ $vault-warning: #ffaa00;
 }
 
 .vault-logo-text {
-  font-family: monospace;
-  font-size: 14px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-lg);
   font-weight: 700;
   letter-spacing: 0.18em;
   color: $vault-text;
@@ -8650,19 +8273,19 @@ $vault-warning: #ffaa00;
 }
 
 .vault-suites-title {
-  font-family: monospace;
-  font-size: 11px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
   font-weight: 600;
   color: $vault-text;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
+  text-transform: lowercase;
+  letter-spacing: var(--ls-tight);
 }
 
 .vault-discover-btn {
-  font-family: monospace;
-  font-size: 10px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
   font-weight: 600;
-  letter-spacing: 0.08em;
+  letter-spacing: var(--ls-label);
   color: $vault-accent !important;
   border: 1px solid $vault-accent-lo !important;
   border-radius: 0; /* Mourn: square */
@@ -8706,8 +8329,8 @@ $vault-warning: #ffaa00;
 }
 
 .vault-suite-name {
-  font-family: monospace;
-  font-size: 13px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-md);
   font-weight: 500;
   color: $vault-text;
   white-space: nowrap;
@@ -8716,11 +8339,11 @@ $vault-warning: #ffaa00;
 }
 
 .vault-suite-sub {
-  font-family: monospace;
-  font-size: 10px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
   color: $vault-muted;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
+  text-transform: lowercase;
+  letter-spacing: var(--ls-tight);
 }
 
 /* Navigation */
@@ -8750,7 +8373,7 @@ $vault-warning: #ffaa00;
   height: 30px;
   padding: 0;
   border: 0;
-  border-radius: 6px;
+  border-radius: 0;
   background: none;
   color: $vault-muted;
   cursor: pointer;
@@ -8768,9 +8391,11 @@ $vault-warning: #ffaa00;
   padding: 2px 7px;
   margin-left: 2px;
   border: 1px solid $vault-accent-strong;
-  border-radius: 6px;
-  font: 600 9px monospace;
-  letter-spacing: 0.08em;
+  border-radius: 0;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  letter-spacing: var(--ls-label);
   color: $vault-accent;
   background: $vault-accent-faint;
   white-space: nowrap;
@@ -8790,7 +8415,7 @@ $vault-warning: #ffaa00;
   min-width: 168px;
   padding: 4px;
   border: 1px solid $vault-border;
-  border-radius: 12px;
+  border-radius: 0;
   box-shadow: 0 8px 28px rgba(0, 0, 0, 0.65);
 }
 .vault-nav-menu-item {
@@ -8800,11 +8425,11 @@ $vault-warning: #ffaa00;
   width: 100%;
   padding: 10px 12px;
   border: 0;
-  border-radius: 8px;
+  border-radius: 0;
   background: none;
   color: #d8d8d8;
-  font-family: monospace;
-  font-size: 12px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
   text-align: left;
   cursor: pointer;
 }
@@ -8829,7 +8454,7 @@ $vault-warning: #ffaa00;
   height: 28px;
   padding: 0;
   border: 1px solid $vault-border-hi;
-  border-radius: 999px;
+  border-radius: 0;
   background: none;
   color: $vault-muted;
   cursor: pointer;
@@ -8845,67 +8470,11 @@ $vault-warning: #ffaa00;
   min-width: 168px;
   padding: 4px;
   border: 1px solid $vault-border;
-  border-radius: 12px;
+  border-radius: 0;
   box-shadow: 0 8px 28px rgba(0, 0, 0, 0.65);
 }
 
 /* ── New Chat dialog ────────────────────────────────────────────────────────── */
-.new-chat-card {
-  width: min(420px, calc(100vw - 24px));
-}
-.new-chat-search {
-  margin-bottom: 6px;
-}
-.new-chat-list {
-  height: min(46vh, 360px);
-}
-.new-chat-row {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 8px 4px;
-  border-bottom: 1px solid #141414;
-}
-.new-chat-info {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  flex: 1;
-}
-.new-chat-name {
-  font-size: 12px;
-  color: #e6e6e6;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.new-chat-handle {
-  font-size: 10px;
-  color: $vault-muted;
-}
-.new-chat-action {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 6px 10px;
-  border: 1px solid $vault-border-hi;
-  border-radius: 8px;
-  background: none;
-  color: $vault-muted;
-  font-family: monospace;
-  font-size: 10px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  cursor: pointer;
-  white-space: nowrap;
-}
-.new-chat-action.is-goto {
-  color: $vault-accent;
-  border-color: rgb(var(--m-accent-rgb, 255 0 0) / 0.45);
-}
-.new-chat-action:disabled {
-  opacity: 0.5;
-}
 
 .vault-nav-btn {
   flex: 1;
@@ -8914,10 +8483,10 @@ $vault-warning: #ffaa00;
   justify-content: center;
   gap: 5px;
   padding: 8px 4px;
-  font-family: monospace;
-  font-size: 10px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
   font-weight: 600;
-  letter-spacing: 0.1em;
+  letter-spacing: 0;
   color: $vault-muted;
   background: transparent;
   border: 1px solid transparent;
@@ -8939,8 +8508,8 @@ $vault-warning: #ffaa00;
 }
 
 .vault-badge {
-  font-family: monospace;
-  font-size: 8px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
   font-weight: 700;
   min-width: 14px;
   height: 14px;
@@ -8950,7 +8519,7 @@ $vault-warning: #ffaa00;
   justify-content: center;
   background: $vault-accent;
   color: #fff;
-  border-radius: 2px;
+  border-radius: 0;
 }
 
 .vault-left-divider {
@@ -8991,10 +8560,10 @@ $vault-warning: #ffaa00;
   border: 1px solid #1f1f1f;
   background: transparent;
   color: $vault-muted;
-  font-family: monospace;
-  font-size: 9px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  letter-spacing: var(--ls-label);
+  text-transform: lowercase;
   padding: 5px 10px;
   min-height: 30px;
   cursor: pointer;
@@ -9051,10 +8620,10 @@ $vault-warning: #ffaa00;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  font-family: monospace;
-  font-size: 9px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  letter-spacing: var(--ls-label);
+  text-transform: lowercase;
   color: var(--vault-pull-muted, #7a3b36);
 }
 
@@ -9099,10 +8668,10 @@ $vault-warning: #ffaa00;
   align-items: center;
   gap: 6px;
   padding: 10px 14px 4px;
-  font-family: monospace;
-  font-size: 10px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
   font-weight: 600;
-  letter-spacing: 0.14em;
+  letter-spacing: var(--ls-wide);
   color: $vault-muted;
   user-select: none;
 
@@ -9118,7 +8687,7 @@ $vault-warning: #ffaa00;
 }
 
 .vault-cat-count {
-  font-size: 8px;
+  font-size: var(--fs-xs);
   color: rgba(255, 255, 255, 0.25);
   margin-left: auto;
 }
@@ -9139,16 +8708,16 @@ $vault-warning: #ffaa00;
 }
 
 .vault-empty-label {
-  font-family: monospace;
-  font-size: 11px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
   font-weight: 600;
-  letter-spacing: 0.15em;
+  letter-spacing: var(--ls-wide);
   color: $vault-muted;
 }
 
 .vault-empty-sub {
-  font-family: monospace;
-  font-size: 10px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
   color: rgba(255, 255, 255, 0.25);
 }
 
@@ -9158,10 +8727,10 @@ $vault-warning: #ffaa00;
   gap: 6px;
   margin-top: 12px;
   padding: 6px 14px;
-  font-family: monospace;
-  font-size: 10px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
   font-weight: 600;
-  letter-spacing: 0.08em;
+  letter-spacing: var(--ls-label);
   color: $vault-accent;
   background: $vault-accent-lo;
   border: 1px solid rgb(var(--m-accent-rgb, 255 0 0) / 0.25);
@@ -9203,8 +8772,8 @@ $vault-warning: #ffaa00;
 }
 
 .vault-signal-name {
-  font-family: monospace;
-  font-size: 12px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
   font-weight: 600;
   color: $vault-text;
   white-space: nowrap;
@@ -9213,8 +8782,8 @@ $vault-warning: #ffaa00;
 }
 
 .vault-signal-sub {
-  font-family: monospace;
-  font-size: 10px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
   color: $vault-muted;
 }
 
@@ -9241,10 +8810,10 @@ $vault-warning: #ffaa00;
 }
 
 .vault-pending-badge {
-  font-family: monospace;
-  font-size: 8px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
   font-weight: 700;
-  letter-spacing: 0.08em;
+  letter-spacing: var(--ls-label);
   padding: 2px 6px;
   background: rgba(255, 170, 0, 0.15);
   color: $vault-warning;
@@ -9303,21 +8872,20 @@ $vault-warning: #ffaa00;
   align-items: center;
   justify-content: center;
   border: 1px solid $vault-border;
-  color: rgba(255, 255, 255, 0.12);
+  color: $vault-muted;
   background: rgba(255, 255, 255, 0.02);
 }
 
 .vault-center-empty-title {
-  font-family: monospace;
-  font-size: 13px;
-  font-weight: 600;
-  letter-spacing: 0.2em;
+  font-family: var(--font-mono);
+  font-size: var(--fs-md);
+  font-weight: 500;
   color: $vault-muted;
 }
 
 .vault-center-empty-sub {
-  font-family: monospace;
-  font-size: 11px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
   color: rgba(255, 255, 255, 0.25);
   text-align: center;
   line-height: 1.6;
@@ -9328,7 +8896,9 @@ $vault-warning: #ffaa00;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 8px 12px;
+  box-sizing: border-box;
+  min-height: 61px;
+  padding: 8px 16px;
   border-bottom: 1px solid $vault-border;
   flex-shrink: 0;
   background: $vault-card;
@@ -9379,8 +8949,8 @@ $vault-warning: #ffaa00;
 }
 
 .vault-head-name {
-  font-family: monospace;
-  font-size: 14px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-lg);
   font-weight: 700;
   color: $vault-text;
 }
@@ -9389,9 +8959,9 @@ $vault-warning: #ffaa00;
   display: flex;
   align-items: center;
   gap: 4px;
-  font-family: monospace;
-  font-size: 10px;
-  letter-spacing: 0.06em;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  letter-spacing: var(--ls-label);
   color: $vault-muted;
 }
 
@@ -9402,9 +8972,9 @@ $vault-warning: #ffaa00;
 }
 
 .vault-anchor-btn {
-  font-family: monospace !important;
-  font-size: 9px !important;
-  letter-spacing: 0.06em !important;
+  font-family: var(--font-mono) !important;
+  font-size: var(--fs-xs) !important;
+  letter-spacing: var(--ls-label) !important;
   color: $vault-accent !important;
   padding: 4px 10px !important;
   border: 1px solid rgb(var(--m-accent-rgb, 255 0 0) / 0.3) !important;
@@ -9419,8 +8989,8 @@ $vault-warning: #ffaa00;
 .vault-dropdown-menu {
   background: $vault-card !important;
   border: 1px solid $vault-border;
-  font-family: monospace;
-  font-size: 12px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
   color: $vault-text;
 
   :deep(.q-item) {
@@ -9468,8 +9038,8 @@ $vault-warning: #ffaa00;
   :deep(.q-field__control) {
     display: flex;
     align-items: center;
-    font-family: monospace;
-    font-size: 12px;
+    font-family: var(--font-mono);
+    font-size: var(--fs-sm);
     padding: 4px 8px;
     background: transparent;
     color: $vault-text;
@@ -9496,8 +9066,8 @@ $vault-warning: #ffaa00;
 }
 
 .vault-search-counter {
-  font-family: monospace;
-  font-size: 11px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
   color: $vault-muted;
   white-space: nowrap;
   padding: 0 4px;
@@ -9509,8 +9079,8 @@ $vault-warning: #ffaa00;
   align-items: center;
   gap: 8px;
   padding: 6px 14px;
-  font-family: monospace;
-  font-size: 11px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
   flex-shrink: 0;
 
   &--danger {
@@ -9527,10 +9097,10 @@ $vault-warning: #ffaa00;
 }
 
 .vault-banner-action {
-  font-family: monospace;
-  font-size: 9px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
   font-weight: 600;
-  letter-spacing: 0.06em;
+  letter-spacing: var(--ls-label);
   padding: 3px 10px;
   cursor: pointer;
   border: 1px solid rgba(255, 0, 0, 0.3);
@@ -9591,8 +9161,8 @@ $vault-warning: #ffaa00;
   display: flex;
   align-items: center;
   justify-content: center;
-  color: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.05);
+  color: $vault-muted;
+  border: 1px solid $vault-border;
   margin-bottom: 8px;
   animation: vault-lock-pulse 3s ease-in-out infinite;
 }
@@ -9608,16 +9178,15 @@ $vault-warning: #ffaa00;
 }
 
 .vault-messages-empty-title {
-  font-family: monospace;
-  font-size: 13px;
-  font-weight: 600;
-  letter-spacing: 0.2em;
+  font-family: var(--font-mono);
+  font-size: var(--fs-md);
+  font-weight: 500;
   color: $vault-muted;
 }
 
 .vault-messages-empty-sub {
-  font-family: monospace;
-  font-size: 11px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
   color: rgba(255, 255, 255, 0.2);
   text-align: center;
   line-height: 1.7;
@@ -9648,10 +9217,10 @@ $vault-warning: #ffaa00;
 }
 
 .vault-day-sep-label {
-  font-family: 'Courier New', monospace;
-  font-size: 9px;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  letter-spacing: var(--ls-wide);
+  text-transform: lowercase;
   color: rgba(255, 255, 255, 0.25);
   white-space: nowrap;
   padding: 0 4px;
@@ -9729,23 +9298,23 @@ $vault-warning: #ffaa00;
 }
 
 .vault-msg-sender {
-  font-family: monospace;
-  font-size: 12px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
   font-weight: 600;
   color: $vault-muted;
-  letter-spacing: 0.04em;
+  letter-spacing: var(--ls-tight);
 }
 
 .vault-msg-time {
-  font-family: monospace;
-  font-size: 10px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
   color: rgba(255, 255, 255, 0.2);
-  letter-spacing: 0.02em;
+  letter-spacing: var(--ls-tight);
 }
 
 .vault-msg-bubble {
-  font-family: monospace;
-  font-size: 13px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-md);
   line-height: 1.55;
   padding: 8px 12px;
   word-break: break-word;
@@ -9912,8 +9481,8 @@ $vault-warning: #ffaa00;
   min-width: 0;
 
   :deep(.q-field__control) {
-    font-family: monospace;
-    font-size: 14px;
+    font-family: var(--font-mono);
+    font-size: var(--fs-lg);
     background: rgba(255, 255, 255, 0.03) !important;
     border: 1px solid $vault-border !important;
     border-radius: 0 !important;
@@ -9990,8 +9559,8 @@ $vault-warning: #ffaa00;
   justify-content: center;
   gap: 10px;
   padding: 14px;
-  font-family: monospace;
-  font-size: 12px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
   color: $vault-muted;
 }
 
@@ -9999,27 +9568,29 @@ $vault-warning: #ffaa00;
   display: flex;
   flex-direction: column;
   gap: 4px;
-  align-items: center;
+  align-items: flex-start;
 }
 
 .vault-severed-note {
-  font-size: 10px;
+  font-size: var(--fs-xs);
   opacity: 0.7;
   font-style: italic;
 }
 
 .vault-relink-btn {
-  font-family: monospace;
-  font-size: 12px;
+  min-height: 28px;
+  padding: 0 var(--sp-3);
+  border: 1px solid $vault-accent;
+  background: transparent;
   color: $vault-accent;
-  background: none;
-  border: none;
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  font-weight: 500;
   cursor: pointer;
-  text-decoration: underline;
-  text-underline-offset: 2px;
 
   &:hover {
     color: color-mix(in srgb, rgb(var(--m-accent-rgb, 255 0 0)) 73.3333333333%, white);
+    background: rgb(var(--m-accent-rgb, 255 0 0) / 0.12);
   }
 }
 
@@ -10041,26 +9612,26 @@ $vault-warning: #ffaa00;
 }
 
 .vault-expired-title {
-  font-family: monospace;
-  font-size: 16px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xl);
   font-weight: 700;
-  letter-spacing: 0.15em;
+  letter-spacing: var(--ls-wide);
   color: $vault-danger;
 }
 
 .vault-expired-sub {
-  font-family: monospace;
-  font-size: 12px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
   color: $vault-muted;
 }
 
 .vault-expired-close {
   margin-top: 16px;
   padding: 6px 20px;
-  font-family: monospace;
-  font-size: 10px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
   font-weight: 600;
-  letter-spacing: 0.1em;
+  letter-spacing: var(--ls-label);
   color: $vault-accent;
   background: $vault-accent-lo;
   border: 1px solid rgb(var(--m-accent-rgb, 255 0 0) / 0.3);
@@ -10166,7 +9737,7 @@ $vault-warning: #ffaa00;
   .vault-input-field :deep(.q-field__control) {
     border: 0 !important;
     background: rgba(255, 255, 255, 0.05) !important;
-    border-radius: 20px !important;
+    border-radius: 0 !important;
     min-height: var(--vault-composer-height) !important;
     padding: 0 14px !important;
   }
@@ -10212,7 +9783,7 @@ $vault-warning: #ffaa00;
     min-width: 152px;
     padding: 4px;
     border: 1px solid rgba(255, 255, 255, 0.08);
-    border-radius: 12px;
+    border-radius: 0;
     /* Elevation: a tall soft shadow for lift + a tight contact shadow so the
        sheet separates from the composer it sits on. */
     box-shadow:
@@ -10241,10 +9812,10 @@ $vault-warning: #ffaa00;
     padding: 10px 12px;
     background: none;
     border: 0;
-    border-radius: 8px;
+    border-radius: 0;
     color: #d8d8d8;
-    font-family: monospace;
-    font-size: 12px;
+    font-family: var(--font-mono);
+    font-size: var(--fs-sm);
     text-align: left;
     cursor: pointer;
   }
@@ -10262,10 +9833,10 @@ $vault-warning: #ffaa00;
     background: none;
     border: 0;
     padding: 2px 8px;
-    font-family: monospace;
-    font-size: 11px;
+    font-family: var(--font-mono);
+    font-size: var(--fs-xs);
     font-weight: 700;
-    letter-spacing: 0.1em;
+    letter-spacing: var(--ls-label);
     color: $vault-muted;
     cursor: pointer;
   }
@@ -10421,10 +9992,10 @@ $vault-warning: #ffaa00;
 }
 
 .vault-panel-section-title {
-  font-family: monospace;
-  font-size: 9px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
   font-weight: 600;
-  letter-spacing: 0.14em;
+  letter-spacing: var(--ls-wide);
   color: $vault-muted;
   margin-bottom: 2px;
 }
@@ -10435,8 +10006,8 @@ $vault-warning: #ffaa00;
   gap: 10px;
   width: 100%;
   padding: 8px 12px;
-  font-family: monospace;
-  font-size: 11px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
   color: $vault-text;
   background: rgba(255, 255, 255, 0.04);
   border: 1px solid $vault-border;
@@ -10466,239 +10037,20 @@ $vault-warning: #ffaa00;
 }
 
 /* Session Entropy */
-.vault-entropy-stats {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  margin-bottom: 10px;
-}
-
-.vault-entropy-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 6px 8px;
-  font-family: monospace;
-  font-size: 10px;
-  background: rgba(255, 255, 255, 0.02);
-  border: 1px solid $vault-border;
-}
-
-.vault-entropy-label {
-  color: $vault-muted;
-  font-weight: 600;
-}
-
-.vault-entropy-value {
-  color: $vault-text;
-  font-weight: 700;
-}
-
-.vault-health-bar {
-  width: 100%;
-  height: 6px;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid $vault-border;
-  overflow: hidden;
-  margin-bottom: 6px;
-}
-
-.vault-health-bar-fill {
-  height: 100%;
-  background: linear-gradient(90deg, #00cc55 0%, $vault-danger 100%);
-  transition: width 0.3s ease;
-}
-
-.vault-health-label {
-  font-family: monospace;
-  font-size: 9px;
-  color: $vault-muted;
-}
 
 /* Verification */
-.vault-verify-btn {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  width: 100%;
-  padding: 8px 12px;
-  font-family: monospace;
-  font-size: 11px;
-  color: $vault-text;
-  background: rgba(0, 204, 85, 0.1);
-  border: 1px solid rgba(0, 204, 85, 0.3);
-  cursor: pointer;
-  transition: all 0.12s;
-
-  &:hover {
-    background: rgba(0, 204, 85, 0.15);
-    border-color: $vault-success;
-  }
-
-  span {
-    flex: 1;
-    text-align: left;
-  }
-}
-
-.vault-verify-hint {
-  font-family: monospace;
-  font-size: 9px;
-  color: rgba(255, 255, 255, 0.3);
-  margin-top: 4px;
-}
 
 /* Device List */
-.vault-device-list {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.vault-device-item {
-  padding: 8px;
-  background: rgba(0, 0, 0, 0.3);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 4px;
-}
-
-.vault-device-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 6px;
-}
-
-.vault-device-label {
-  font-family: monospace;
-  font-size: 10px;
-  font-weight: 600;
-  color: rgba(255, 255, 255, 0.7);
-}
 
 .vault-device-lastseen {
-  font-family: monospace;
-  font-size: 9px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
   color: rgba(255, 255, 255, 0.4);
-}
-
-.vault-device-fp {
-  margin: 2px 0;
-}
-
-.vault-empty-devices {
-  font-family: monospace;
-  font-size: 10px;
-  color: rgba(255, 255, 255, 0.4);
-  text-align: center;
-  padding: 12px;
-  background: rgba(0, 0, 0, 0.3);
-  border: 1px solid rgba(255, 255, 255, 0.05);
-  border-radius: 4px;
 }
 
 /* Link Health Info */
-.vault-health-info {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 8px;
-  background: rgba(0, 0, 0, 0.3);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 4px;
-}
-
-.vault-health-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.vault-health-key {
-  font-family: monospace;
-  font-size: 10px;
-  color: rgba(255, 255, 255, 0.5);
-}
-
-.vault-health-value {
-  font-family: monospace;
-  font-size: 10px;
-  font-weight: 600;
-  color: rgba(255, 255, 255, 0.8);
-}
-
-.vault-health-value.status-established {
-  color: #00cc55;
-}
-
-.vault-health-value.status-anchored {
-  color: var(--dash-accent);
-}
-
-.vault-health-value.status-pending {
-  color: rgb(var(--m-warning-rgb, 255 170 0));
-}
-
-.vault-health-value.status-severed {
-  color: #cc3333;
-}
-
-.vault-health-value.status-unknown {
-  color: rgba(255, 255, 255, 0.4);
-}
 
 /* Fingerprint Modal */
-.vault-fingerprint-block {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 12px;
-  background: rgba(0, 0, 0, 0.5);
-  border: 1px solid $vault-border;
-  font-family: 'Cascadia Code', 'Courier New', monospace;
-}
-
-.vault-fingerprint-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 6px;
-}
-
-.vault-fingerprint-label {
-  font-family: monospace;
-  font-size: 10px;
-  font-weight: 600;
-  color: $vault-muted;
-}
-
-.vault-fingerprint-copy {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 24px;
-  height: 24px;
-  background: $vault-accent-faint;
-  border: 1px solid rgb(var(--m-accent-rgb, 255 0 0) / 0.2);
-  color: $vault-muted;
-  cursor: pointer;
-  transition: all 0.12s;
-  flex-shrink: 0;
-
-  &:hover {
-    background: rgb(var(--m-accent-rgb, 255 0 0) / 0.15);
-    border-color: rgb(var(--m-accent-rgb, 255 0 0) / 0.4);
-    color: $vault-text;
-  }
-}
-
-.vault-fingerprint-value {
-  font-family: 'Cascadia Code', 'Courier New', monospace;
-  font-size: 10px;
-  color: $vault-text;
-  word-break: break-all;
-  line-height: 1.4;
-}
 
 /* Profile card */
 .vault-profile-card {
@@ -10738,16 +10090,16 @@ $vault-warning: #ffaa00;
 }
 
 .vault-profile-display {
-  font-family: monospace;
-  font-size: 14px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-lg);
   font-weight: 700;
   color: $vault-text;
   text-align: center;
 }
 
 .vault-profile-username {
-  font-family: monospace;
-  font-size: 11px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
   color: $vault-muted;
 }
 
@@ -10767,10 +10119,10 @@ $vault-warning: #ffaa00;
 }
 
 .vault-profile-section-title {
-  font-family: monospace;
-  font-size: 9px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
   font-weight: 600;
-  letter-spacing: 0.14em;
+  letter-spacing: var(--ls-wide);
   color: $vault-muted;
   margin-bottom: 2px;
 }
@@ -10779,8 +10131,8 @@ $vault-warning: #ffaa00;
   display: flex;
   align-items: center;
   gap: 8px;
-  font-family: monospace;
-  font-size: 11px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
   color: rgba(255, 255, 255, 0.6);
 
   &--danger {
@@ -10794,8 +10146,8 @@ $vault-warning: #ffaa00;
   gap: 8px;
   width: 100%;
   padding: 6px 8px;
-  font-family: monospace;
-  font-size: 11px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
   color: $vault-muted;
   background: transparent;
   border: 1px solid transparent;
@@ -10821,143 +10173,7 @@ $vault-warning: #ffaa00;
 
 /* ─── MODALS ───────────────────────────────────────────────────────────── */
 
-.vault-modal {
-  background: $vault-card !important;
-  border: 1px solid $vault-border;
-  color: $vault-text;
-  width: 420px;
-  max-width: 95vw;
-  font-family: monospace;
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.8);
-}
-
-.vault-modal-head {
-  border-bottom: 1px solid $vault-border;
-  background: rgba(0, 0, 0, 0.4);
-  padding: 14px 20px;
-
-  &--danger {
-    border-bottom-color: rgba(255, 0, 0, 0.2);
-  }
-}
-
-.vault-modal-title {
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.15em;
-  color: $vault-text;
-
-  .vault-modal-head--danger & {
-    color: $vault-danger;
-  }
-}
-
-.vault-modal-body {
-  padding: 20px;
-}
-
-.vault-modal-desc {
-  font-size: 12px;
-  line-height: 1.6;
-  color: $vault-muted;
-  margin-bottom: 16px;
-}
-
-.vault-modal-options {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.vault-radio {
-  font-size: 11px !important;
-}
-
-.vault-hours-input {
-  margin-left: 32px;
-  max-width: 120px;
-
-  :deep(.q-field__control) {
-    font-family: monospace;
-    font-size: 11px;
-    border-radius: 0 !important;
-  }
-}
-
-.vault-modal-actions {
-  border-top: 1px solid $vault-border;
-  background: rgba(0, 0, 0, 0.4);
-  padding: 10px 16px;
-}
-
-.vault-modal-btn {
-  font-family: monospace !important;
-  font-size: 10px !important;
-  letter-spacing: 0.08em !important;
-  color: $vault-muted !important;
-
-  &--primary {
-    color: $vault-accent !important;
-  }
-
-  &--danger {
-    color: $vault-danger !important;
-  }
-}
-
 /* Compromise modal actions */
-.vault-compromise-actions {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.vault-compromise-btn {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  width: 100%;
-  padding: 8px 12px;
-  font-family: monospace;
-  font-size: 11px;
-  color: $vault-muted;
-  background: transparent;
-  border: 1px solid $vault-border;
-  cursor: pointer;
-  transition: all 0.12s;
-
-  &:hover {
-    background: rgba(255, 255, 255, 0.04);
-    border-color: $vault-border-hi;
-  }
-
-  &--safe {
-    border-color: rgba(0, 204, 85, 0.3);
-    color: $vault-success;
-
-    &:hover {
-      background: rgba(0, 204, 85, 0.1);
-    }
-  }
-
-  &--temp {
-    border-color: rgba(255, 170, 0, 0.3);
-    color: $vault-warning;
-
-    &:hover {
-      background: rgba(255, 170, 0, 0.08);
-    }
-  }
-
-  &--danger {
-    border-color: rgba(255, 0, 0, 0.3);
-    color: $vault-danger;
-
-    &:hover {
-      background: $vault-danger-lo;
-    }
-  }
-}
 
 /* ─── REPLY BAR ────────────────────────────────────────────────────────── */
 
@@ -10986,15 +10202,15 @@ $vault-warning: #ffaa00;
 }
 
 .vault-reply-bar-name {
-  font-family: monospace;
-  font-size: 10px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
   font-weight: 600;
   color: $vault-accent;
 }
 
 .vault-reply-bar-text {
-  font-family: monospace;
-  font-size: 11px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
   color: $vault-muted;
   white-space: nowrap;
   overflow: hidden;
@@ -11051,16 +10267,16 @@ $vault-warning: #ffaa00;
 }
 
 .vault-reply-ref-name {
-  font-family: monospace;
-  font-size: 10px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
   font-weight: 600;
   color: $vault-accent;
   flex-shrink: 0;
 }
 
 .vault-reply-ref-text {
-  font-family: monospace;
-  font-size: 10px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
   color: $vault-muted;
   white-space: nowrap;
   overflow: hidden;
@@ -11079,7 +10295,7 @@ $vault-warning: #ffaa00;
     font-weight: 600;
     padding: 0 2px;
     cursor: pointer;
-    border-radius: 2px;
+    border-radius: 0;
     transition: background 0.12s;
 
     &:hover {
@@ -11103,11 +10319,11 @@ $vault-warning: #ffaa00;
   margin-top: 6px;
   padding: 5px 8px;
   border: 1px solid $vault-border;
-  border-radius: 2px;
+  border-radius: 0;
   background: transparent;
   color: $vault-muted;
   font: inherit;
-  font-size: 11px;
+  font-size: var(--fs-xs);
   cursor: pointer;
 
   &:hover {
@@ -11132,7 +10348,7 @@ $vault-warning: #ffaa00;
   transition:
     border-color 0.12s,
     filter 0.15s;
-  border-radius: 2px;
+  border-radius: 0;
 
   &:hover {
     border-color: $vault-border-hi;
@@ -11156,7 +10372,7 @@ $vault-warning: #ffaa00;
 }
 
 .vault-msg-gif {
-  border-radius: 4px;
+  border-radius: 0;
 }
 
 .vault-gif-loader-wrapper {
@@ -11173,7 +10389,7 @@ $vault-warning: #ffaa00;
   align-items: center;
   justify-content: center;
   background: rgba(0, 0, 0, 0.6);
-  border-radius: 4px;
+  border-radius: 0;
 }
 
 .vault-video-wrapper {
@@ -11238,8 +10454,8 @@ $vault-warning: #ffaa00;
 }
 
 .vault-vc-time {
-  font-family: monospace;
-  font-size: 10px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
   color: rgba(255, 255, 255, 0.5);
   min-width: 32px;
   text-align: center;
@@ -11264,7 +10480,7 @@ $vault-warning: #ffaa00;
   padding: 2px 6px;
   background: rgba(255, 255, 255, 0.04);
   border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 10px;
+  border-radius: 0;
   cursor: pointer;
   transition: all 0.12s;
 
@@ -11302,8 +10518,8 @@ $vault-warning: #ffaa00;
 }
 
 .vault-reaction-count {
-  font-family: monospace;
-  font-size: 10px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
   color: rgba(255, 255, 255, 0.5);
 }
 
@@ -11317,7 +10533,7 @@ $vault-warning: #ffaa00;
   padding: 2px 4px;
   background: #0c0c0c;
   border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 4px;
+  border-radius: 0;
   z-index: 5;
 }
 
@@ -11327,11 +10543,11 @@ $vault-warning: #ffaa00;
   justify-content: center;
   width: 26px;
   height: 26px;
-  font-size: 14px;
+  font-size: var(--fs-lg);
   background: none;
   border: none;
   cursor: pointer;
-  border-radius: 4px;
+  border-radius: 0;
   transition: background 0.1s;
 
   &:hover {
@@ -11357,7 +10573,7 @@ $vault-warning: #ffaa00;
   padding: 2px 4px;
   background: rgba(220, 20, 60, 0.2);
   border: 1px solid rgba(220, 20, 60, 0.4);
-  border-radius: 4px;
+  border-radius: 0;
   z-index: 5;
 }
 
@@ -11370,7 +10586,7 @@ $vault-warning: #ffaa00;
   background: none;
   border: none;
   cursor: pointer;
-  border-radius: 4px;
+  border-radius: 0;
   transition: background 0.1s;
   color: rgba(220, 20, 60, 0.7);
 
@@ -11405,11 +10621,11 @@ $vault-warning: #ffaa00;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 16px;
+  font-size: var(--fs-xl);
   background: none;
   border: none;
   cursor: pointer;
-  border-radius: 4px;
+  border-radius: 0;
   transition: background 0.1s;
 
   &:hover {
@@ -11481,7 +10697,7 @@ $vault-warning: #ffaa00;
   width: 16px;
   height: 16px;
   flex-shrink: 0;
-  border-radius: 2px;
+  border-radius: 0;
 }
 
 .vault-embed-info {
@@ -11493,8 +10709,8 @@ $vault-warning: #ffaa00;
 }
 
 .vault-embed-link {
-  font-family: monospace;
-  font-size: 12px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
   font-weight: 600;
   color: #6699ff;
   text-decoration: none;
@@ -11509,8 +10725,8 @@ $vault-warning: #ffaa00;
 }
 
 .vault-embed-path {
-  font-family: monospace;
-  font-size: 10px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
   color: rgba(255, 255, 255, 0.3);
   white-space: nowrap;
   overflow: hidden;
@@ -11546,8 +10762,8 @@ $vault-warning: #ffaa00;
   gap: 10px;
   width: 100%;
   padding: 8px 14px;
-  font-family: monospace;
-  font-size: 12px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
   color: $vault-text;
   background: none;
   border: none;
@@ -11661,8 +10877,8 @@ $vault-warning: #ffaa00;
 }
 
 .vault-image-zoom-label {
-  font-family: monospace;
-  font-size: 11px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
   color: rgba(255, 255, 255, 0.5);
   min-width: 40px;
   text-align: center;
@@ -11718,8 +10934,8 @@ $vault-warning: #ffaa00;
   flex: 1;
 
   :deep(.q-field__control) {
-    font-family: monospace;
-    font-size: 12px;
+    font-family: var(--font-mono);
+    font-size: var(--fs-sm);
     background: rgba(255, 255, 255, 0.03) !important;
     border: 1px solid $vault-border !important;
     border-radius: 0 !important;
@@ -11780,7 +10996,7 @@ $vault-warning: #ffaa00;
   transition:
     border-color 0.12s,
     transform 0.12s;
-  border-radius: 2px;
+  border-radius: 0;
 
   &:hover {
     border-color: $vault-accent;
@@ -11838,10 +11054,10 @@ $vault-warning: #ffaa00;
 }
 
 .vault-emoji-title {
-  font-family: monospace;
-  font-size: 11px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
   font-weight: 700;
-  letter-spacing: 0.1em;
+  letter-spacing: var(--ls-label);
   color: $vault-muted;
 }
 
@@ -11861,7 +11077,7 @@ $vault-warning: #ffaa00;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 20px;
+  font-size: var(--fs-2xl);
   line-height: 1;
   background: none;
   border: 1px solid transparent;
@@ -11899,7 +11115,7 @@ $vault-warning: #ffaa00;
   );
   background-size: 200% 100%;
   animation: skeleton-loading 1.5s infinite;
-  border-radius: 2px;
+  border-radius: 0;
 }
 
 @keyframes skeleton-loading {
@@ -11914,8 +11130,8 @@ $vault-warning: #ffaa00;
 .vault-gif-empty {
   grid-column: 1 / -1;
   text-align: center;
-  font-family: monospace;
-  font-size: 11px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
   color: $vault-muted;
   padding: 24px;
 }
@@ -11927,188 +11143,18 @@ $vault-warning: #ffaa00;
 }
 
 /* ─── GROUP DISCOVER POPUP (was unstyled → white square) ─── */
-.group-discover-dialog .q-card,
-.group-discover-card {
-  background: $vault-surface; /* --dash-panel */
-  border: 1px solid $vault-border; /* --dash-border */
-  border-radius: 0; /* Mourn: square */
-  color: $vault-text;
-  min-width: 420px;
-  max-width: 92vw;
-}
-
-.group-discover-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 12px 16px;
-  border-bottom: 1px solid $vault-border;
-}
-
-.group-discover-head-actions {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.group-discover-title {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-family: monospace;
-  font-size: 14px;
-  font-weight: 600;
-  color: $vault-text;
-  letter-spacing: 0.05em;
-}
-
-.group-discover-search {
-  padding: 12px 16px 0;
-}
-
-:deep(.group-discover-search .q-field__control) {
-  background: $vault-card;
-  border-color: $vault-border;
-}
-
-:deep(.group-discover-search .q-field__control:hover) {
-  border-color: $vault-border-hi;
-}
-
-.group-discover-body {
-  padding: 0;
-  min-height: 280px;
-  max-height: 56vh;
-}
-
-.group-discover-empty {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  height: 100%;
-  min-height: 240px;
-  font-family: monospace;
-  font-size: 11px;
-  color: $vault-muted;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-}
-
-.group-discover-list {
-  display: flex;
-  flex-direction: column;
-}
-
-.group-discover-item {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 10px 16px;
-  border-bottom: 1px solid $vault-border;
-  transition: background 0.15s;
-}
-
-.group-discover-item:hover {
-  background: $vault-card;
-}
-
-.group-discover-avatar {
-  flex-shrink: 0;
-  border: 1px solid $vault-border;
-  border-radius: 0;
-}
-
-.group-discover-info {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.group-discover-name {
-  font-family: monospace;
-  font-size: 13px;
-  font-weight: 500;
-  color: $vault-text;
-}
-
-.group-discover-description {
-  color: #8a8a8a;
-  font-family: monospace;
-  font-size: 11px;
-  line-height: 1.35;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.group-discover-sub {
-  font-family: monospace;
-  font-size: 10px;
-  color: $vault-muted;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-}
-
-.group-discover-requested {
-  font-family: monospace;
-  font-size: 10px;
-  color: $vault-muted !important;
-}
 
 .vault-create-btn {
-  font-family: monospace;
-  font-size: 10px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
   font-weight: 600;
-  letter-spacing: 0.08em;
+  letter-spacing: var(--ls-label);
   color: $vault-accent !important;
   border: 1px solid $vault-accent-lo !important;
   border-radius: 0;
 }
 
 /* ─── CREATE SUITE POPUP ─── */
-.create-suite-dialog .q-card,
-.create-suite-card {
-  background: $vault-surface;
-  border: 1px solid $vault-border;
-  border-radius: 0;
-  color: $vault-text;
-  /* `min-width: 440px` on a 411px phone forced the card wider than the screen,
-     so the member list and the footer ran off the edge and the dialog read as
-     "huge". Size against the viewport instead, and let the card scroll rather
-     than clip when the stages stack up. */
-  width: min(560px, 96vw);
-  min-width: 0;
-  max-width: 96vw;
-  max-height: 92vh;
-  overflow-x: hidden;
-  overflow-y: auto;
-}
-
-.create-suite-stage {
-  padding: 0;
-  min-height: 320px;
-}
-
-.create-suite-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 12px 16px;
-  border-bottom: 1px solid $vault-border;
-}
-
-.create-suite-title {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-family: monospace;
-  font-size: 14px;
-  font-weight: 600;
-  color: $vault-text;
-  letter-spacing: 0.05em;
-}
 
 .create-suite-chips {
   display: flex;
@@ -12128,203 +11174,15 @@ $vault-warning: #ffaa00;
   border-radius: 0;
 }
 
-.create-suite-chip-avatar {
-  flex-shrink: 0;
-  border: 1px solid $vault-border;
-  border-radius: 0;
-}
-
-.create-suite-chip-name {
-  font-family: monospace;
-  font-size: 12px;
-  color: $vault-text;
-  max-width: 120px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.create-suite-chip-remove {
-  color: $vault-muted !important;
-}
-
-.create-suite-chip-remove:hover {
-  color: $vault-accent !important;
-}
-
-.create-suite-search {
-  padding: 12px 16px;
-}
-
-:deep(.create-suite-search .q-field__control) {
-  background: $vault-card;
-  border-color: $vault-border;
-}
-
-:deep(.create-suite-search .q-field__control:hover) {
-  border-color: $vault-border-hi;
-}
-
-.create-suite-list {
-  height: 46vh;
-  padding: 0 8px 8px;
-}
-
 /* Short phones (and any phone with the IME open) can't give the candidate list
    46vh without pushing the footer off the card. */
-@media (max-height: 700px) {
-  .create-suite-list {
-    height: 36vh;
-  }
-}
-
-.create-suite-cand {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 10px 8px;
-  border-bottom: 1px solid $vault-border;
-  transition: background 0.15s;
-}
-
-.create-suite-cand:hover {
-  background: $vault-card;
-}
-
-.create-suite-cand.is-added {
-  opacity: 0.55;
-}
-
-.create-suite-cand-avatar {
-  flex-shrink: 0;
-  border: 1px solid $vault-border;
-  border-radius: 0;
-}
-
-.create-suite-cand-info {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.create-suite-cand-name {
-  font-family: monospace;
-  font-size: 13px;
-  font-weight: 500;
-  color: $vault-text;
-}
-
-.create-suite-cand-handle {
-  font-family: monospace;
-  font-size: 10px;
-  color: $vault-muted;
-}
-
-.create-suite-cand-add {
-  color: $vault-muted !important;
-}
-
-.create-suite-cand-add:hover {
-  color: $vault-accent !important;
-}
-
-.create-suite-cand-added {
-  color: $vault-accent;
-}
-
-.create-suite-form {
-  padding: 16px;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
-.create-suite-field {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.create-suite-label {
-  font-family: monospace;
-  font-size: 11px;
-  color: $vault-muted;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-}
-
-:deep(.create-suite-field .q-field__control) {
-  background: $vault-card;
-  border-color: $vault-border;
-}
-
-:deep(.create-suite-field .q-field--focused .q-field__control) {
-  border-color: $vault-accent;
-}
-
-.create-suite-permissions-summary {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  border: 1px solid $vault-border;
-  background: $vault-card;
-  padding: 8px 10px;
-}
-
-.create-suite-perm-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  font-family: monospace;
-  font-size: 11px;
-  color: $vault-muted;
-  text-transform: lowercase;
-}
-
-.create-suite-perm-val {
-  color: $vault-text;
-  letter-spacing: 0.03em;
-}
-
-.create-suite-visibility {
-  border: 1px solid $vault-border;
-  border-radius: 0; /* Mourn: square */
-  font-family: monospace;
-
-  :deep(.q-btn-item) {
-    font-size: 11px;
-    letter-spacing: 0.08em;
-    color: $vault-muted;
-  }
-
-  :deep(.q-btn-item.bg-primary) {
-    color: #fff;
-    font-weight: 600;
-  }
-}
-
-.create-suite-hint {
-  font-family: monospace;
-  font-size: 9px;
-  color: $vault-muted;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  opacity: 0.7;
-}
-
-.create-suite-footer {
-  padding: 12px 16px;
-  border-top: 1px solid $vault-border;
-}
 
 .vault-gif-powered {
-  font-family: monospace;
-  font-size: 9px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
   color: rgba(255, 255, 255, 0.2);
-  text-transform: uppercase;
-  letter-spacing: 1px;
+  text-transform: lowercase;
+  letter-spacing: var(--ls-label);
 }
 
 .vault-slide-up-enter-active,
@@ -12356,8 +11214,8 @@ $vault-warning: #ffaa00;
   padding: 4px 8px;
   background: rgba(255, 255, 255, 0.02);
   border: 1px solid $vault-border;
-  font-family: monospace;
-  font-size: 10px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
   color: $vault-muted;
 }
 
@@ -12415,7 +11273,7 @@ $vault-warning: #ffaa00;
   margin-bottom: 6px;
   max-width: 320px;
   border: 1px solid $vault-border;
-  border-radius: 2px;
+  border-radius: 0;
   overflow: hidden;
   background: #000;
   line-height: 0;
@@ -12452,12 +11310,13 @@ $vault-warning: #ffaa00;
 .vault-blob-media-unavailable {
   flex-direction: column;
   gap: 6px;
-  color: #6b6b6b;
+  color: rgb(var(--m-textDim-rgb));
 }
 
 .vault-blob-unavailable-text {
-  font: 11px monospace;
-  color: #6b6b6b;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  color: rgb(var(--m-textDim-rgb));
 }
 
 .vault-audio-time--state {
@@ -12479,7 +11338,7 @@ $vault-warning: #ffaa00;
   color: $vault-text;
   background: rgba(0, 0, 0, 0.6);
   border: 1px solid rgba(255, 255, 255, 0.15);
-  border-radius: 2px;
+  border-radius: 0;
   cursor: pointer;
   opacity: 0;
   transition:
@@ -12509,7 +11368,7 @@ $vault-warning: #ffaa00;
   max-width: 320px;
   padding: 6px 10px;
   border: 1px solid $vault-border;
-  border-radius: 2px;
+  border-radius: 0;
   background: rgba(255, 255, 255, 0.03);
 }
 
@@ -12527,8 +11386,8 @@ $vault-warning: #ffaa00;
 
 .vault-blob-size {
   margin-left: 0;
-  font-family: monospace;
-  font-size: 10px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
   color: rgba(255, 255, 255, 0.35);
 }
 
@@ -12536,8 +11395,8 @@ $vault-warning: #ffaa00;
   display: inline-block;
   max-width: 200px;
   overflow: hidden;
-  font-family: monospace;
-  font-size: 12px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
   color: $vault-muted;
   white-space: nowrap;
   text-overflow: ellipsis;
@@ -12552,7 +11411,7 @@ $vault-warning: #ffaa00;
   max-width: 320px;
   padding: 8px 10px;
   border: 1px solid $vault-border;
-  border-radius: 2px;
+  border-radius: 0;
   background: rgba(255, 255, 255, 0.03);
 
   /* The <audio> element is the playback engine only — the visible controls are
@@ -12599,7 +11458,7 @@ $vault-warning: #ffaa00;
 .vault-audio-track {
   position: relative;
   height: 4px;
-  border-radius: 2px;
+  border-radius: 0;
   background: rgba(255, 255, 255, 0.14);
   cursor: pointer;
 
@@ -12614,7 +11473,7 @@ $vault-warning: #ffaa00;
 .vault-audio-fill {
   position: absolute;
   inset: 0 auto 0 0;
-  border-radius: 2px;
+  border-radius: 0;
   background: $vault-accent;
   transition: width 0.08s linear;
 }
@@ -12642,8 +11501,8 @@ $vault-warning: #ffaa00;
 .vault-audio-name {
   min-width: 0;
   overflow: hidden;
-  font-family: monospace;
-  font-size: 11px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
   color: $vault-muted;
   white-space: nowrap;
   text-overflow: ellipsis;
@@ -12651,8 +11510,8 @@ $vault-warning: #ffaa00;
 
 .vault-audio-time {
   flex-shrink: 0;
-  font-family: monospace;
-  font-size: 10px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
   color: rgba(255, 255, 255, 0.35);
 }
 
@@ -12675,9 +11534,9 @@ $vault-warning: #ffaa00;
   align-items: center;
   gap: 6px;
   padding: 4px 12px;
-  font-family: monospace;
-  font-size: 11px;
-  letter-spacing: 0.05em;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  letter-spacing: var(--ls-tight);
   color: $vault-text;
   background: $vault-accent-faint;
   border: 1px solid rgb(var(--m-accent-rgb, 255 0 0) / 0.2);
@@ -12706,8 +11565,8 @@ $vault-warning: #ffaa00;
   top: 72px;
   left: 16px;
   color: $vault-text;
-  font-family: monospace;
-  font-size: 13px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-md);
   background: rgba(0, 0, 0, 0.4);
   padding: 6px 10px;
   border-radius: 6px;
@@ -12764,23 +11623,23 @@ $vault-warning: #ffaa00;
   }
 
   :deep(h1) {
-    font-size: 18px;
+    font-size: var(--fs-xl);
   }
   :deep(h2) {
-    font-size: 16px;
+    font-size: var(--fs-xl);
   }
   :deep(h3) {
-    font-size: 14px;
+    font-size: var(--fs-lg);
   }
   :deep(h4) {
-    font-size: 13px;
+    font-size: var(--fs-md);
   }
   :deep(h5),
   :deep(h6) {
-    font-size: 12px;
+    font-size: var(--fs-sm);
     color: $vault-muted;
     font-weight: 600;
-    letter-spacing: 0.01em;
+    letter-spacing: var(--ls-tight);
   }
 
   :deep(strong) {
@@ -12796,11 +11655,11 @@ $vault-warning: #ffaa00;
   }
 
   :deep(code) {
-    font-family: 'Cascadia Code', 'Fira Code', monospace;
-    font-size: 12px;
+    font-family: var(--font-mono);
+    font-size: var(--fs-sm);
     background: rgba(255, 255, 255, 0.06);
     padding: 1px 5px;
-    border-radius: 2px;
+    border-radius: 0;
     color: #e8a0bf;
   }
 
@@ -12820,7 +11679,7 @@ $vault-warning: #ffaa00;
       color: #c8c8c8;
       display: block;
       white-space: pre;
-      font-size: 12px;
+      font-size: var(--fs-sm);
     }
   }
 
@@ -12862,7 +11721,7 @@ $vault-warning: #ffaa00;
   :deep(small),
   :deep(.vault-subtext) {
     display: block;
-    font-size: 10px;
+    font-size: var(--fs-xs);
     color: $vault-muted;
     line-height: 1.25;
     opacity: 0.82;
@@ -12882,7 +11741,7 @@ $vault-warning: #ffaa00;
 .suite-ctx-list {
   background: $vault-card;
   color: $vault-text;
-  font-family: monospace;
+  font-family: var(--font-mono);
   padding: 4px 0;
 }
 .suite-ctx-item {
@@ -12890,8 +11749,8 @@ $vault-warning: #ffaa00;
   align-items: center;
   gap: 10px;
   padding: 8px 14px;
-  font-size: 13px;
-  letter-spacing: 0.02em;
+  font-size: var(--fs-md);
+  letter-spacing: var(--ls-tight);
   cursor: pointer;
   user-select: none;
 }
@@ -12921,55 +11780,11 @@ $vault-warning: #ffaa00;
 }
 
 /* ── Invite-to-existing-group dialog ───────────────────────────── */
-.group-invite-card,
-.group-leave-card,
-.coms-settings-card {
-  background: $vault-card;
-  border: 1px solid $vault-border;
-  border-radius: 0;
-  color: $vault-text;
-  font-family: monospace;
-}
+
 /* Coms Settings dialog — force the dark $vault-* theme on every surface.
    Without these the q-card/q-separator/q-card-actions default to Quasar's
    light palette and render as a white blob (undefined --dash-* tokens in
    MessingPage's $vault-* scope). Mirrors the group-invite/leave-card styling. */
-.coms-settings-card :deep(.q-card__section),
-.coms-settings-card :deep(.q-card__actions) {
-  background: transparent;
-  color: $vault-text;
-}
-.coms-settings-card :deep(.q-separator) {
-  background: $vault-border;
-}
-.coms-settings-card .coms-settings-header-title {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 14px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  color: $vault-text;
-}
-.coms-settings-card .coms-settings-label {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-.coms-settings-card .coms-settings-label > span:first-child {
-  font-size: 13px;
-  color: $vault-text;
-}
-.coms-settings-card .coms-settings-desc {
-  font-size: 11px;
-  color: $vault-muted;
-}
-.coms-settings-card .coms-settings-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
 
 /* ⋮ Actions menu — force the dark $vault-* theme. Same class of bug as the
    Coms Settings popup: a q-menu portalled to <body> relies on the dashboard's
@@ -12980,11 +11795,11 @@ $vault-warning: #ffaa00;
   border: 1px solid $vault-border !important;
   border-radius: 0 !important;
   color: $vault-text;
-  font-family: monospace;
+  font-family: var(--font-mono);
 }
 .vault-action-menu :deep(.q-item) {
   color: $vault-text;
-  font-size: 12px;
+  font-size: var(--fs-sm);
   min-height: 32px;
 }
 .vault-action-menu :deep(.q-item__section),
@@ -12999,70 +11814,8 @@ $vault-warning: #ffaa00;
 .vault-action-menu :deep(.q-separator) {
   background: $vault-border;
 }
-.group-invite-results {
-  max-height: 280px;
-  margin-top: 8px;
-  overflow-y: auto;
-}
-.group-invite-user {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  width: 100%;
-  padding: 8px 10px;
-  border: 1px solid transparent;
-  border-radius: 0;
-  background: transparent;
-  color: inherit;
-  font-family: inherit;
-  text-align: left;
-  cursor: pointer;
-  transition:
-    border-color 0.15s,
-    background 0.15s;
-}
-.group-invite-user:hover {
-  background: $vault-surface;
-  border-color: $vault-border-hi;
-}
-.group-invite-user-name {
-  flex: 1;
-  min-width: 0;
-  font-size: 13px;
-  color: $vault-text;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.group-invite-user-handle {
-  font-size: 11px;
-  color: $vault-muted;
-}
-.group-invite-user-add {
-  font-size: 11px;
-  color: $vault-accent;
-  white-space: nowrap;
-}
 
 /* ── Leave-group confirm ───────────────────────────────────────── */
-.group-leave-title {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 14px;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  color: $vault-text;
-}
-.group-leave-title .q-icon {
-  color: $vault-danger;
-}
-.group-leave-body {
-  margin: 10px 0 0;
-  font-size: 12px;
-  color: $vault-muted;
-  line-height: 1.4;
-}
 
 .suite-right-actions {
   display: flex;
@@ -13088,8 +11841,11 @@ $vault-warning: #ffaa00;
   justify-content: space-between;
   padding: 6px 8px 4px;
   color: $vault-muted;
-  font: 700 9px/1.3 monospace;
-  letter-spacing: 0.12em;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: var(--ls-label);
 }
 .suite-panel-category-count {
   color: $vault-muted;
@@ -13120,20 +11876,25 @@ $vault-warning: #ffaa00;
 .suite-panel-member-name {
   overflow: hidden;
   color: $vault-text;
-  font: 600 12px monospace;
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  font-weight: 600;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 .suite-panel-member-handle {
   color: $vault-muted;
-  font: 10px monospace;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
 }
 .suite-role-badge {
   flex-shrink: 0;
   padding: 3px 6px;
   border: 1px solid $vault-border;
   color: $vault-muted;
-  font: 700 8px monospace;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  font-weight: 700;
 }
 .suite-role-badge--owner {
   border-color: rgb(var(--m-accent-rgb, 255 0 0) / 0.4);
@@ -13145,44 +11906,6 @@ $vault-warning: #ffaa00;
 }
 
 /* ---- Broadcast member-picker dialog ---- */
-.broadcast-members-card {
-  width: min(480px, 92vw);
-  max-width: 92vw;
-}
-.broadcast-members-scroll {
-  max-height: 60vh;
-  padding: 4px 8px;
-}
-.broadcast-member-actions {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  flex-shrink: 0;
-}
-.suite-role-badge--action {
-  cursor: pointer;
-  border-color: $vault-border;
-  color: $vault-muted;
-  text-transform: none;
-  line-height: 1;
-}
-.suite-role-badge--action:hover {
-  border-color: $vault-accent-strong;
-  color: $vault-accent;
-}
-.suite-role-badge--danger {
-  border-color: rgba(255, 0, 0, 0.4);
-  color: #ff5252;
-}
-.suite-role-badge--danger:hover {
-  background: rgba(255, 0, 0, 0.1);
-}
-.suite-panel-empty {
-  padding: 24px;
-  color: $vault-muted;
-  font: 12px monospace;
-  text-align: center;
-}
 
 /* Drop-to-send overlay — same visual language as the vault establishing box */
 .vault-drop-overlay {
@@ -13212,17 +11935,17 @@ $vault-warning: #ffaa00;
 }
 
 .vault-drop-title {
-  font-family: monospace;
-  font-size: 14px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-lg);
   font-weight: 700;
-  letter-spacing: 0.18em;
+  letter-spacing: var(--ls-wide);
   color: $vault-text;
 }
 
 .vault-drop-sub {
-  font-family: monospace;
-  font-size: 11px;
-  letter-spacing: 0.06em;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  letter-spacing: var(--ls-label);
   color: $vault-muted;
 }
 
@@ -13275,14 +11998,14 @@ $vault-warning: #ffaa00;
   .vault-picker-search :deep(.q-field__control) {
     min-height: 30px !important;
     padding: 0 10px !important;
-    border-radius: 15px !important;
+    border-radius: 0 !important;
     background: rgba(255, 255, 255, 0.06) !important;
   }
   .vault-picker-tabs {
     display: flex;
     gap: 2px;
     padding: 2px;
-    border-radius: 999px;
+    border-radius: 0;
     background: rgba(255, 255, 255, 0.06);
     flex: 0 0 auto;
   }
@@ -13290,15 +12013,15 @@ $vault-warning: #ffaa00;
     min-width: 40px;
     height: 26px;
     border: 0;
-    border-radius: 999px;
+    border-radius: 0;
     background: none;
     color: $vault-muted;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 10px;
+    font-size: var(--fs-xs);
     font-weight: 700;
-    letter-spacing: 0.06em;
+    letter-spacing: var(--ls-label);
   }
   .vault-picker-tab--active {
     background: $vault-accent;
@@ -13318,10 +12041,10 @@ $vault-warning: #ffaa00;
   .vault-picker-section {
     flex: 0 0 auto;
     padding: 4px 10px 2px;
-    font-family: monospace;
-    font-size: 10px;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
+    font-family: var(--font-mono);
+    font-size: var(--fs-xs);
+    letter-spacing: var(--ls-label);
+    text-transform: lowercase;
     color: $vault-muted;
   }
   .vault-picker-cats {
@@ -13336,9 +12059,9 @@ $vault-warning: #ffaa00;
   .vault-picker-cat {
     padding: 4px 8px;
     border: 0;
-    border-radius: 8px;
+    border-radius: 0;
     background: none;
-    font-size: 16px;
+    font-size: var(--fs-xl);
     line-height: 1;
     opacity: 0.55;
     cursor: pointer;
@@ -13347,5 +12070,43 @@ $vault-warning: #ffaa00;
     opacity: 1;
     background: rgb(var(--m-accent-rgb, 255 0 0) / 0.14);
   }
+}
+
+/* ── Popups ── */
+.vault-choices {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+
+  .m-btn {
+    justify-content: flex-start;
+  }
+}
+
+/* Fixed height so results loading in do not make the popup jump. */
+.vault-pick-list {
+  height: min(320px, 40vh);
+  overflow-y: auto;
+}
+
+.create-suite-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+}
+
+.create-suite-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  max-width: 100%;
+  min-height: var(--ctl-h-sm);
+  padding: 0 var(--sp-2);
+  border: 1px solid var(--dash-border-hover);
+  background: transparent;
+  color: var(--dash-text);
+  font: inherit;
+  font-size: var(--fs-sm);
+  cursor: pointer;
 }
 </style>

@@ -1,6 +1,6 @@
 :root {
   color-scheme: dark;
-  font-family: 'Courier New', Consolas, monospace;
+  font-family: 'IBM Plex Mono', 'Cascadia Mono', Consolas, monospace;
   background: rgb(var(--m-bg-rgb, 0 0 0));
   color: rgb(var(--m-text-rgb, 238 238 238));
 }

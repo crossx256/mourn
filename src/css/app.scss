@@ -1,5 +1,6 @@
 // app global css in SCSS form
-@import './login.scss';
+@import './system.scss';
+@import './auth.scss';
 @import './dashboard.scss';
 @import './messaging-shared.scss';
 
@@ -60,12 +61,12 @@ body {
   --dash-card: #101010;
 
   // Border colors (from uno.config.ts)
-  --dash-border: #1a1a1a;
-  --dash-border-hover: #2a2a2a;
+  --dash-border: rgb(var(--m-border-rgb));
+  --dash-border-hover: rgb(var(--m-borderStrong-rgb));
 
   // Text colors (from uno.config.ts)
   --dash-text: #eeeeee;
-  --dash-muted: #888888;
+  --dash-muted: rgb(var(--m-textMuted-rgb));
 
   // Status colors (from uno.config.ts)
   --dash-success: #00ff00;
@@ -79,8 +80,8 @@ body {
   --danger: #f85149;
   --panel: #0d0d0d;
   --card: #101010;
-  --muted: #888888;
-  --hellamuted: #666666;
+  --muted: rgb(var(--m-textMuted-rgb));
+  --hellamuted: rgb(var(--m-textDim-rgb));
 
   // Safe area defaults (web/mobile)
   --titlebar-height: 0px;
@@ -236,7 +237,7 @@ body,
   }
 }
 
-@import "./theme-tokens.scss";
+@import './theme-tokens.scss';
 
 /* Quasar portals (menus, selects, popups) render outside the page tree, so they
    never inherit the app's surface tokens and fell back to Quasar's white menu.
@@ -247,11 +248,11 @@ body,
   color: rgb(var(--m-text-rgb)) !important;
   border: 1px solid rgb(var(--m-borderStrong-rgb)) !important;
   border-radius: 0 !important;
-  font-family: monospace;
+  font-family: var(--font-mono);
 }
 .q-menu .q-item {
   color: rgb(var(--m-text-rgb)) !important;
-  font-family: monospace;
+  font-family: var(--font-mono);
 }
 .q-menu .q-item__label,
 .q-menu .q-item__section {

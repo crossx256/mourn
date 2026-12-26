@@ -371,7 +371,7 @@ onUnmounted(cleanup);
   justify-content: center;
   user-select: none;
   overflow: hidden;
-  font-family: 'Courier New', 'Consolas', monospace;
+  font-family: var(--font-mono);
 }
 
 /* Scanlines */

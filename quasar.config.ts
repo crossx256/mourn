@@ -58,7 +58,15 @@ export default defineConfig((ctx) => {
     ],
 
     // https://v2.quasar.dev/quasar-cli-vite/quasar-config-file#css
-    css: ['app.scss'],
+    // The app face is bundled so every platform renders the same metrics.
+    css: [
+      '~@fontsource/ibm-plex-mono/400.css',
+      '~@fontsource/ibm-plex-mono/400-italic.css',
+      '~@fontsource/ibm-plex-mono/500.css',
+      '~@fontsource/ibm-plex-mono/600.css',
+      '~@fontsource/ibm-plex-mono/700.css',
+      'app.scss',
+    ],
 
     // https://github.com/quasarframework/quasar/tree/dev/extras
     extras: [
@@ -68,9 +76,6 @@ export default defineConfig((ctx) => {
       // 'eva-icons',
       // 'themify',
       // 'line-awesome',
-      // 'roboto-font-latin-ext', // this or either 'roboto-font', NEVER both!
-
-      'roboto-font', // optional, you are not bound to it
       'material-icons', // optional, you are not bound to it
       'material-symbols-outlined', // nav icon set (sym_o_*)
     ],
@@ -361,6 +366,8 @@ export default defineConfig((ctx) => {
 
       // Quasar brand palette — keep all Quasar utilities aligned with the app theme.
       config: {
+        // One place for every toast, clear of the message box.
+        notify: { position: 'bottom-right' },
         brand: {
           primary: '#ff0000',
           secondary: '#bdbdbd',

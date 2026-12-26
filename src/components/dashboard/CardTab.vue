@@ -1,29 +1,5 @@
 <template>
   <div>
-    <!-- Tab Header -->
-    <div class="flex justify-between items-start mb-6 gap-4">
-      <div>
-        <div class="dash-back-inline">
-          <q-btn
-            v-if="$q?.screen?.lt?.md"
-            round
-            flat
-            icon="mdi-arrow-left"
-            to="/"
-            color="primary"
-            size="md"
-            dense
-            class="dash-back-btn"
-            aria-label="back to home"
-          />
-          <h1 class="text-xl text-primary m-0 tracking-wide lowercase font-bold leading-none">
-            card
-          </h1>
-        </div>
-        <p class="text-muted text-xs m-0">customize the profile card container</p>
-      </div>
-    </div>
-
     <!-- Card Visibility Section -->
     <q-card flat bordered dark class="dash-card mb-5" data-field="card-visibility">
       <q-card-section>
@@ -34,32 +10,28 @@
             <input type="checkbox" v-model="showProfileCard" />
             <div class="toggle-switch"></div>
             <div class="toggle-info">
-              <span class="toggle-label">show profile card</span>
-              <span class="toggle-desc">display the card container around your content</span>
+              <span class="toggle-label">profile card</span>
             </div>
           </label>
           <label class="toggle-item">
             <input type="checkbox" v-model="enableTiltEffect" />
             <div class="toggle-switch"></div>
             <div class="toggle-info">
-              <span class="toggle-label">3D tilt effect</span>
-              <span class="toggle-desc">card responds to mouse movement</span>
+              <span class="toggle-label">3d tilt</span>
             </div>
           </label>
           <label class="toggle-item">
             <input type="checkbox" v-model="showCard" />
             <div class="toggle-switch"></div>
             <div class="toggle-info">
-              <span class="toggle-label">show card background</span>
-              <span class="toggle-desc"></span>
+              <span class="toggle-label">background</span>
             </div>
           </label>
           <label class="toggle-item">
             <input type="checkbox" v-model="showCardBorders" />
             <div class="toggle-switch"></div>
             <div class="toggle-info">
-              <span class="toggle-label">show card borders</span>
-              <span class="toggle-desc"></span>
+              <span class="toggle-label">border</span>
             </div>
           </label>
         </div>
@@ -69,25 +41,15 @@
     <!-- Card Background Section -->
     <q-card v-if="showCard" flat bordered class="dash-card mb-5" data-field="card-background">
       <q-card-section>
-        <div class="dash-section-title">card background</div>
+        <div class="dash-section-title">background</div>
 
         <div class="grid grid-cols-2 gap-4 mb-4">
-          <div class="flex items-center gap-2">
-            <span class="text-xs text-muted">bg color:</span>
-            <q-input v-model="cardBackgroundColor" dark filled square dense class="flex-1">
-              <template #prepend>
-                <div class="w-4 h-4 rounded-sm" :style="{ background: cardBackgroundColor }"></div>
-              </template>
-              <template #append>
-                <q-icon name="mdi-eyedropper" class="cursor-pointer">
-                  <q-popup-proxy><q-color v-model="cardBackgroundColor" dark /></q-popup-proxy>
-                </q-icon>
-              </template>
-            </q-input>
-          </div>
+          <ColorField v-model="cardBackgroundColor" label="color" />
 
           <div>
-            <div class="text-xs text-muted mb-2">opacity: {{ cardOpacity }}</div>
+            <div class="m-label m-label--value">
+              opacity <span>{{ cardOpacity }}</span>
+            </div>
             <q-slider
               v-model="cardOpacity"
               :min="0"
@@ -102,7 +64,9 @@
         </div>
 
         <div>
-          <div class="text-xs text-muted mb-2">blur: {{ cardBlur }}px</div>
+          <div class="m-label m-label--value">
+            blur <span>{{ cardBlur }}px</span>
+          </div>
           <q-slider
             v-model="cardBlur"
             :min="0"
@@ -121,28 +85,13 @@
     <!-- Card Borders Section -->
     <q-card v-if="showCardBorders" flat bordered class="dash-card mb-5">
       <q-card-section>
-        <div class="dash-section-title">border style</div>
+        <div class="dash-section-title">border</div>
 
         <div class="grid grid-cols-2 gap-4 mb-4">
-          <div class="flex items-center gap-2">
-            <span class="text-xs text-muted">color:</span>
-            <q-input v-model="cardBorderColor" dark filled square dense class="flex-1">
-              <template #prepend>
-                <div
-                  class="w-4 h-4 rounded-sm"
-                  :style="{ background: cardBorderColor ?? '#ffffff' }"
-                ></div>
-              </template>
-              <template #append>
-                <q-icon name="mdi-eyedropper" class="cursor-pointer">
-                  <q-popup-proxy><q-color v-model="cardBorderColor" dark /></q-popup-proxy>
-                </q-icon>
-              </template>
-            </q-input>
-          </div>
+          <ColorField v-model="cardBorderColor" label="color" />
 
-          <div class="flex items-center gap-2">
-            <span class="text-xs text-muted">width:</span>
+          <div class="m-field">
+            <span class="m-label">width</span>
             <q-input
               v-model.number="cardBorderWidth"
               type="number"
@@ -150,7 +99,7 @@
               :max="10"
               suffix="px"
               dark
-              filled
+              outlined
               square
               dense
               class="flex-1"
@@ -159,7 +108,9 @@
         </div>
 
         <div class="mb-4">
-          <div class="text-xs text-muted mb-2">border radius: {{ cardBorderRadius }}px</div>
+          <div class="m-label m-label--value">
+            radius <span>{{ cardBorderRadius }}px</span>
+          </div>
           <q-slider
             v-model="cardBorderRadius"
             :min="0"
@@ -172,8 +123,8 @@
           />
         </div>
 
-        <div class="mb-4">
-          <label class="text-xs text-muted mb-1 block"> border style </label>
+        <div class="m-field mb-4">
+          <span class="m-label">style</span>
           <select v-model="cardBorderStyle" class="mourn-select w-full">
             <option value="solid">solid</option>
             <option value="dashed">dashed</option>
@@ -191,77 +142,69 @@
         </div>
 
         <!-- Gradient CSS input (only for gradient border style) -->
-        <q-input
-          v-if="cardBorderStyle === 'gradient'"
-          v-model="cardBorderGradient"
-          placeholder="linear-gradient(45deg, #ff0000, #00ff00)"
-          dark
-          filled
-          square
-          dense
-          class="mb-4 dashboard-no-label-field"
-        />
+        <div v-if="cardBorderStyle === 'gradient'" class="m-field mb-4">
+          <span class="m-label">gradient</span>
+          <q-input
+            v-model="cardBorderGradient"
+            placeholder="linear-gradient(45deg, #ff0000, #00ff00)"
+            dark
+            outlined
+            square
+            dense
+            class="mb-4 dashboard-no-label-field"
+          />
+        </div>
       </q-card-section>
     </q-card>
 
     <!-- Card Shadow Section -->
     <q-card flat bordered dark class="dash-card mb-5">
       <q-card-section>
-        <div class="dash-section-title">card shadow</div>
+        <div class="dash-section-title">shadow</div>
 
         <label class="toggle-item compact mb-4">
           <input type="checkbox" v-model="cardShadowEnabled" />
           <div class="toggle-switch"></div>
           <div class="toggle-info">
             <span class="toggle-label">enable shadow</span>
-            <span class="toggle-desc"></span>
           </div>
         </label>
 
         <div v-if="cardShadowEnabled" class="space-y-4">
-          <div class="grid grid-cols-4 gap-3">
-            <div class="flex items-center gap-2 col-span-1">
-              <span class="text-xs text-muted">color:</span>
-              <q-input v-model="cardShadowColor" dark filled square dense class="flex-1">
-                <template #append>
-                  <q-icon name="mdi-eyedropper" class="cursor-pointer">
-                    <q-popup-proxy><q-color v-model="cardShadowColor" dark /></q-popup-proxy>
-                  </q-icon>
-                </template>
-              </q-input>
-            </div>
-            <div class="flex items-center gap-2">
-              <span class="text-xs text-muted">X offset:</span>
+          <div class="grid grid-cols-2 gap-4">
+            <ColorField v-model="cardShadowColor" label="color" />
+            <div class="m-field">
+              <span class="m-label">X offset</span>
               <q-input
                 v-model.number="cardShadowX"
                 type="number"
                 dark
-                filled
+                outlined
                 square
                 dense
                 class="flex-1"
               />
             </div>
-            <div class="flex items-center gap-2">
-              <span class="text-xs text-muted">Y offset:</span>
+            <div class="m-field">
+              <span class="m-label">Y offset</span>
               <q-input
                 v-model.number="cardShadowY"
                 type="number"
                 dark
-                filled
+                outlined
                 square
                 dense
                 class="flex-1"
               />
             </div>
-            <div class="flex items-center gap-2">
-              <span class="text-xs text-muted">blur:</span>
+            <div class="m-field">
+              <span class="m-label">blur</span>
               <q-input
                 v-model.number="cardShadowBlur"
                 type="number"
                 :min="0"
                 dark
-                filled
+                outlined
                 square
                 dense
                 class="flex-1"
@@ -270,7 +213,9 @@
           </div>
 
           <div>
-            <div class="text-xs text-muted mb-2">spread: {{ cardShadowSpread }}px</div>
+            <div class="m-label m-label--value">
+              spread <span>{{ cardShadowSpread }}px</span>
+            </div>
             <q-slider
               v-model="cardShadowSpread"
               :min="-20"
@@ -291,41 +236,53 @@
         <div class="dash-section-title">size & position</div>
 
         <div class="grid grid-cols-2 gap-4 mb-4">
-          <q-input
-            v-model="cardWidth"
-            placeholder="auto, 400px, 80%"
-            dark
-            filled
-            square
-            class="dashboard-no-label-field"
-          />
-          <q-input
-            v-model="cardMaxWidth"
-            placeholder="500px, 90vw"
-            dark
-            filled
-            square
-            class="dashboard-no-label-field"
-          />
+          <div class="m-field">
+            <span class="m-label">width</span>
+            <q-input
+              v-model="cardWidth"
+              placeholder="auto, 400px, 80%"
+              dark
+              outlined
+              square
+              class="dashboard-no-label-field"
+            />
+          </div>
+          <div class="m-field">
+            <span class="m-label">max width</span>
+            <q-input
+              v-model="cardMaxWidth"
+              placeholder="500px, 90vw"
+              dark
+              outlined
+              square
+              class="dashboard-no-label-field"
+            />
+          </div>
         </div>
 
         <div class="grid grid-cols-2 gap-4">
-          <q-input
-            v-model="cardPadding"
-            placeholder="20px, 2rem"
-            dark
-            filled
-            square
-            class="dashboard-no-label-field"
-          />
-          <q-input
-            v-model="cardMargin"
-            placeholder="0 auto, 20px"
-            dark
-            filled
-            square
-            class="dashboard-no-label-field"
-          />
+          <div class="m-field">
+            <span class="m-label">padding</span>
+            <q-input
+              v-model="cardPadding"
+              placeholder="20px, 2rem"
+              dark
+              outlined
+              square
+              class="dashboard-no-label-field"
+            />
+          </div>
+          <div class="m-field">
+            <span class="m-label">margin</span>
+            <q-input
+              v-model="cardMargin"
+              placeholder="0 auto, 20px"
+              dark
+              outlined
+              square
+              class="dashboard-no-label-field"
+            />
+          </div>
         </div>
       </q-card-section>
     </q-card>
@@ -333,34 +290,21 @@
     <!-- Inner Element Borders Section -->
     <q-card flat bordered dark class="dash-card mb-5">
       <q-card-section>
-        <div class="dash-section-title">inner element borders</div>
+        <div class="dash-section-title">inner borders</div>
 
         <label class="toggle-item compact mb-4">
           <input type="checkbox" v-model="showBorders" />
           <div class="toggle-switch"></div>
           <div class="toggle-info">
-            <span class="toggle-label">show inner borders</span>
-            <span class="toggle-desc">borders on stats, bio box, etc.</span>
+            <span class="toggle-label">borders on stats and bio</span>
           </div>
         </label>
 
         <div v-if="showBorders" class="space-y-4">
-          <div class="flex items-center gap-2">
-            <span class="text-xs text-muted">color:</span>
-            <q-input v-model="borderColor" dark filled square dense class="w-40">
-              <template #prepend>
-                <div class="w-4 h-4 rounded-sm" :style="{ background: borderColor }"></div>
-              </template>
-              <template #append>
-                <q-icon name="mdi-eyedropper" class="cursor-pointer">
-                  <q-popup-proxy><q-color v-model="borderColor" dark /></q-popup-proxy>
-                </q-icon>
-              </template>
-            </q-input>
-          </div>
+          <ColorField v-model="borderColor" label="color" />
 
-          <div>
-            <label class="text-xs text-muted mb-1 block">radius</label>
+          <div class="m-field">
+            <span class="m-label">radius</span>
             <select v-model="borderRadius" class="mourn-select w-full">
               <option value="0px">sharp</option>
               <option value="8px">small (8px)</option>
@@ -368,8 +312,8 @@
             </select>
           </div>
 
-          <div>
-            <label class="text-xs text-muted mb-1 block"> style </label>
+          <div class="m-field">
+            <span class="m-label">style</span>
             <select v-model="borderStyle" class="mourn-select w-full">
               <option value="solid">solid</option>
               <option value="glow">glow</option>
@@ -377,23 +321,24 @@
             </select>
           </div>
 
-          <q-input
-            v-if="borderStyle === 'gradient'"
-            v-model="borderGradient"
-            placeholder="linear-gradient(45deg, #ff0000, #00ff00)"
-            dark
-            filled
-            square
-            dense
-            class="dashboard-no-label-field"
-          />
+          <div v-if="borderStyle === 'gradient'" class="m-field">
+            <span class="m-label">gradient</span>
+            <q-input
+              v-model="borderGradient"
+              placeholder="linear-gradient(45deg, #ff0000, #00ff00)"
+              dark
+              outlined
+              square
+              dense
+              class="dashboard-no-label-field"
+            />
+          </div>
 
           <label class="toggle-item compact">
             <input type="checkbox" v-model="profilePictureBorder" />
             <div class="toggle-switch"></div>
             <div class="toggle-info">
               <span class="toggle-label">profile picture border</span>
-              <span class="toggle-desc"></span>
             </div>
           </label>
         </div>
@@ -412,7 +357,7 @@
               <div class="layout-icon"></div>
               <div v-if="opt.value !== 'minimal'" class="layout-lines"></div>
             </div>
-            <span class="text-[10px] text-muted">{{ opt.label }}</span>
+            <span class="text-2xs text-muted">{{ opt.label }}</span>
           </label>
         </div>
       </q-card-section>
@@ -424,16 +369,16 @@
         <div class="dash-section-title">stats</div>
 
         <div class="grid grid-cols-2 gap-4">
-          <div>
-            <label class="text-xs text-muted mb-1 block">position</label>
+          <div class="m-field">
+            <span class="m-label">position</span>
             <select v-model="statsPosition" class="mourn-select w-full">
               <option value="default">default</option>
               <option value="top">top</option>
               <option value="bottom">bottom</option>
             </select>
           </div>
-          <div>
-            <label class="text-xs text-muted mb-1 block">size</label>
+          <div class="m-field">
+            <span class="m-label">size</span>
             <select v-model="statsSize" class="mourn-select w-full">
               <option value="normal">normal</option>
               <option value="small">small</option>
@@ -447,34 +392,23 @@
     <!-- Card Glow Effect -->
     <q-card flat bordered class="dash-card mb-5">
       <q-card-section>
-        <div class="dash-section-title">glow effect</div>
+        <div class="dash-section-title">glow</div>
 
         <label class="toggle-item compact mb-4">
           <input type="checkbox" v-model="cardGlowEnabled" />
           <div class="toggle-switch"></div>
           <div class="toggle-info">
             <span class="toggle-label">enable glow</span>
-            <span class="toggle-desc"></span>
           </div>
         </label>
 
         <div v-if="cardGlowEnabled" class="grid grid-cols-2 gap-4">
-          <div class="flex items-center gap-2">
-            <span class="text-xs text-muted">color:</span>
-            <q-input v-model="cardGlowColor" dark filled square dense class="flex-1">
-              <template #prepend>
-                <div class="w-4 h-4 rounded-sm" :style="{ background: cardGlowColor }"></div>
-              </template>
-              <template #append>
-                <q-icon name="mdi-eyedropper" class="cursor-pointer">
-                  <q-popup-proxy><q-color v-model="cardGlowColor" dark /></q-popup-proxy>
-                </q-icon>
-              </template>
-            </q-input>
-          </div>
+          <ColorField v-model="cardGlowColor" label="color" />
 
           <div>
-            <div class="text-xs text-muted mb-2">intensity: {{ cardGlowIntensity }}px</div>
+            <div class="m-label m-label--value">
+              intensity <span>{{ cardGlowIntensity }}px</span>
+            </div>
             <q-slider
               v-model="cardGlowIntensity"
               :min="0"
@@ -492,11 +426,10 @@
 </template>
 
 <script setup lang="ts">
+import ColorField from './ColorField.vue';
 import { computed } from 'vue';
-import { useQuasar } from 'quasar';
 import { useDashboardStore } from 'src/stores/dashboard';
 
-const $q = useQuasar();
 const dashboardStore = useDashboardStore();
 // Options
 const layoutOptions = [

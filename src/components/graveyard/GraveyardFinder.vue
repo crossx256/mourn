@@ -13,7 +13,12 @@
     </button>
 
     <!-- ── Search ── -->
-    <div class="finder-search" @focusin="focused = true" @focusout="onFocusOut" @keydown.esc="focused = false">
+    <div
+      class="finder-search"
+      @focusin="focused = true"
+      @focusout="onFocusOut"
+      @keydown.esc="focused = false"
+    >
       <input
         ref="searchInput"
         v-model="query"
@@ -23,13 +28,17 @@
         placeholder="search alias / #id"
         :maxlength="60"
         @focus="focused = true"
-
         @keydown.enter.prevent="onEnter"
-
       />
       <!-- Results dropdown -->
       <div v-if="focused && results.length > 0" class="finder-results">
-        <button type="button" v-for="r in results" :key="r.id" class="finder-result" @click="goTo(r)">
+        <button
+          type="button"
+          v-for="r in results"
+          :key="r.id"
+          class="finder-result"
+          @click="goTo(r)"
+        >
           <span class="finder-result-serial">#{{ padSerial(r.serialId) }}</span>
           <span class="finder-result-alias">{{ r.alias }}</span>
         </button>
@@ -131,7 +140,7 @@ defineExpose({ openSearch });
   width: 220px;
   pointer-events: auto;
   color: var(--dash-text);
-  font-family: 'Courier New', Consolas, monospace;
+  font-family: var(--font-mono);
 }
 
 // ── Random Trip button (crimson, square, terminal feel) ──
@@ -141,8 +150,8 @@ defineExpose({ openSearch });
   color: var(--primary);
   padding: 10px 16px;
   text-transform: uppercase;
-  letter-spacing: 0.25em;
-  font-size: 12px;
+  letter-spacing: var(--ls-wide);
+  font-size: var(--fs-sm);
   font-family: inherit;
   font-weight: 300;
   cursor: pointer;
@@ -178,8 +187,8 @@ defineExpose({ openSearch });
   color: var(--dash-text);
   padding: 10px 12px;
   font-family: inherit;
-  font-size: 12px;
-  letter-spacing: 0.05em;
+  font-size: var(--fs-sm);
+  letter-spacing: var(--ls-tight);
   border-radius: 0;
   outline: none;
   transition: border-color 0.2s;
@@ -187,8 +196,8 @@ defineExpose({ openSearch });
   &::placeholder {
     color: var(--dash-muted);
     text-transform: uppercase;
-    letter-spacing: 0.2em;
-    font-size: 10px;
+    letter-spacing: var(--ls-wide);
+    font-size: var(--fs-xs);
   }
 
   &:focus {
@@ -219,7 +228,7 @@ defineExpose({ openSearch });
   color: var(--dash-text);
   padding: 8px 12px;
   font-family: inherit;
-  font-size: 12px;
+  font-size: var(--fs-sm);
   cursor: pointer;
   text-align: left;
   transition: background 0.15s;
@@ -240,7 +249,7 @@ defineExpose({ openSearch });
 
 .finder-result-serial {
   color: var(--primary);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   flex-shrink: 0;
 }
 
@@ -259,10 +268,10 @@ defineExpose({ openSearch });
   background: var(--dash-card);
   border: 1px solid var(--dash-border);
   color: var(--dash-muted);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   padding: 10px 12px;
   text-transform: uppercase;
-  letter-spacing: 0.2em;
+  letter-spacing: var(--ls-wide);
   z-index: 30;
 }
 </style>

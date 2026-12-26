@@ -387,7 +387,7 @@ onUnmounted(() => {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-family: 'Courier New', 'Consolas', monospace;
+  font-family: var(--font-mono);
   overflow: hidden;
 }
 
@@ -586,7 +586,12 @@ onUnmounted(() => {
   left: -40%;
   width: 40%;
   height: 100%;
-  background: linear-gradient(90deg, transparent, rgb(var(--m-accent-rgb, 255 0 0) / 0.6), transparent);
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgb(var(--m-accent-rgb, 255 0 0) / 0.6),
+    transparent
+  );
   animation: sweep 4s ease-in-out infinite;
 }
 

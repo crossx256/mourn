@@ -1,44 +1,33 @@
 <template>
-  <section class="dash-panel-section">
+  <section>
     <div class="flex items-center justify-between mb-4 gap-2 flex-wrap">
-      <div>
-        <div class="font-mono text-xs text-muted">
-          total lineage: <span class="text-primary">{{ totalSouls }}</span> souls
-        </div>
-        <p class="text-xs text-dash-muted">account-scoped invitation lineage.</p>
-      </div>
+      <span class="m-hint">{{ totalSouls }} invited</span>
       <div class="flex items-center gap-2">
         <q-input
           v-model="searchQuery"
           dense
           outlined
-          placeholder="search user..."
-          input-class="text-dash-text"
-          class="w-40"
+          square
+          placeholder="search user"
+          aria-label="search user"
+          class="tree-search"
           @keyup.enter="highlightSearch"
           clearable
           @clear="clearSearch"
         >
           <template #prepend>
-            <q-icon name="mdi-magnify" size="xs" class="text-dash-muted" />
+            <q-icon name="mdi-magnify" size="18px" />
           </template>
         </q-input>
-        <q-btn
-          unelevated
-          class="bg-dash-card text-dash-text border border-solid border-dash-border"
-          icon="mdi-refresh"
-          label="refresh"
-          :loading="lineageLoading"
-          @click="fetchLineage"
-        />
+        <button type="button" class="m-btn" :disabled="lineageLoading" @click="fetchLineage">
+          refresh
+        </button>
       </div>
     </div>
 
-    <div v-if="lineageLoading" class="text-dash-muted text-sm">tracing lineage...</div>
+    <div v-if="lineageLoading" class="m-empty">loading…</div>
 
-    <div v-else-if="nodesRaw.length === 0" class="text-dash-muted text-sm py-8 text-center">
-      your lineage has not yet begun. share a code to plant the first seed.
-    </div>
+    <div v-else-if="nodesRaw.length === 0" class="m-empty">nobody invited yet</div>
 
     <div
       v-else
@@ -100,9 +89,8 @@
               <text
                 y="-10"
                 text-anchor="middle"
-                :fill="node.highlighted ? 'var(--primary)' : '#555'"
-                font-size="9"
-                font-family="monospace"
+                :fill="node.highlighted ? 'var(--primary)' : 'var(--dash-muted)'"
+                font-size="11"
               >
                 {{ node.username }}
               </text>
@@ -110,9 +98,8 @@
                 v-if="node.childCount > 0"
                 y="16"
                 text-anchor="middle"
-                fill="#333"
-                font-size="8"
-                font-family="monospace"
+                fill="var(--dash-muted)"
+                font-size="10"
               >
                 {{ node.childCount }}
               </text>
@@ -122,9 +109,7 @@
       </svg>
 
       <div class="absolute bottom-3 right-3 z-20 flex flex-col gap-2 items-end">
-        <div
-          class="flex flex-col gap-2 bg-dash-card border border-dash-border rounded-lg p-2 shadow-lg"
-        >
+        <div class="flex flex-col gap-2 bg-dash-card border border-dash-border p-2 shadow-lg">
           <q-btn
             dense
             icon="mdi-magnify-plus-outline"
@@ -160,7 +145,10 @@
       </div>
     </div>
 
-    <div class="flex items-center gap-4 mt-3 text-[10px] text-dash-muted font-mono">
+    <div
+      v-if="nodesRaw.length"
+      class="flex items-center gap-4 mt-3 text-xs text-dash-muted font-mono"
+    >
       <div class="flex items-center gap-1">
         <span class="inline-block w-2 h-2 rounded-full bg-[#eeeeee]"></span>
         <span>active</span>
@@ -533,5 +521,8 @@ onMounted(async () => {
 
 .cursor-pointer {
   cursor: pointer;
+}
+.tree-search {
+  width: 200px;
 }
 </style>

@@ -14,21 +14,21 @@
     >
       <template v-if="mediaUrl">
         <button class="vault-ctx-item" type="button" @click="$emit('open-media', mediaUrl)">
-          <q-icon name="mdi-open-in-new" size="14px" /> Open Link
+          <q-icon name="mdi-open-in-new" size="14px" /> open link
         </button>
         <button class="vault-ctx-item" type="button" @click="$emit('copy-media-link', mediaUrl)">
-          <q-icon name="mdi-link" size="14px" /> Copy Link
+          <q-icon name="mdi-link" size="14px" /> copy link
         </button>
         <template v-if="mediaType === 'image'">
           <button class="vault-ctx-item" type="button" @click="$emit('copy-image', mediaUrl)">
-            <q-icon name="mdi-image-outline" size="14px" /> Copy Image
+            <q-icon name="mdi-image-outline" size="14px" /> copy image
           </button>
           <button
             class="vault-ctx-item"
             type="button"
             @click="$emit('save-media', mediaUrl, 'image')"
           >
-            <q-icon name="mdi-download" size="14px" /> Save Image
+            <q-icon name="mdi-download" size="14px" /> save image
           </button>
         </template>
         <button
@@ -37,7 +37,7 @@
           type="button"
           @click="$emit('save-media', mediaUrl, 'video')"
         >
-          <q-icon name="mdi-download" size="14px" /> Save Video
+          <q-icon name="mdi-download" size="14px" /> save video
         </button>
       </template>
 
@@ -73,10 +73,10 @@
           type="button"
           @click="$emit('reply', message.id)"
         >
-          <q-icon name="mdi-reply" size="14px" /> Reply
+          <q-icon name="mdi-reply" size="14px" /> reply
         </button>
         <button class="vault-ctx-item" type="button" @click="$emit('copy-text', message.id)">
-          <q-icon name="mdi-content-copy" size="14px" /> Copy Text
+          <q-icon name="mdi-content-copy" size="14px" /> copy text
         </button>
         <div class="vault-ctx-sep" />
         <button
@@ -84,7 +84,7 @@
           type="button"
           @click="$emit('report', message.id)"
         >
-          <q-icon name="mdi-alert-octagon-outline" size="14px" /> Report
+          <q-icon name="mdi-alert-octagon-outline" size="14px" /> report
         </button>
         <div class="vault-ctx-sep" />
         <button
@@ -101,12 +101,12 @@
           type="button"
           @click="$emit('delete-for-everyone', message.id)"
         >
-          <q-icon name="mdi-delete" size="14px" /> Delete (for everyone)
+          <q-icon name="mdi-delete" size="14px" /> delete (for everyone)
         </button>
         <template v-if="showRefresh">
           <div class="vault-ctx-sep" />
           <button class="vault-ctx-item" type="button" @click="$emit('refresh')">
-            <q-icon name="mdi-refresh" size="14px" /> Refresh
+            <q-icon name="mdi-refresh" size="14px" /> refresh
           </button>
         </template>
       </template>
@@ -191,7 +191,7 @@ defineEmits<{
   align-items: center;
   justify-content: center;
   border: 0;
-  border-radius: 4px;
+  border-radius: 0;
   background: none;
   cursor: pointer;
   transition: background 0.1s;
@@ -219,7 +219,8 @@ defineEmits<{
   border: 0;
   background: none;
   color: rgb(var(--m-text-rgb));
-  font: 12px monospace;
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
   cursor: pointer;
   transition: background 0.1s;
 }

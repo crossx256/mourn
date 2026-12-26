@@ -1,82 +1,56 @@
 <template>
-  <q-page class="download-page min-h-screen bg-dark p-4 overflow-x-hidden">
-    <div class="download-page-shell mx-auto flex w-full max-w-5xl flex-col items-center">
-      <div class="hero text-center mt-8 mb-8 max-w-full">
-        <h1 class="text-3xl md:text-5xl font-mono font-bold text-primary mb-2 tracking-widest">
-          Get MOURN for Desktop
-        </h1>
-        <p class="text-secondary font-mono text-base md:text-lg opacity-80">
-          Secure. Minimal. Yours.
-        </p>
-        <p class="mt-2 font-mono text-sm text-primary tracking-[0.2em] lowercase">
-          {{ appVersion }}
-        </p>
-      </div>
+  <q-page>
+    <div class="m-page">
+      <PageHeader title="download">
+        <span class="download-version">{{ appVersion }}</span>
+      </PageHeader>
 
-      <div class="download-cards flex flex-col md:flex-row gap-6 mb-10 w-full max-w-full min-w-0">
+      <div class="download-cards">
         <DownloadCard
           v-for="option in downloadOptions"
           :key="option.os"
-          :os="option.os"
           :label="option.label"
           :file="option.file"
           :highlight="option.os === detectedOS"
-          :badge="option.os === detectedOS ? 'Auto-detected' : ''"
           :icon="option.icon"
         />
       </div>
 
-      <div class="security-verification w-full max-w-3xl bg-dark rounded-lg p-6 mb-8">
-        <h2 class="font-mono text-lg text-primary mb-4 tracking-widest">Security Verification</h2>
+      <section class="m-card download-verify">
+        <h2 class="m-section-title">verify your download</h2>
+        <p class="m-prose">
+          Compare the hash with <code>sha256sum</code> on Linux or
+          <code>certutil -hashfile</code> on Windows.
+        </p>
         <q-table
           :rows="checksums"
           :columns="columns"
           row-key="filename"
           flat
-          class="checksum-table font-mono text-xs bg-transparent text-secondary"
+          class="checksum-table"
           hide-bottom
           :loading="isLoadingChecksums"
-          :card-style="{ backgroundColor: 'transparent', color: 'var(--q-secondary)' }"
-          :table-header-style="{ color: 'var(--q-primary)' }"
         >
           <template #body-cell-hash="props">
             <q-td :props="props">
-              <span class="font-mono select-all text-white">{{ props.row.hash }}</span>
+              <span class="checksum-hash">{{ props.row.hash }}</span>
             </q-td>
           </template>
         </q-table>
 
-        <p class="mt-4 font-mono text-xs leading-6 text-secondary opacity-90">
-          After downloading, compare the SHA-256 hash shown above with a local hash of the file. On
-          Linux, use <span class="text-white">sha256sum</span>; on Windows, use
-          <span class="text-white">certutil -hashfile</span>.
-        </p>
-
-        <div v-if="androidSigner" class="android-signer mt-6 font-mono text-xs leading-6 text-secondary">
-          <p class="text-primary tracking-widest mb-1">Android signing certificate</p>
-          <p class="opacity-90">
-            The Android APK is signed with the Mourn release key. An APK signed with any other key
-            cannot install over, or update, an existing install, so a matching fingerprint is what
-            proves the download will update in place. Verify it with
-            <span class="text-white">{{ androidSigner.verifyCommand }}</span>.
+        <div v-if="androidSigner" class="android-signer">
+          <h2 class="m-section-title">android signing certificate</h2>
+          <p class="m-prose">
+            An APK signed with any other key is not ours. Verify it with
+            <code>{{ androidSigner.verifyCommand }}</code
+            >.
           </p>
-          <p class="mt-2 break-all">
-            SHA-256: <span class="text-white select-all">{{ androidSigner.certificateSha256 }}</span>
-          </p>
-          <p class="opacity-80">
+          <p class="checksum-hash">{{ androidSigner.certificateSha256 }}</p>
+          <p class="m-prose">
             {{ androidSigner.certificateSubject }} · {{ androidSigner.keyAlgorithm }}
           </p>
         </div>
-      </div>
-
-      <q-btn
-        round
-        flat
-        icon="mdi-arrow-left"
-        to="/"
-        class="absolute left-4 top-4 text-primary z-10"
-        aria-label="back to home"
-      />
+      </section>
     </div>
   </q-page>
 </template>
@@ -84,6 +58,7 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue';
 import { Platform } from 'quasar';
+import PageHeader from 'src/components/PageHeader.vue';
 import DownloadCard from 'components/DownloadCard.vue';
 import { api, resolveApiUrl } from 'boot/axios';
 import appPackage from '../../package.json';
@@ -215,55 +190,51 @@ async function loadChecksums() {
 </script>
 
 <style scoped>
-.download-page {
-  background: var(--q-dark);
+.download-version {
+  color: var(--dash-muted);
+  font-size: var(--fs-sm);
 }
-.download-page-shell {
-  min-height: calc(100vh - 2rem);
-  position: relative;
-}
-.hero h1 {
-  letter-spacing: 0.15em;
-}
+
 .download-cards {
-  width: 100%;
-  justify-content: center;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: var(--sp-3);
+  margin-bottom: var(--sp-4);
 }
-.security-verification {
-  border: 1px solid color-mix(in srgb, var(--q-primary) 30%, transparent);
+
+.download-verify p {
+  margin: 0 0 var(--sp-4);
 }
+
+.download-verify code {
+  color: var(--dash-text);
+}
+
 .checksum-table {
-  background: transparent !important;
+  background: transparent;
+}
+
+.checksum-table :deep(:is(th, td)) {
+  padding: var(--sp-3) var(--sp-3) var(--sp-3) 0;
+  border-color: var(--dash-border);
+  font-size: var(--fs-sm);
 }
 
 .checksum-table :deep(th) {
-  color: var(--q-primary);
-  font-weight: bold;
+  color: var(--dash-muted);
+  font-weight: 500;
+  text-transform: lowercase;
 }
 
-.checksum-table :deep(td) {
-  border-color: color-mix(in srgb, var(--q-primary) 20%, transparent);
+.checksum-hash {
+  color: var(--dash-text);
+  font-size: var(--fs-sm);
+  overflow-wrap: anywhere;
+  user-select: all;
+  white-space: normal;
 }
 
-.download-page :deep(.download-card) {
-  width: 100%;
-  max-width: 320px;
-  min-width: 0;
-}
-
-.download-page :deep(.q-table__container) {
-  max-width: 100%;
-  overflow-x: auto;
-}
-
-@media (max-width: 767px) {
-  .download-page-shell {
-    min-height: calc(100vh - 2rem);
-  }
-
-  .security-verification {
-    padding: 1rem;
-  }
+.android-signer {
+  margin-top: var(--sp-5);
 }
 </style>

@@ -5,7 +5,7 @@
          ═══════════════════════════════════════════════════════════════════ -->
     <q-header
       v-if="isDesktop"
-      class="header bg-black text-white decoration-none px-[1rem] py-[0.6rem]"
+      class="header header--desktop"
       :class="{ 'header--tauri-safe': isTauri }"
     >
       <q-toolbar class="relative items-center min-h-0 py-0">
@@ -16,208 +16,56 @@
             <span class="brand-word">mourn</span>
             <span
               v-if="isNativeShellBuild"
-              class="text-[10px] font-mono lowercase text-primary tracking-[0.16em] leading-none"
+              class="text-2xs font-mono lowercase text-primary tracking-wide leading-none"
             >
               {{ appVersion }}
             </span>
             <span
               v-if="isOffline"
-              class="inline-flex items-center gap-1 text-[10px] font-mono lowercase tracking-[0.16em] leading-none text-[#ff0000] cursor-pointer animate-pulse ml-1"
+              class="inline-flex items-center gap-1 text-2xs font-mono lowercase tracking-wide leading-none text-primary cursor-pointer animate-pulse ml-1"
               role="button"
               tabindex="0"
               @click="retryNow()"
               @keydown.enter="retryNow()"
             >
               ▶ retrying…
-              <q-tooltip
-                class="bg-[var(--card)] text-white text-xs font-mono border border-solid border-[var(--border)]"
-                :offset="[0, 8]"
-              >
-                click to retry now
-              </q-tooltip>
             </span>
           </router-link>
         </div>
 
-        <!-- Desktop search: wide screens stay centered, narrower desktop screens move left beside the logo -->
         <q-no-ssr>
           <div
-            v-if="authStore.isLoggedIn && isTauri"
-            class="desktop-search-center desktop-search-mode--center"
+            v-if="authStore.isLoggedIn"
+            class="header-search"
+            @focusin="nav.onSearchFocus()"
+            @focusout="nav.onSearchBlur()"
           >
-            <div class="desktop-search-wrapper" @focusin="nav.onSearchFocus()" @focusout="nav.onSearchBlur()">
-              <q-input
-                v-model="nav.searchQuery.value"
-                ref="desktopSearchInputRef"
-                dense
-                borderless
-                placeholder="search users..."
-                class="desktop-search-input"
-                @update:model-value="
-                  (v: string | number | null) => nav.onSearchInput(String(v ?? ''))
-                "
-                @keydown.escape="nav.closeSearch()"
-              >
-                <template #prepend>
-                  <q-icon name="sym_o_search" size="18px" class="text-[var(--dash-muted)]" />
-                </template>
-              </q-input>
-
-              <!-- Search results dropdown -->
-              <div
-                v-if="nav.isSearchFocused.value && nav.searchResults.value.length > 0"
-                class="search-results-dropdown"
-              >
-                <q-list class="bg-[var(--card)] text-white">
-                  <q-item
-                    v-for="user in nav.searchResults.value"
-                    :key="user.id"
-                    class="search-result-item"
-                  >
-                    <q-item-section avatar>
-                      <q-avatar size="28px" class="bg-[var(--dash-border)]">
-                        <img
-                          v-if="user.profile?.profilePicture"
-                          :src="user.profile.profilePicture"
-                          :alt="user.username"
-                        />
-                        <q-icon v-else name="sym_o_account_circle" size="20px" />
-                      </q-avatar>
-                    </q-item-section>
-                    <q-item-section>
-                      <q-item-label class="text-xs font-mono lowercase tracking-wide">
-                        {{ user.username }}
-                      </q-item-label>
-                      <q-item-label
-                        v-if="user.profile?.displayName"
-                        caption
-                        class="text-[var(--dash-muted)] text-[10px]"
-                      >
-                        {{ user.profile.displayName }}
-                      </q-item-label>
-                    </q-item-section>
-                    <q-item-section side>
-                      <div class="flex items-center gap-1">
-                        <q-btn
-                          flat
-                          dense
-                          round
-                          icon="sym_o_open_in_new"
-                          size="sm"
-                          class="text-[var(--dash-muted)]"
-                          @click.stop="nav.navigateToUser(user.username)"
-                        >
-                          <q-tooltip class="text-[10px] font-mono">View profile</q-tooltip>
-                        </q-btn>
-                        <q-btn
-                          flat
-                          round
-                          icon="mdi-link-plus"
-                          size="sm"
-                          class="text-[var(--dash-muted)]"
-                          :loading="nav.isLinkRequesting(user.id)"
-                          :disable="nav.isLinkRequesting(user.id)"
-                          @click.stop="nav.requestLink(user.id)"
-                        >
-                          <q-tooltip class="text-[10px] font-mono">Establish Link</q-tooltip>
-                        </q-btn>
-                      </div>
-                    </q-item-section>
-                  </q-item>
-                </q-list>
-              </div>
-            </div>
-          </div>
-
-          <div class="desktop-search-center desktop-search-mode--left">
-            <div class="desktop-search-wrapper desktop-search-wrapper--inline" @focusin="nav.onSearchFocus()" @focusout="nav.onSearchBlur()">
-              <q-input
-                v-model="nav.searchQuery.value"
-                ref="desktopSearchInputRef"
-                dense
-                borderless
-                placeholder="search users..."
-                class="desktop-search-input desktop-search-input--inline"
-                @update:model-value="
-                  (v: string | number | null) => nav.onSearchInput(String(v ?? ''))
-                "
-                @keydown.escape="nav.closeSearch()"
-              >
-                <template #prepend>
-                  <q-icon name="sym_o_search" size="18px" class="text-[var(--dash-muted)]" />
-                </template>
-              </q-input>
-
-              <div
-                v-if="nav.isSearchFocused.value && nav.searchResults.value.length > 0"
-                class="search-results-dropdown"
-              >
-                <q-list class="bg-[var(--card)] text-white">
-                  <q-item
-                    v-for="user in nav.searchResults.value"
-                    :key="user.id"
-                    class="search-result-item"
-                  >
-                    <q-item-section avatar>
-                      <q-avatar size="28px" class="bg-[var(--dash-border)]">
-                        <img
-                          v-if="user.profile?.profilePicture"
-                          :src="user.profile.profilePicture"
-                          :alt="user.username"
-                        />
-                        <q-icon v-else name="sym_o_account_circle" size="20px" />
-                      </q-avatar>
-                    </q-item-section>
-                    <q-item-section>
-                      <q-item-label class="text-xs font-mono lowercase tracking-wide">
-                        {{ user.username }}
-                      </q-item-label>
-                      <q-item-label
-                        v-if="user.profile?.displayName"
-                        caption
-                        class="text-[var(--dash-muted)] text-[10px]"
-                      >
-                        {{ user.profile.displayName }}
-                      </q-item-label>
-                    </q-item-section>
-                    <q-item-section side>
-                      <div class="flex items-center gap-1">
-                        <q-btn
-                          flat
-                          dense
-                          round
-                          icon="sym_o_open_in_new"
-                          size="sm"
-                          class="text-[var(--dash-muted)]"
-                          @click.stop="nav.navigateToUser(user.username)"
-                        >
-                          <q-tooltip class="text-[10px] font-mono">View profile</q-tooltip>
-                        </q-btn>
-                        <q-btn
-                          flat
-                          dense
-                          round
-                          icon="mdi-link-plus"
-                          size="sm"
-                          class="text-[var(--dash-muted)]"
-                          :loading="nav.isLinkRequesting(user.id)"
-                          :disable="nav.isLinkRequesting(user.id)"
-                          @click.stop="nav.requestLink(user.id)"
-                        >
-                          <q-tooltip class="text-[10px] font-mono">Establish Link</q-tooltip>
-                        </q-btn>
-                      </div>
-                    </q-item-section>
-                  </q-item>
-                </q-list>
-              </div>
+            <q-input
+              ref="desktopSearchInputRef"
+              v-model="nav.searchQuery.value"
+              dense
+              borderless
+              placeholder="search users"
+              aria-label="search users"
+              @update:model-value="
+                (v: string | number | null) => nav.onSearchInput(String(v ?? ''))
+              "
+              @keydown.escape="nav.closeSearch()"
+            >
+              <template #prepend><q-icon name="sym_o_search" size="18px" /></template>
+            </q-input>
+            <div
+              v-if="nav.isSearchFocused.value && nav.searchResults.value.length > 0"
+              class="search-results-dropdown"
+            >
+              <UserSearchResults :nav="nav" />
             </div>
           </div>
         </q-no-ssr>
 
         <!-- Right: Icon Row (ml-auto pushes it to the right) -->
         <q-no-ssr>
-          <div class="ml-auto flex shrink-0 items-center gap-4 relative z-20">
+          <div class="header-nav">
             <!-- Messages — STRICTLY DESKTOP/TAURI ONLY -->
             <q-btn
               v-if="isTauri && authStore.isLoggedIn"
@@ -229,21 +77,25 @@
               class="nav-icon-btn"
               to="/chains"
             >
-              <q-badge
-                v-if="vaultUnreadCount > 0"
-                color="primary"
-                floating
-                rounded
-                class="text-[10px] min-w-[16px] max-w-[24px] truncate"
-              >
+              <q-badge v-if="vaultUnreadCount > 0" color="primary" floating class="nav-badge">
                 {{ vaultUnreadCount > 99 ? '99+' : vaultUnreadCount }}
               </q-badge>
-              <q-tooltip class="bg-[var(--card)] text-white text-xs">messages</q-tooltip>
+              <q-tooltip>messages</q-tooltip>
             </q-btn>
 
             <!-- Notifications — STRICTLY DESKTOP/TAURI ONLY -->
-            <q-btn v-if="callsVisible" flat dense round icon="sym_o_call" size="md" class="nav-icon-btn" to="/calls" aria-label="Call history">
-              <q-tooltip class="bg-[var(--card)] text-white text-xs">calls</q-tooltip>
+            <q-btn
+              v-if="callsVisible"
+              flat
+              dense
+              round
+              icon="sym_o_call"
+              size="md"
+              class="nav-icon-btn"
+              to="/calls"
+              aria-label="Call history"
+            >
+              <q-tooltip>calls</q-tooltip>
             </q-btn>
             <q-btn
               v-if="isTauri && authStore.isLoggedIn"
@@ -258,102 +110,16 @@
                 v-if="notificationsStore.unreadCount > 0"
                 color="primary"
                 floating
-                rounded
-                class="text-[10px] min-w-[16px]"
+                class="nav-badge"
               >
                 {{ notificationsStore.unreadCount }}
               </q-badge>
-              <q-tooltip class="bg-[var(--card)] text-white text-xs">notifications</q-tooltip>
-              <q-menu
-                square
-                :offset="[0, 12]"
-                anchor="bottom right"
-                self="top right"
-                class="notif-menu bg-black border border-solid border-[var(--border)] shadow-none w-[min(360px,calc(100vw-1.5rem))] max-w-[calc(100vw-1.5rem)] overflow-hidden"
-                transition-show="jump-down"
-                transition-hide="jump-up"
-                @before-show="handleNotificationMenuOpen()"
-              >
-                <div class="notif-menu-shell">
-                  <div class="notif-scanlines" />
-                  <div class="notif-chr notif-chr--red" />
-                  <div class="notif-chr notif-chr--cyan" />
-                  <div class="relative z-[4] flex flex-col min-h-0 notif-menu-body font-mono">
-                    <div class="shrink-0 px-4 pt-4 pb-2">
-                      <div
-                        class="text-[11px] tracking-[0.4em] uppercase text-[var(--primary)] mb-1"
-                      >
-                        <span class="opacity-70">[</span>
-                        <span class="mx-1 notif-header-pulse">NOTIFICATIONS</span>
-                        <span class="opacity-70">]</span>
-                        <span class="notif-cursor text-[10px] ml-1">&#x2588;</span>
-                      </div>
-                      <div class="notif-divider" />
-                    </div>
-                    <div class="notif-menu-scroll px-4 pb-4 min-h-0">
-                      <template v-if="notificationsStore.notifications.length > 0">
-                        <div
-                          v-for="notification in notificationsStore.notifications"
-                          :key="notification.id"
-                        >
-                          <div
-                            class="text-[12px] font-semibold uppercase tracking-[0.12em] text-[var(--dash-text)] mb-1"
-                          >
-                            <span class="text-[var(--primary)] font-bold mr-1">&gt;</span
-                            >{{ notification.title }}
-                          </div>
-                          <div
-                            class="text-[9px] uppercase tracking-[0.15em] mb-1.5"
-                            style="color: #555"
-                          >
-                            {{
-                              new Date(notification.createdAt)
-                                .toISOString()
-                                .replace('T', ' ')
-                                .slice(0, 16)
-                            }}
-                          </div>
-                          <div
-                            class="text-[13px] leading-relaxed text-[var(--dash-text)] whitespace-pre-wrap break-words"
-                          >
-                            {{ notification.message }}
-                          </div>
-                          <div
-                            v-if="notification.type === 'LINK_REQUEST' && getLinkId(notification)"
-                            class="flex flex-wrap gap-2 mt-2"
-                          >
-                            <q-btn
-                              v-close-popup
-                              size="sm"
-                              color="primary"
-                              :disable="!getLinkId(notification)"
-                              @click="nav.acceptLink(getLinkId(notification))"
-                              >Accept</q-btn
-                            >
-                            <q-btn
-                              v-close-popup
-                              size="sm"
-                              color="negative"
-                              :disable="!getLinkId(notification)"
-                              @click="nav.rejectLink(getLinkId(notification))"
-                              >Reject</q-btn
-                            >
-                          </div>
-                          <div class="h-px mt-4" style="background: rgba(255, 255, 255, 0.04)" />
-                        </div>
-                      </template>
-                      <div
-                        v-else
-                        class="text-[11px] tracking-[0.1em] notif-empty"
-                        style="color: #444"
-                      >
-                        <span class="text-[var(--primary)] font-bold mr-1">&gt;</span> no
-                        notifications
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </q-menu>
+              <q-tooltip>notifications</q-tooltip>
+              <NotificationsMenu
+                @open="handleNotificationMenuOpen()"
+                @accept="nav.acceptLink($event)"
+                @reject="nav.rejectLink($event)"
+              />
             </q-btn>
 
             <!-- ── Discord ── -->
@@ -361,7 +127,7 @@
               v-if="isTauri && authStore.isLoggedIn"
               vertical
               inset
-              class="bg-[var(--dash-border)] mx-1"
+              class="header-divider"
             />
             <q-btn
               v-if="authStore.isLoggedIn"
@@ -386,15 +152,10 @@
                   d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189z"
                 />
               </svg>
-              <q-tooltip class="bg-[var(--card)] text-white text-xs">discord</q-tooltip>
+              <q-tooltip>discord</q-tooltip>
             </q-btn>
             <!-- ── Pages ── -->
-            <q-separator
-              v-if="authStore.isLoggedIn"
-              vertical
-              inset
-              class="bg-[var(--dash-border)] mx-1"
-            />
+            <q-separator v-if="authStore.isLoggedIn" vertical inset class="header-divider" />
             <q-btn
               v-if="authStore.isLoggedIn"
               flat
@@ -405,7 +166,7 @@
               class="nav-icon-btn"
               @click="nav.goGraveyard()"
             >
-              <q-tooltip class="bg-[var(--card)] text-white text-xs">graveyard</q-tooltip>
+              <q-tooltip>graveyard</q-tooltip>
             </q-btn>
             <q-btn
               v-if="authStore.isLoggedIn"
@@ -417,7 +178,7 @@
               class="nav-icon-btn"
               to="/leaderboard"
             >
-              <q-tooltip class="bg-[var(--card)] text-white text-xs">leaderboard</q-tooltip>
+              <q-tooltip>leaderboard</q-tooltip>
             </q-btn>
             <q-btn
               v-if="authStore.isLoggedIn"
@@ -429,16 +190,11 @@
               class="nav-icon-btn"
               to="/archives"
             >
-              <q-tooltip class="bg-[var(--card)] text-white text-xs">archives</q-tooltip>
+              <q-tooltip>archives</q-tooltip>
             </q-btn>
 
             <!-- ── Profile / User Menu ── -->
-            <q-separator
-              v-if="authStore.isLoggedIn"
-              vertical
-              inset
-              class="bg-[var(--dash-border)] mx-1"
-            />
+            <q-separator v-if="authStore.isLoggedIn" vertical inset class="header-divider" />
             <q-btn
               flat
               dense
@@ -446,8 +202,11 @@
               icon="mdi-compass-outline"
               size="md"
               class="nav-icon-btn"
+              aria-label="navigate"
               @click.stop="toggleMasterNavigator()"
-            />
+            >
+              <q-tooltip>navigate</q-tooltip>
+            </q-btn>
             <template v-if="authStore.isLoggedIn">
               <q-btn flat dense round icon="sym_o_account_circle" size="md" class="nav-icon-btn">
                 <q-menu
@@ -455,7 +214,6 @@
                   :offset="[0, 8]"
                   anchor="bottom right"
                   self="top right"
-                  class="bg-[var(--card)] border border-solid border-[var(--border)] shadow-none"
                   transition-show="jump-down"
                   transition-hide="jump-up"
                 >
@@ -474,7 +232,7 @@
                           <div class="text-sm font-bold leading-tight">
                             {{ authStore.user.profile?.displayName || authStore.user.username }}
                           </div>
-                          <div class="text-xs text-[var(--dash-muted)] leading-tight">
+                          <div class="text-xs text-dash-muted leading-tight">
                             @{{ authStore.user.username }}
                           </div>
                         </div>
@@ -490,10 +248,7 @@
                       class="mb-1"
                     >
                       <q-item-section side
-                        ><q-icon
-                          name="sym_o_swap_horiz"
-                          size="16px"
-                          class="text-[var(--dash-muted)]"
+                        ><q-icon name="sym_o_swap_horiz" size="16px" class="text-dash-muted"
                       /></q-item-section>
                       <q-item-section class="text-xs tracking-wide">switch account</q-item-section>
                     </q-item>
@@ -502,7 +257,7 @@
 
                     <q-item clickable v-close-popup to="/dashboard?tab=account">
                       <q-item-section side
-                        ><q-icon name="sym_o_settings" size="16px" class="text-[var(--dash-muted)]"
+                        ><q-icon name="sym_o_settings" size="16px" class="text-dash-muted"
                       /></q-item-section>
                       <q-item-section class="text-xs tracking-wide">settings</q-item-section>
                     </q-item>
@@ -513,16 +268,13 @@
                       :to="`/${authStore.user.username}`"
                     >
                       <q-item-section side
-                        ><q-icon name="sym_o_person" size="16px" class="text-[var(--dash-muted)]"
+                        ><q-icon name="sym_o_person" size="16px" class="text-dash-muted"
                       /></q-item-section>
                       <q-item-section class="text-xs tracking-wide">profile</q-item-section>
                     </q-item>
                     <q-item clickable v-close-popup to="/dashboard">
                       <q-item-section side
-                        ><q-icon
-                          name="sym_o_dashboard"
-                          size="16px"
-                          class="text-[var(--dash-muted)]"
+                        ><q-icon name="sym_o_dashboard" size="16px" class="text-dash-muted"
                       /></q-item-section>
                       <q-item-section class="text-xs tracking-wide">dashboard</q-item-section>
                     </q-item>
@@ -532,7 +284,7 @@
                       :to="{ path: '/tickets', query: { type: 'report' } }"
                     >
                       <q-item-section side
-                        ><q-icon name="sym_o_flag" size="16px" class="text-[var(--dash-muted)]"
+                        ><q-icon name="sym_o_flag" size="16px" class="text-dash-muted"
                       /></q-item-section>
                       <q-item-section class="text-xs tracking-wide"
                         >report something</q-item-section
@@ -541,9 +293,9 @@
                     <q-separator class="mobile-menu-separator" />
                     <q-item clickable v-close-popup @click="nav.handleLogout()">
                       <q-item-section side
-                        ><q-icon name="exit_to_app" size="16px" class="text-[var(--primary)]"
+                        ><q-icon name="exit_to_app" size="16px" class="text-primary"
                       /></q-item-section>
-                      <q-item-section class="text-xs tracking-wide text-[var(--primary)] font-bold"
+                      <q-item-section class="text-xs tracking-wide text-primary font-bold"
                         >logout</q-item-section
                       >
                     </q-item>
@@ -603,7 +355,7 @@
                   @keydown.escape="nav.closeSearch()"
                 >
                   <template #prepend>
-                    <q-icon name="sym_o_search" size="16px" class="text-[var(--dash-muted)]" />
+                    <q-icon name="sym_o_search" size="16px" class="text-dash-muted" />
                   </template>
                   <!-- Close sits in the input's #append slot, the same pattern the
                        Discovery search uses. As a flex SIBLING of the field it had no
@@ -616,7 +368,7 @@
                       round
                       icon="close"
                       size="sm"
-                      class="text-[var(--dash-muted)]"
+                      class="text-dash-muted"
                       @click="nav.closeSearch()"
                     />
                   </template>
@@ -628,57 +380,7 @@
                 v-if="nav.isSearchExpanded.value && nav.searchResults.value.length > 0"
                 class="search-results-dropdown mobile"
               >
-                <q-list class="bg-[var(--card)] text-white">
-                  <q-item
-                    v-for="user in nav.searchResults.value"
-                    :key="user.id"
-                    class="search-result-item"
-                  >
-                    <q-item-section avatar>
-                      <q-avatar size="28px" class="bg-[var(--dash-border)]">
-                        <img
-                          v-if="user.profile?.profilePicture"
-                          :src="user.profile.profilePicture"
-                          :alt="user.username"
-                        />
-                        <q-icon v-else name="sym_o_account_circle" size="20px" />
-                      </q-avatar>
-                    </q-item-section>
-                    <q-item-section>
-                      <q-item-label class="text-xs font-mono lowercase tracking-wide">
-                        {{ user.username }}
-                      </q-item-label>
-                    </q-item-section>
-                    <q-item-section side>
-                      <div class="flex items-center gap-1">
-                        <q-btn
-                          flat
-                          dense
-                          round
-                          icon="sym_o_open_in_new"
-                          size="xs"
-                          class="text-[var(--dash-muted)]"
-                          @click.stop="nav.navigateToUser(user.username)"
-                        >
-                          <q-tooltip class="text-[10px] font-mono">View profile</q-tooltip>
-                        </q-btn>
-                        <q-btn
-                          flat
-                          dense
-                          round
-                          icon="mdi-link-plus"
-                          size="xs"
-                          class="text-[var(--dash-muted)]"
-                          :loading="nav.isLinkRequesting(user.id)"
-                          :disable="nav.isLinkRequesting(user.id)"
-                          @click.stop="nav.requestLink(user.id)"
-                        >
-                          <q-tooltip class="text-[10px] font-mono">Establish Link</q-tooltip>
-                        </q-btn>
-                      </div>
-                    </q-item-section>
-                  </q-item>
-                </q-list>
+                <UserSearchResults :nav="nav" />
               </div>
             </div>
 
@@ -702,100 +404,15 @@
                   color="primary"
                   floating
                   rounded
-                  class="text-[10px] min-w-[16px]"
+                  class="nav-badge"
                 >
                   {{ notificationsStore.unreadCount }}
                 </q-badge>
-                <q-menu
-                  square
-                  :offset="[0, 8]"
-                  anchor="bottom right"
-                  self="top right"
-                  class="notif-menu bg-black border border-solid border-[var(--border)] shadow-none w-[min(360px,calc(100vw-1.5rem))] max-w-[calc(100vw-1.5rem)] overflow-hidden"
-                  transition-show="jump-down"
-                  transition-hide="jump-up"
-                  @before-show="handleNotificationMenuOpen()"
-                >
-                  <div class="notif-menu-shell">
-                    <div class="notif-scanlines" />
-                    <div class="notif-chr notif-chr--red" />
-                    <div class="notif-chr notif-chr--cyan" />
-                    <div class="relative z-[4] flex flex-col min-h-0 notif-menu-body font-mono">
-                      <div class="shrink-0 px-4 pt-4 pb-2">
-                        <div
-                          class="text-[11px] tracking-[0.4em] uppercase text-[var(--primary)] mb-1"
-                        >
-                          <span class="opacity-70">[</span>
-                          <span class="mx-1 notif-header-pulse">NOTIFICATIONS</span>
-                          <span class="opacity-70">]</span>
-                          <span class="notif-cursor text-[10px] ml-1">&#x2588;</span>
-                        </div>
-                        <div class="notif-divider" />
-                      </div>
-                      <div class="notif-menu-scroll px-4 pb-4 min-h-0">
-                        <template v-if="notificationsStore.notifications.length > 0">
-                          <div
-                            v-for="notification in notificationsStore.notifications"
-                            :key="notification.id"
-                          >
-                            <div
-                              class="text-[12px] font-semibold uppercase tracking-[0.12em] text-[var(--dash-text)] mb-1"
-                            >
-                              <span class="text-[var(--primary)] font-bold mr-1">&gt;</span
-                              >{{ notification.title }}
-                            </div>
-                            <div
-                              class="text-[9px] uppercase tracking-[0.15em] mb-1.5"
-                              style="color: #555"
-                            >
-                              {{
-                                new Date(notification.createdAt)
-                                  .toISOString()
-                                  .replace('T', ' ')
-                                  .slice(0, 16)
-                              }}
-                            </div>
-                            <div
-                              class="text-[13px] leading-relaxed text-[var(--dash-text)] whitespace-pre-wrap break-words"
-                            >
-                              {{ notification.message }}
-                            </div>
-                            <div
-                              v-if="notification.type === 'LINK_REQUEST' && getLinkId(notification)"
-                              class="flex flex-wrap gap-2 mt-2"
-                            >
-                              <q-btn
-                                v-close-popup
-                                size="sm"
-                                color="primary"
-                                :disable="!getLinkId(notification)"
-                                @click="nav.acceptLink(getLinkId(notification))"
-                                >Accept</q-btn
-                              >
-                              <q-btn
-                                v-close-popup
-                                size="sm"
-                                color="negative"
-                                :disable="!getLinkId(notification)"
-                                @click="nav.rejectLink(getLinkId(notification))"
-                                >Reject</q-btn
-                              >
-                            </div>
-                            <div class="h-px mt-4" style="background: rgba(255, 255, 255, 0.04)" />
-                          </div>
-                        </template>
-                        <div
-                          v-else
-                          class="text-[11px] tracking-[0.1em] notif-empty"
-                          style="color: #444"
-                        >
-                          <span class="text-[var(--primary)] font-bold mr-1">&gt;</span> no
-                          notifications
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </q-menu>
+                <NotificationsMenu
+                  @open="handleNotificationMenuOpen()"
+                  @accept="nav.acceptLink($event)"
+                  @reject="nav.rejectLink($event)"
+                />
               </q-btn>
             </div>
           </div>
@@ -843,10 +460,7 @@
       <q-no-ssr>
         <div class="global-drawer-inner flex flex-col h-full" data-master-navigator>
           <!-- Drawer Header -->
-          <div
-            class="global-drawer-head flex items-center justify-between px-4 py-3"
-            style="border-bottom: 1px solid rgba(255, 255, 255, 0.08)"
-          >
+          <div class="global-drawer-head flex items-center justify-between px-4 py-3">
             <div class="logo header-brand text-lg">
               <MournLogoInline class="header-logo-svg" />
               <span class="brand-word">mourn</span>
@@ -866,27 +480,24 @@
           <q-scroll-area class="flex-grow">
             <q-list class="global-drawer-list text-white font-mono lowercase pt-2">
               <!-- SYSTEM -->
-              <q-item-label
-                header
-                class="text-[var(--dash-muted)] text-[10px] tracking-widest uppercase"
-              >
+              <q-item-label header class="text-dash-muted text-2xs tracking-widest uppercase">
                 system
               </q-item-label>
               <q-item clickable v-close-popup to="/" exact @click="closeMasterNavigator()">
                 <q-item-section side
-                  ><q-icon name="sym_o_home" size="18px" class="text-[var(--dash-muted)]"
+                  ><q-icon name="sym_o_home" size="18px" class="text-dash-muted"
                 /></q-item-section>
                 <q-item-section class="text-xs tracking-wide">home</q-item-section>
               </q-item>
               <q-item clickable v-close-popup to="/about" @click="closeMasterNavigator()">
                 <q-item-section side
-                  ><q-icon name="sym_o_info" size="18px" class="text-[var(--dash-muted)]"
+                  ><q-icon name="sym_o_info" size="18px" class="text-dash-muted"
                 /></q-item-section>
                 <q-item-section class="text-xs tracking-wide">about</q-item-section>
               </q-item>
               <q-item clickable v-close-popup to="/builders" @click="closeMasterNavigator()">
                 <q-item-section side
-                  ><q-icon name="sym_o_groups" size="18px" class="text-[var(--dash-muted)]"
+                  ><q-icon name="sym_o_groups" size="18px" class="text-dash-muted"
                 /></q-item-section>
                 <q-item-section class="text-xs tracking-wide">builders</q-item-section>
               </q-item>
@@ -895,19 +506,19 @@
                 <!-- SOCIAL -->
                 <q-item-label
                   header
-                  class="text-[var(--dash-muted)] text-[10px] tracking-widest uppercase mt-2"
+                  class="text-dash-muted text-2xs tracking-widest uppercase mt-2"
                 >
                   social
                 </q-item-label>
                 <q-item clickable v-close-popup to="/leaderboard" @click="closeMasterNavigator()">
                   <q-item-section side
-                    ><q-icon name="sym_o_groups" size="18px" class="text-[var(--dash-muted)]"
+                    ><q-icon name="sym_o_leaderboard" size="18px" class="text-dash-muted"
                   /></q-item-section>
                   <q-item-section class="text-xs tracking-wide">leaderboard</q-item-section>
                 </q-item>
                 <q-item clickable v-close-popup to="/archives" @click="closeMasterNavigator()">
                   <q-item-section side
-                    ><q-icon name="sym_o_inventory_2" size="18px" class="text-[var(--dash-muted)]"
+                    ><q-icon name="sym_o_inventory_2" size="18px" class="text-dash-muted"
                   /></q-item-section>
                   <q-item-section class="text-xs tracking-wide">archives</q-item-section>
                 </q-item>
@@ -919,12 +530,20 @@
                   @click="closeMasterNavigator()"
                 >
                   <q-item-section side>
-                    <q-icon name="sym_o_mail" size="18px" class="text-[var(--dash-muted)]" />
+                    <q-icon name="sym_o_mail" size="18px" class="text-dash-muted" />
                   </q-item-section>
                   <q-item-section class="text-xs tracking-wide">messaging</q-item-section>
                 </q-item>
-                <q-item v-if="callsVisible" clickable v-close-popup to="/calls" @click="closeMasterNavigator()">
-                  <q-item-section side><q-icon name="sym_o_call" size="18px" class="text-[var(--dash-muted)]" /></q-item-section>
+                <q-item
+                  v-if="callsVisible"
+                  clickable
+                  v-close-popup
+                  to="/calls"
+                  @click="closeMasterNavigator()"
+                >
+                  <q-item-section side
+                    ><q-icon name="sym_o_call" size="18px" class="text-dash-muted"
+                  /></q-item-section>
                   <q-item-section class="text-xs tracking-wide">calls</q-item-section>
                 </q-item>
 
@@ -933,15 +552,13 @@
                   class="flex items-center gap-3 px-4 py-2 text-xs tracking-wide select-none opacity-60 cursor-not-allowed"
                 >
                   <div class="flex items-center justify-center shrink-0">
-                    <q-icon name="sym_o_mail" size="18px" class="text-[var(--dash-muted)]" />
+                    <q-icon name="sym_o_mail" size="18px" class="text-dash-muted" />
                   </div>
 
-                  <div
-                    class="flex flex-col items-start justify-center normal-case text-[var(--dash-muted)]"
-                  >
+                  <div class="flex flex-col items-start justify-center normal-case text-dash-muted">
                     <span class="font-medium leading-normal text-gray-400">messaging</span>
 
-                    <div class="text-[10px] text-gray-500 leading-normal block mt-0.5">
+                    <div class="text-2xs text-gray-500 leading-normal block mt-0.5">
                       <span
                         >(only available on the
                         <router-link
@@ -958,23 +575,20 @@
                 <!-- UNIVERSE -->
                 <q-item-label
                   header
-                  class="text-[var(--dash-muted)] text-[10px] tracking-widest uppercase mt-2"
+                  class="text-dash-muted text-2xs tracking-widest uppercase mt-2"
                 >
                   universe
                 </q-item-label>
                 <q-item clickable v-close-popup @click="goGraveyardFromMasterNavigator()">
                   <q-item-section side
-                    ><q-icon name="sym_o_curtains" size="18px" class="text-[var(--dash-muted)]"
+                    ><q-icon name="sym_o_curtains" size="18px" class="text-dash-muted"
                   /></q-item-section>
                   <q-item-section class="text-xs tracking-wide">the graveyard</q-item-section>
                 </q-item>
               </template>
 
               <!-- ACCOUNT -->
-              <q-item-label
-                header
-                class="text-[var(--dash-muted)] text-[10px] tracking-widest uppercase mt-2"
-              >
+              <q-item-label header class="text-dash-muted text-2xs tracking-widest uppercase mt-2">
                 account
               </q-item-label>
               <template v-if="authStore.isLoggedIn">
@@ -985,13 +599,13 @@
                   @click="closeMasterNavigator()"
                 >
                   <q-item-section side
-                    ><q-icon name="sym_o_settings" size="18px" class="text-[var(--dash-muted)]"
+                    ><q-icon name="sym_o_settings" size="18px" class="text-dash-muted"
                   /></q-item-section>
                   <q-item-section class="text-xs tracking-wide">settings</q-item-section>
                 </q-item>
                 <q-item clickable v-close-popup to="/dashboard" @click="closeMasterNavigator()">
                   <q-item-section side
-                    ><q-icon name="sym_o_dashboard" size="18px" class="text-[var(--dash-muted)]"
+                    ><q-icon name="sym_o_dashboard" size="18px" class="text-dash-muted"
                   /></q-item-section>
                   <q-item-section class="text-xs tracking-wide">dashboard</q-item-section>
                 </q-item>
@@ -1003,15 +617,15 @@
                   @click="closeMasterNavigator()"
                 >
                   <q-item-section side
-                    ><q-icon name="sym_o_person" size="18px" class="text-[var(--dash-muted)]"
+                    ><q-icon name="sym_o_person" size="18px" class="text-dash-muted"
                   /></q-item-section>
                   <q-item-section class="text-xs tracking-wide">profile</q-item-section>
                 </q-item>
                 <q-item clickable v-close-popup @click="handleMasterNavigatorLogout()">
                   <q-item-section side
-                    ><q-icon name="exit_to_app" size="18px" class="text-[var(--primary)]"
+                    ><q-icon name="exit_to_app" size="18px" class="text-primary"
                   /></q-item-section>
-                  <q-item-section class="text-xs tracking-wide text-[var(--primary)] font-bold"
+                  <q-item-section class="text-xs tracking-wide text-primary font-bold"
                     >logout</q-item-section
                   >
                 </q-item>
@@ -1019,13 +633,13 @@
               <template v-else>
                 <q-item clickable v-close-popup to="/login" @click="closeMasterNavigator()">
                   <q-item-section side
-                    ><q-icon name="login" size="18px" class="text-[var(--dash-muted)]"
+                    ><q-icon name="sym_o_login" size="18px" class="text-dash-muted"
                   /></q-item-section>
                   <q-item-section class="text-xs tracking-wide">login</q-item-section>
                 </q-item>
                 <q-item clickable v-close-popup to="/register" @click="closeMasterNavigator()">
                   <q-item-section side
-                    ><q-icon name="person_add" size="18px" class="text-[var(--dash-muted)]"
+                    ><q-icon name="sym_o_person_add" size="18px" class="text-dash-muted"
                   /></q-item-section>
                   <q-item-section class="text-xs tracking-wide">register</q-item-section>
                 </q-item>
@@ -1035,40 +649,37 @@
                 <!-- UTILS -->
                 <q-item-label
                   header
-                  class="text-[var(--dash-muted)] text-[10px] tracking-widest uppercase mt-2"
+                  class="text-dash-muted text-2xs tracking-widest uppercase mt-2"
                 >
                   utils
                 </q-item-label>
                 <q-item clickable v-close-popup to="/help" @click="closeMasterNavigator()">
                   <q-item-section side
-                    ><q-icon name="sym_o_help" size="18px" class="text-[var(--dash-muted)]"
+                    ><q-icon name="sym_o_help" size="18px" class="text-dash-muted"
                   /></q-item-section>
                   <q-item-section class="text-xs tracking-wide">help</q-item-section>
                 </q-item>
                 <q-item clickable v-close-popup to="/patch-notes" @click="closeMasterNavigator()">
                   <q-item-section side
-                    ><q-icon name="sym_o_article" size="18px" class="text-[var(--dash-muted)]"
+                    ><q-icon name="sym_o_article" size="18px" class="text-dash-muted"
                   /></q-item-section>
                   <q-item-section class="text-xs tracking-wide">patch notes</q-item-section>
                 </q-item>
                 <!-- <q-item clickable v-close-popup to="/pricing" @click="closeMasterNavigator()">
                 <q-item-section side
-                  ><q-icon name="sym_o_sell" size="18px" class="text-[var(--dash-muted)]"
+                  ><q-icon name="sym_o_sell" size="18px" class="text-dash-muted"
                 /></q-item-section>
                 <q-item-section class="text-xs tracking-wide">pricing</q-item-section>
               </q-item> -->
                 <q-item clickable v-close-popup to="/terms" @click="closeMasterNavigator()">
                   <q-item-section side
-                    ><q-icon name="sym_o_gavel" size="18px" class="text-[var(--dash-muted)]"
+                    ><q-icon name="sym_o_gavel" size="18px" class="text-dash-muted"
                   /></q-item-section>
                   <q-item-section class="text-xs tracking-wide">terms</q-item-section>
                 </q-item>
                 <q-item clickable v-close-popup to="/contact" @click="closeMasterNavigator()">
                   <q-item-section side
-                    ><q-icon
-                      name="sym_o_alternate_email"
-                      size="18px"
-                      class="text-[var(--dash-muted)]"
+                    ><q-icon name="sym_o_alternate_email" size="18px" class="text-dash-muted"
                   /></q-item-section>
                   <q-item-section class="text-xs tracking-wide">contact</q-item-section>
                 </q-item>
@@ -1109,15 +720,12 @@
       <q-no-ssr>
         <div class="global-drawer-inner flex flex-col h-full">
           <!-- Drawer Header -->
-          <div
-            class="global-drawer-head flex items-center justify-between px-4 py-3"
-            style="border-bottom: 1px solid rgba(255, 255, 255, 0.08)"
-          >
+          <div class="global-drawer-head flex items-center justify-between px-4 py-3">
             <router-link to="/" class="logo header-brand text-lg" @click="nav.closeDrawer()">
               <MournLogoInline class="header-logo-svg" />
               <span class="brand-word">mourn</span>
               <span
-                class="text-[10px] font-mono lowercase text-[var(--dash-muted)] tracking-[0.16em] leading-none opacity-70 whitespace-nowrap shrink-0 select-none"
+                class="text-2xs font-mono lowercase text-dash-muted tracking-wide leading-none opacity-70 whitespace-nowrap shrink-0 select-none"
               >
                 {{ appVersion }}
               </span>
@@ -1129,10 +737,7 @@
             <q-list class="global-drawer-list text-white font-mono lowercase pt-2">
               <template v-if="authStore.isLoggedIn">
                 <!-- Category: Pages -->
-                <q-item-label
-                  header
-                  class="text-[var(--dash-muted)] text-[10px] tracking-widest uppercase"
-                >
+                <q-item-label header class="text-dash-muted text-2xs tracking-widest uppercase">
                   pages
                 </q-item-label>
 
@@ -1145,21 +750,21 @@
                   "
                 >
                   <q-item-section side
-                    ><q-icon name="sym_o_curtains" size="18px" class="text-[var(--dash-muted)]"
+                    ><q-icon name="sym_o_curtains" size="18px" class="text-dash-muted"
                   /></q-item-section>
                   <q-item-section class="text-xs tracking-wide">graveyard</q-item-section>
                 </q-item>
 
                 <q-item clickable v-close-popup to="/archives" @click="nav.closeDrawer()">
                   <q-item-section side
-                    ><q-icon name="sym_o_inventory_2" size="18px" class="text-[var(--dash-muted)]"
+                    ><q-icon name="sym_o_inventory_2" size="18px" class="text-dash-muted"
                   /></q-item-section>
                   <q-item-section class="text-xs tracking-wide">archives</q-item-section>
                 </q-item>
 
                 <q-item clickable v-close-popup to="/leaderboard" @click="nav.closeDrawer()">
                   <q-item-section side
-                    ><q-icon name="sym_o_leaderboard" size="18px" class="text-[var(--dash-muted)]"
+                    ><q-icon name="sym_o_leaderboard" size="18px" class="text-dash-muted"
                   /></q-item-section>
                   <q-item-section class="text-xs tracking-wide">leaderboard</q-item-section>
                 </q-item>
@@ -1172,7 +777,7 @@
                   @click="nav.closeDrawer()"
                 >
                   <q-item-section side
-                    ><q-icon name="sym_o_download" size="18px" class="text-[var(--dash-muted)]"
+                    ><q-icon name="sym_o_download" size="18px" class="text-dash-muted"
                   /></q-item-section>
                   <q-item-section class="text-xs tracking-wide">download</q-item-section>
                 </q-item>
@@ -1180,7 +785,7 @@
                 <!-- Category: User -->
                 <q-item-label
                   header
-                  class="text-[var(--dash-muted)] text-[10px] tracking-widest uppercase mt-2"
+                  class="text-dash-muted text-2xs tracking-widest uppercase mt-2"
                 >
                   user
                 </q-item-label>
@@ -1192,14 +797,14 @@
                   @click="nav.closeDrawer()"
                 >
                   <q-item-section side
-                    ><q-icon name="sym_o_settings" size="18px" class="text-[var(--dash-muted)]"
+                    ><q-icon name="sym_o_settings" size="18px" class="text-dash-muted"
                   /></q-item-section>
                   <q-item-section class="text-xs tracking-wide">settings</q-item-section>
                 </q-item>
 
                 <q-item clickable v-close-popup to="/dashboard" @click="nav.closeDrawer()">
                   <q-item-section side
-                    ><q-icon name="sym_o_dashboard" size="18px" class="text-[var(--dash-muted)]"
+                    ><q-icon name="sym_o_dashboard" size="18px" class="text-dash-muted"
                   /></q-item-section>
                   <q-item-section class="text-xs tracking-wide">dashboard</q-item-section>
                 </q-item>
@@ -1212,7 +817,7 @@
                   @click="nav.closeDrawer()"
                 >
                   <q-item-section side
-                    ><q-icon name="sym_o_person" size="18px" class="text-[var(--dash-muted)]"
+                    ><q-icon name="sym_o_person" size="18px" class="text-dash-muted"
                   /></q-item-section>
                   <q-item-section class="text-xs tracking-wide">profile</q-item-section>
                 </q-item>
@@ -1220,24 +825,21 @@
 
               <template v-else>
                 <!-- Logged-out: same styling as logged-in -->
-                <q-item-label
-                  header
-                  class="text-[var(--dash-muted)] text-[10px] tracking-widest uppercase"
-                >
+                <q-item-label header class="text-dash-muted text-2xs tracking-widest uppercase">
                   pages
                 </q-item-label>
 
                 <q-item clickable v-close-popup to="/login" @click="nav.closeDrawer()">
                   <q-item-section side
-                    ><q-icon name="sym_o_login" size="18px" class="text-[var(--dash-muted)]"
+                    ><q-icon name="sym_o_login" size="18px" class="text-dash-muted"
                   /></q-item-section>
-                  <q-item-section class="text-xs tracking-wide text-[var(--primary)] font-bold"
+                  <q-item-section class="text-xs tracking-wide text-primary font-bold"
                     >login</q-item-section
                   >
                 </q-item>
                 <q-item clickable v-close-popup to="/register" @click="nav.closeDrawer()">
                   <q-item-section side
-                    ><q-icon name="sym_o_person_add" size="18px" class="text-[var(--dash-muted)]"
+                    ><q-icon name="sym_o_person_add" size="18px" class="text-dash-muted"
                   /></q-item-section>
                   <q-item-section class="text-xs tracking-wide">register</q-item-section>
                 </q-item>
@@ -1250,13 +852,13 @@
                   "
                 >
                   <q-item-section side
-                    ><q-icon name="sym_o_curtains" size="18px" class="text-[var(--dash-muted)]"
+                    ><q-icon name="sym_o_curtains" size="18px" class="text-dash-muted"
                   /></q-item-section>
                   <q-item-section class="text-xs tracking-wide">graveyard</q-item-section>
                 </q-item>
                 <q-item clickable v-close-popup to="/leaderboard" @click="nav.closeDrawer()">
                   <q-item-section side
-                    ><q-icon name="sym_o_leaderboard" size="18px" class="text-[var(--dash-muted)]"
+                    ><q-icon name="sym_o_leaderboard" size="18px" class="text-dash-muted"
                   /></q-item-section>
                   <q-item-section class="text-xs tracking-wide">leaderboard</q-item-section>
                 </q-item>
@@ -1268,7 +870,7 @@
                   @click="nav.closeDrawer()"
                 >
                   <q-item-section side
-                    ><q-icon name="sym_o_download" size="18px" class="text-[var(--dash-muted)]"
+                    ><q-icon name="sym_o_download" size="18px" class="text-dash-muted"
                   /></q-item-section>
                   <q-item-section class="text-xs tracking-wide">download</q-item-section>
                 </q-item>
@@ -1277,37 +879,31 @@
               <!-- Footer links -->
               <q-separator class="mobile-menu-separator my-2" />
               <q-item clickable v-close-popup to="/about" @click="nav.closeDrawer()">
-                <q-item-section class="text-xs tracking-wide text-[var(--dash-muted)]"
-                  >about</q-item-section
-                >
+                <q-item-section class="text-xs tracking-wide text-dash-muted">about</q-item-section>
               </q-item>
               <q-item clickable v-close-popup to="/help" @click="nav.closeDrawer()">
-                <q-item-section class="text-xs tracking-wide text-[var(--dash-muted)]"
-                  >help</q-item-section
-                >
+                <q-item-section class="text-xs tracking-wide text-dash-muted">help</q-item-section>
               </q-item>
               <q-item clickable v-close-popup to="/builders" @click="nav.closeDrawer()">
-                <q-item-section class="text-xs tracking-wide text-[var(--dash-muted)]"
+                <q-item-section class="text-xs tracking-wide text-dash-muted"
                   >builders</q-item-section
                 >
               </q-item>
               <q-item clickable v-close-popup to="/patch-notes" @click="nav.closeDrawer()">
-                <q-item-section class="text-xs tracking-wide text-[var(--dash-muted)]"
+                <q-item-section class="text-xs tracking-wide text-dash-muted"
                   >patch notes</q-item-section
                 >
               </q-item>
               <!-- <q-item clickable v-close-popup to="/pricing" @click="nav.closeDrawer()">
-              <q-item-section class="text-xs tracking-wide text-[var(--dash-muted)]"
+              <q-item-section class="text-xs tracking-wide text-dash-muted"
                 >pricing</q-item-section
               >
             </q-item> -->
               <q-item clickable v-close-popup to="/terms" @click="nav.closeDrawer()">
-                <q-item-section class="text-xs tracking-wide text-[var(--dash-muted)]"
-                  >terms</q-item-section
-                >
+                <q-item-section class="text-xs tracking-wide text-dash-muted">terms</q-item-section>
               </q-item>
               <q-item clickable v-close-popup to="/contact" @click="nav.closeDrawer()">
-                <q-item-section class="text-xs tracking-wide text-[var(--dash-muted)]"
+                <q-item-section class="text-xs tracking-wide text-dash-muted"
                   >contact</q-item-section
                 >
               </q-item>
@@ -1407,7 +1003,7 @@
       color="primary"
       icon="mdi-chevron-right"
       size="md"
-      class="fixed left-0 top-1/2 -translate-y-1/2 z-[2000] rounded-l-none shadow-lg"
+      class="fixed left-0 top-1/2 -translate-y-1/2 z-[2000] -l-none shadow-lg"
       style="padding: 12px 10px 12px 6px"
       @click="dashDrawerOpen = !dashDrawerOpen"
       aria-label="Toggle dashboard menu"
@@ -1419,7 +1015,7 @@
     <q-page-container
       :class="[
         'page-cont',
-        { 'page-cont--tauri': isTauri, 'page-cont--chains': route.path === '/chains' },
+        { 'page-cont--tauri': isTauri, 'page-cont--chains': route.path === '/chains' && !isTauri },
       ]"
       @touchstart.passive="drawerSwipeHandlers.onTouchstart"
       @touchmove.passive="drawerSwipeHandlers.onTouchmove"
@@ -1509,7 +1105,7 @@
             color="primary"
             floating
             rounded
-            class="text-[10px] min-w-[16px] max-w-[24px] truncate"
+            class="nav-badge"
           >
             {{ mobileMessageUnread > 99 ? '99+' : mobileMessageUnread }}
           </q-badge>
@@ -1549,16 +1145,10 @@
   </q-no-ssr>
 
   <!-- Account Switcher Dialog -->
-  <q-dialog v-model="showAccountSwitcher" transition-show="fade" transition-hide="fade">
-    <q-card class="acct-dialog-card">
-      <q-card-section class="acct-dialog-header">
-        <span class="acct-dialog-title">Switch Account</span>
-        <q-btn flat dense round icon="mdi-close" size="sm" @click="showAccountSwitcher = false" />
-      </q-card-section>
-      <q-card-section class="acct-dialog-body">
-        <AccountSwitcher @close="showAccountSwitcher = false" />
-      </q-card-section>
-    </q-card>
+  <q-dialog v-model="showAccountSwitcher">
+    <DialogCard title="accounts" @close="showAccountSwitcher = false">
+      <AccountSwitcher @close="showAccountSwitcher = false" />
+    </DialogCard>
   </q-dialog>
   <!-- In-app arrival banner (Discord-style). Mounted once, above every page, so a
        message that lands while the app is in front of the user is announced here
@@ -1567,12 +1157,14 @@
 </template>
 
 <script setup lang="ts">
+import DialogCard from 'src/components/DialogCard.vue';
 import { useAuthStore } from 'src/stores/auth';
+import NotificationsMenu from 'src/components/notifications/NotificationsMenu.vue';
+import UserSearchResults from 'src/components/UserSearchResults.vue';
 import ArrivalBanner from 'src/components/notifications/ArrivalBanner.vue';
 import { useNotificationsStore } from 'src/stores/notifications';
 import { useLinksStore } from 'src/stores/links';
 import { useGroupStore } from 'src/stores/groupStore';
-import type { Notification } from 'src/stores/notifications';
 import { ref, computed, provide, onMounted, onUnmounted, watch, nextTick } from 'vue';
 import { useVaultEnrollment } from 'src/composables/useVaultEnrollment';
 import { useQuasar } from 'quasar';
@@ -1601,9 +1193,15 @@ const authStore = useAuthStore();
 const notificationsStore = useNotificationsStore();
 const linksStore = useLinksStore();
 const groupStore = useGroupStore();
-const { isTauri, isNativeShell, isDesktop, isMobile, viewportWidth } = usePlatform();
+const { isTauri, isNativeShell, isDesktop: isWideViewport, viewportWidth } = usePlatform();
+// The desktop window may be as narrow as 900px, but it has no bottom nav to fall back
+// on, so it keeps the desktop chrome at every width.
+const isDesktop = computed(() => isWideViewport.value || isTauri.value);
+const isMobile = computed(() => !isDesktop.value);
 const callsStore = useCallsStore();
-const callsVisible = computed(() => showCallNavigation(isNativeShell.value, authStore.isLoggedIn, callsStore.enabled));
+const callsVisible = computed(() =>
+  showCallNavigation(isNativeShell.value, authStore.isLoggedIn, callsStore.enabled),
+);
 const vaultEnroll = useVaultEnrollment();
 const masterNavigatorOpen = ref(false);
 const vaultUnreadCount = ref(0);
@@ -1623,8 +1221,8 @@ function publishTitleBarLabel(label: string) {
 
 function getMainLayoutLabel(path: string) {
   const routeLabels: Record<string, string> = {
-    '/': 'main',
-    '/dashboard': 'main',
+    '/': 'home',
+    '/dashboard': 'dashboard',
     '/graveyard': 'graveyard',
     '/help': 'help',
     // '/pricing': 'pricing',
@@ -1642,7 +1240,11 @@ function getMainLayoutLabel(path: string) {
     '/reset-password': 'reset password',
     '/verify-email': 'verify email',
     '/register': 'register',
+    '/register/invite': 'register',
     '/chains': 'chains',
+    '/calls': 'calls',
+    '/tickets': 'support',
+    '/patch-notes': 'patch notes',
   };
 
   return routeLabels[path] || path.replace(/^\//, '') || 'main';
@@ -1774,9 +1376,8 @@ async function ensureBackgroundNotifications(): Promise<void> {
     $q.notify({
       type: 'warning',
       timeout: 0,
-      position: 'top',
       message:
-        'Keep notifications arriving while Mourn is closed. Android blocks them for apps it considers idle.',
+        'keep notifications arriving while mourn is closed. android blocks them for apps it considers idle.',
       actions: [
         {
           label: 'ALLOW',
@@ -1986,14 +1587,6 @@ const showRiteOfPassage = computed(() => {
   return needsToAccept && !isOnTermsPage;
 });
 
-function getLinkId(notification: Notification): string {
-  if (notification.type !== 'LINK_REQUEST') return '';
-  const data = notification.data as Record<string, unknown> | undefined;
-  if (!data) return '';
-  const raw = data.linkId ?? data.link_id;
-  return typeof raw === 'string' ? raw : '';
-}
-
 async function handleNotificationMenuOpen() {
   await notificationsStore.fetchNotifications();
   // Mark all read immediately — setting isRead=true doesn't remove notifications
@@ -2030,33 +1623,6 @@ function handleMobileSidebarTabChange(tabId: string) {
 
 <style scoped lang="scss">
 @import 'src/css/mainlayout.scss';
-
-/* Account Switcher Dialog */
-.acct-dialog-card {
-  background: #0a0a0a !important;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  color: rgba(255, 255, 255, 0.9);
-  font-family: monospace;
-  min-width: 320px;
-}
-
-.acct-dialog-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 12px 16px 0 16px;
-}
-
-.acct-dialog-title {
-  font-size: 13px;
-  font-weight: 700;
-  text-transform: lowercase;
-  letter-spacing: 1px;
-}
-
-.acct-dialog-body {
-  padding: 8px 16px 16px 16px;
-}
 
 /* Page fade transition — defined globally at the bottom of this file; scoped rules
    never matched the route component's root element. */
@@ -2096,8 +1662,8 @@ function handleMobileSidebarTabChange(tabId: string) {
   }
 
   .desktop-contribution-btn {
-    font-size: 0.62rem;
-    letter-spacing: 0.08em;
+    font-size: var(--fs-xs);
+    letter-spacing: var(--ls-label);
     padding: 4px 8px;
     min-height: 28px;
   }
@@ -2220,8 +1786,8 @@ aside.q-drawer.q-drawer--right:has([data-master-navigator]):not(.no-transition) 
 
 .master-nav-heading {
   color: var(--dash-muted);
-  font-size: 10px;
-  letter-spacing: 0.35em;
+  font-size: var(--fs-xs);
+  letter-spacing: var(--ls-wide);
   text-transform: lowercase;
 }
 
@@ -2241,9 +1807,9 @@ aside.q-drawer.q-drawer--right:has([data-master-navigator]):not(.no-transition) 
 }
 
 .master-nav-link-text {
-  font-family: 'Courier New', 'Consolas', monospace;
-  font-size: 12px;
-  letter-spacing: 0.14em;
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  letter-spacing: var(--ls-wide);
 }
 
 .master-nav-contribute {

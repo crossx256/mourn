@@ -281,9 +281,9 @@ function promptRestart(version: string, relaunch: () => Promise<void>): void {
   Dialog.create({
     dark: true,
     title: `mourn ${version} is installed`,
-    message: 'Restart now to finish the update, or keep working and restart later.',
+    message: 'restart to finish the update.',
     ok: { label: 'restart now', color: 'primary', noCaps: true },
-    cancel: { label: 'restart later', color: 'grey-7', noCaps: true, flat: true },
+    cancel: { label: 'later', color: 'grey-7', noCaps: true, flat: true },
     persistent: false,
   })
     .onOk(() => {

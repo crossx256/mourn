@@ -1,273 +1,119 @@
 <template>
-  <q-page class="min-h-screen bg-dash-bg flex items-start justify-center px-4 py-16 relative">
-    <q-btn
-      round
-      flat
-      icon="mdi-arrow-left"
-      to="/dashboard"
-      class="absolute left-4 top-4 text-primary z-10"
-      aria-label="back to dashboard"
-    />
-    <div class="w-full max-w-[720px]">
-      <h1 class="text-dash-text text-3xl font-bold lowercase tracking-wide text-center mb-2">
-        payment
-      </h1>
-      <p class="text-dash-muted text-sm text-center mb-2">
-        pick the rail that fits you — most private first, easiest last.
-      </p>
-      <q-separator class="bg-dash-border my-6 mx-auto w-24" />
+  <q-page>
+    <div class="m-page m-page--narrow">
+      <PageHeader title="payment" back="/dashboard" back-label="back to dashboard" />
 
-      <!-- Philosophy -->
-      <q-card flat class="bg-dash-card border border-solid border-dash-border mb-6">
-        <q-card-section class="py-6 px-6">
-          <h2 class="text-primary font-mono text-sm tracking-wide lowercase mb-3">
-            / why we do this
-          </h2>
-          <p class="text-dash-muted text-sm leading-relaxed m-0">
-            Mourn is a non-extractive ecosystem. We don't sell your data, we don't host ads, and we
-            don't answer to corporate boards. This sanctuary exists solely because of individual
-            contributions. By donating, you aren't just buying a badge; you are paying for the
-            server's breath and the project's evolution. Stay human.
+      <div class="payment">
+        <section class="m-card">
+          <h2 class="m-section-title">plan</h2>
+          <q-select
+            v-model="selectedPlanId"
+            :options="planOptions"
+            emit-value
+            map-options
+            dense
+            outlined
+            dark
+            options-dark
+            aria-label="plan"
+          >
+            <template #prepend><q-icon :name="selectedPlan.icon" size="18px" /></template>
+          </q-select>
+          <p class="m-prose payment-note">
+            No ads and no data sales. Donations keep the servers running.
           </p>
-        </q-card-section>
-      </q-card>
+        </section>
 
-      <!-- Selected Plan Summary + Selector -->
-      <q-card flat class="bg-dash-card border border-solid border-dash-border mb-6">
-        <q-card-section
-          class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 py-4 px-6"
-        >
-          <div class="flex items-center gap-3">
-            <q-icon :name="selectedPlan.icon" size="28px" class="text-primary" />
-            <div>
-              <div class="text-dash-text text-sm font-bold lowercase font-mono">
-                {{ selectedPlan.label }}
-              </div>
-              <div class="text-dash-muted text-xs font-mono">{{ selectedPlanSubLabel }}</div>
-            </div>
-          </div>
-          <div class="flex flex-col sm:items-end gap-2">
-            <q-select
-              v-model="selectedPlanId"
-              :options="planOptions"
-              emit-value
-              map-options
-              dense
-              outlined
-              dark
-              options-dark
-              class="min-w-[200px]"
-              popup-content-class="bg-dash-panel text-dash-text"
-            />
-          </div>
-        </q-card-section>
-      </q-card>
+        <div v-if="methodsLoading" class="m-empty">loading payment options…</div>
 
-      <!-- payment rails: most private -> least private -->
-      <div class="flex items-baseline justify-between mb-3">
-        <h2
-          class="text-dash-text text-sm font-bold uppercase tracking-wider m-0 flex items-center gap-2 font-mono"
-        >
-          <q-icon name="mdi-shield-key-outline" size="18px" class="text-primary" />
-          choose how you pay
-        </h2>
-        <span class="text-[10px] text-dash-muted font-mono lowercase">
-          most private → easiest
-        </span>
-      </div>
+        <p v-else-if="loadFailed" class="m-empty">
+          couldn't load the payment options. refresh, or ask on
+          <a href="https://discord.gg/sGp8A3nfKj" target="_blank" rel="noopener noreferrer"
+            >discord</a
+          >.
+        </p>
 
-      <div v-if="methodsLoading" class="text-dash-muted text-sm mb-6">loading rails…</div>
-
-      <q-card
-        v-else-if="loadFailed"
-        flat
-        class="bg-dash-card border border-solid border-dash-border mb-6"
-      >
-        <q-card-section class="py-6 px-6">
-          <p class="text-dash-muted text-sm m-0 leading-relaxed">
-            couldn't load the payment options just now. refresh, or reach out via
-            <a
-              href="https://discord.gg/sGp8A3nfKj"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="text-accent decoration-none"
-              >discord</a
-            >
-            and we'll sort it.
-          </p>
-        </q-card-section>
-      </q-card>
-
-      <div v-else class="flex flex-col gap-4 mb-6">
-        <q-card
-          v-for="rail in rails"
-          :key="rail.key"
-          flat
-          class="bg-dash-card border border-solid border-dash-border"
-        >
-          <q-card-section class="py-5 px-6">
-            <!-- rail header -->
-            <div class="flex items-start justify-between gap-4 mb-3">
-              <div class="flex items-center gap-3">
-                <q-icon :name="rail.icon" size="26px" class="text-primary" />
-                <div>
-                  <div class="text-dash-text text-sm font-bold lowercase font-mono">
-                    {{ rail.title }}
-                  </div>
-                  <div
-                    class="text-[10px] uppercase tracking-wider font-mono"
-                    :class="rail.tierClass"
-                  >
-                    {{ rail.tier }}
-                  </div>
-                </div>
-              </div>
-              <span
-                v-if="rail.badge"
-                class="text-[10px] font-mono lowercase px-2 py-1 border border-solid border-dash-border text-dash-muted whitespace-nowrap"
-              >
-                {{ rail.badge }}
-              </span>
+        <template v-else>
+          <!-- payment rails: most private -> least private -->
+          <section v-for="rail in rails" :key="rail.key" class="m-card">
+            <div class="payment-rail__head">
+              <q-icon :name="rail.icon" size="20px" class="text-primary" />
+              <h2 class="m-section-title">{{ rail.title }}</h2>
+              <span class="payment-rail__tier" :class="rail.tierClass">{{ rail.tier }}</span>
             </div>
 
-            <p class="text-dash-muted text-sm leading-relaxed m-0">{{ rail.blurb }}</p>
+            <p class="m-prose">{{ rail.privacyNote }}</p>
 
-            <p class="text-dash-muted text-[11px] leading-relaxed mt-3 mb-2 opacity-80">
-              {{ rail.privacyNote }}
+            <p v-if="rail.networkNote" class="payment-warning" role="note">
+              <q-icon name="mdi-alert-outline" size="16px" />
+              <span>{{ rail.networkNote }}</span>
             </p>
-
-            <p
-              v-if="rail.networkNote"
-              class="text-dash-warning text-[11px] leading-relaxed mt-0 mb-4 font-mono"
-            >
-              ⚠ {{ rail.networkNote }}
-            </p>
-            <div v-else class="mb-2"></div>
 
             <!-- ── address rails: monero / bitcoin / ethereum ── -->
             <template v-if="rail.key !== 'fiat'">
-              <div
-                v-if="rail.address"
-                class="bg-dash-bg border border-solid border-dash-border p-3 mb-3 break-all font-mono text-xs text-dash-text leading-relaxed select-all"
-              >
-                {{ rail.address }}
-              </div>
-
-              <a
-                v-if="rail.address && rail.key === 'xmr'"
-                :href="moneroUri(rail.address)"
-                class="block text-[10px] text-dash-muted font-mono lowercase underline decoration-dotted hover:text-primary mb-3"
-              >
-                tap to open in your monero wallet
-              </a>
-
-              <q-btn
-                v-if="rail.address"
-                no-caps
-                unelevated
-                class="w-full bg-dash-panel text-dash-text border border-solid border-dash-border hover:border-primary font-mono lowercase tracking-wide"
-                icon="mdi-content-copy"
-                :label="copiedKey === rail.key ? 'copied!' : `copy ${rail.key} address`"
-                @click="copyValue(rail.address, rail.key)"
-              />
-
-              <p v-else class="text-dash-muted text-xs font-mono">
-                address not configured yet — use another rail for now.
-              </p>
+              <template v-if="rail.address">
+                <div class="payment-address">{{ rail.address }}</div>
+                <div class="payment-actions">
+                  <button
+                    type="button"
+                    class="m-btn m-btn--primary"
+                    @click="copyValue(rail.address, rail.key)"
+                  >
+                    <q-icon name="mdi-content-copy" size="16px" />
+                    {{ copiedKey === rail.key ? 'copied' : 'copy address' }}
+                  </button>
+                  <a v-if="rail.key === 'xmr'" :href="moneroUri(rail.address)" class="m-btn">
+                    open in wallet
+                  </a>
+                </div>
+              </template>
+              <p v-else class="m-prose">no address configured yet.</p>
 
               <!-- monero gets the from-zero walkthrough -->
-              <template v-if="rail.key === 'xmr'">
-                <q-expansion-item
-                  dense
-                  switch-toggle-side
-                  icon="mdi-school-outline"
-                  label="never used crypto before?"
-                  class="mt-4 border border-solid border-dash-border bg-dash-bg mb-2"
-                  header-class="text-dash-text text-xs font-mono lowercase"
-                >
-                  <div class="px-4 pb-4 pt-1">
-                    <ol class="text-dash-muted text-xs leading-loose m-0 pl-5 flex flex-col gap-1">
-                      <li>
-                        install a free monero wallet — we recommend
-                        <span class="text-dash-text">Cake Wallet</span> (iPhone or Android) or
-                        <span class="text-dash-text">Feather</span> (Windows / Linux).
-                      </li>
-                      <li>
-                        open it, tap <span class="text-dash-text">receive</span>, and you now own a
-                        monero address (a long code starting with 4 or 8).
-                      </li>
-                      <li>
-                        get monero. easiest route: buy a little bitcoin, eth or usdt with a card,
-                        then swap it to monero inside your wallet. if you already use an exchange
-                        that lists monero, just buy it there.
-                      </li>
-                      <li>
-                        send it to the mourn address above, then paste the transaction id in the box
-                        at the bottom of this page.
-                      </li>
-                    </ol>
-                  </div>
-                </q-expansion-item>
-
-                <q-expansion-item
-                  dense
-                  switch-toggle-side
-                  icon="mdi-wallet-outline"
-                  label="already have crypto?"
-                  class="border border-solid border-dash-border bg-dash-bg"
-                  header-class="text-dash-text text-xs font-mono lowercase"
-                >
-                  <div class="px-4 pb-4 pt-1">
-                    <ol class="text-dash-muted text-xs leading-loose m-0 pl-5 flex flex-col gap-1">
-                      <li>copy the address above (or tap it to open your wallet).</li>
-                      <li>send monero (xmr) from your wallet to it.</li>
-                      <li>paste the transaction id in the box below — that's the whole process.</li>
-                    </ol>
-                  </div>
-                </q-expansion-item>
-              </template>
+              <q-expansion-item
+                v-if="rail.key === 'xmr'"
+                dense
+                label="never used crypto before?"
+                class="payment-guide"
+              >
+                <ol class="m-prose">
+                  <li>
+                    install a monero wallet: <strong>Cake Wallet</strong> (iPhone, Android) or
+                    <strong>Feather</strong> (Windows, Linux).
+                  </li>
+                  <li>
+                    buy a little bitcoin, eth or usdt with a card, then swap it to monero inside the
+                    wallet.
+                  </li>
+                  <li>send it to the address above, then paste the transaction id below.</li>
+                </ol>
+              </q-expansion-item>
             </template>
 
             <!-- ── fiat: card / paypal / ko-fi ── -->
-            <template v-else>
-              <a
-                v-if="rail.receiveLink"
-                :href="rail.receiveLink"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="flex items-center justify-center gap-2 w-full py-3 px-4 bg-primary text-white font-mono lowercase tracking-wide decoration-none hover:opacity-90 transition-opacity"
-              >
-                <q-icon name="mdi-open-in-new" size="18px" />
-                continue to payment
-              </a>
-              <p v-else class="text-dash-muted text-xs font-mono">
-                payment link not configured yet — use another rail for now.
-              </p>
-            </template>
-          </q-card-section>
-        </q-card>
-      </div>
+            <a
+              v-else-if="rail.receiveLink"
+              :href="rail.receiveLink"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="m-btn m-btn--primary"
+            >
+              <q-icon name="mdi-open-in-new" size="16px" />
+              continue to payment
+            </a>
+            <p v-else class="m-prose">no payment link configured yet.</p>
+          </section>
+        </template>
 
-      <!-- Proof of payment -->
-      <q-card
-        v-if="showProof"
-        flat
-        class="bg-dash-card border border-solid border-dash-border mb-6"
-      >
-        <q-card-section class="py-6 px-6">
-          <h2
-            class="text-dash-text text-sm font-bold uppercase tracking-wider mb-4 flex items-center gap-2 font-mono"
-          >
-            <q-icon name="mdi-check-decagram-outline" size="18px" class="text-primary" />
-            proof of payment
-          </h2>
+        <!-- Proof of payment -->
+        <section v-if="showProof" class="m-card">
+          <h2 class="m-section-title">proof of payment</h2>
 
-          <p v-if="!isLoggedIn" class="text-dash-muted text-sm m-0 leading-relaxed">
-            <router-link to="/login" class="text-accent decoration-none">log in</router-link>
-            and submit your transaction id — we match it to your account so we know who to upgrade.
+          <p v-if="!isLoggedIn" class="m-prose">
+            <router-link to="/login">log in</router-link> to submit your transaction id.
           </p>
 
-          <template v-else>
+          <div v-else class="m-stack">
             <q-select
               v-model="proofMethod"
               :options="methodOptions"
@@ -276,70 +122,39 @@
               dense
               outlined
               dark
-              label="which rail did you use?"
-              class="mb-4"
-              color="red"
               options-dark
-              popup-content-class="bg-dash-panel text-dash-text"
+              aria-label="payment method used"
             />
-
             <q-input
               v-model="txHash"
               outlined
               dense
-              placeholder="paste your transaction id (tx hash)"
-              class="mb-4"
-              input-class="font-mono text-xs"
-              color="red"
               dark
-            >
-              <template #prepend>
-                <q-icon name="mdi-key-outline" size="18px" class="text-dash-muted" />
-              </template>
-            </q-input>
-
+              placeholder="transaction id (tx hash)"
+              aria-label="transaction id"
+            />
             <q-input
               v-model="userNote"
               outlined
               dense
-              :placeholder="userNotePlaceholder"
-              class="mb-5"
-              input-class="font-mono text-xs"
-              color="red"
               dark
-            >
-              <template #prepend>
-                <q-icon name="mdi-account-outline" size="18px" class="text-dash-muted" />
-              </template>
-            </q-input>
-
-            <q-btn
-              no-caps
-              unelevated
-              class="w-full bg-primary text-white font-mono lowercase tracking-wide"
-              icon="mdi-send"
-              label="submit proof"
-              :loading="submitting"
-              :disable="submitting || !txHash.trim() || (isUserNoteRequired && !userNote.trim())"
-              @click="submitProof"
+              :placeholder="userNotePlaceholder"
+              aria-label="mourn username"
             />
-          </template>
-        </q-card-section>
-      </q-card>
-
-      <!-- Disclaimer -->
-      <p class="text-dash-muted text-[11px] text-center leading-relaxed">
-        payments are processed manually. once verified, your account will be upgraded.
-        <br />
-        if you have issues, reach out via
-        <a
-          href="https://discord.gg/sGp8A3nfKj"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="text-accent hover:text-accent-secondary transition-colors decoration-none"
-          >discord</a
-        >.
-      </p>
+            <div>
+              <button
+                type="button"
+                class="m-btn m-btn--primary"
+                :disabled="submitting || !txHash.trim() || (isUserNoteRequired && !userNote.trim())"
+                @click="submitProof"
+              >
+                {{ submitting ? 'submitting…' : 'submit proof' }}
+              </button>
+            </div>
+            <p class="m-prose">Payments are verified by hand, then your account is upgraded.</p>
+          </div>
+        </section>
+      </div>
     </div>
   </q-page>
 </template>
@@ -348,6 +163,7 @@
 import { ref, computed, watch, onMounted } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useMeta, useQuasar } from 'quasar';
+import PageHeader from 'src/components/PageHeader.vue';
 import { api } from 'boot/axios';
 import { useAuthStore } from 'src/stores/auth';
 
@@ -382,8 +198,6 @@ type RailDisplay = {
   icon: string;
   tier: string;
   tierClass: string;
-  badge: string;
-  blurb: string;
   privacyNote: string;
   networkNote: string;
   address: string | null;
@@ -399,11 +213,7 @@ const RAIL_META: Record<RailKey, Omit<RailDisplay, 'address' | 'receiveLink' | '
     icon: 'mdi-shield-lock-outline',
     tier: 'maximum privacy',
     tierClass: 'text-primary',
-    badge: 'recommended',
-    blurb:
-      'The private rail. A payment no bank, processor or middleman can see, reverse, or tie to anyone.',
-    privacyNote:
-      'We never learn who you are. You never learn who we are. No financial body learns either of us.',
+    privacyNote: 'No bank or processor can see, reverse or trace it.',
     networkNote: '',
   },
   btc: {
@@ -411,10 +221,7 @@ const RAIL_META: Record<RailKey, Omit<RailDisplay, 'address' | 'receiveLink' | '
     icon: 'mdi-currency-btc',
     tier: 'high privacy',
     tierClass: 'text-dash-warning',
-    badge: '',
-    blurb: 'Widely held and easy to send. No processor holds your identity.',
-    privacyNote:
-      'We never learn who you are. You never learn who we are. But the bitcoin ledger is public — anyone can watch the coins move and total them up.',
+    privacyNote: 'No processor holds your identity, but the ledger is public.',
     networkNote: 'bitcoin network only. sending on any other chain means lost funds.',
   },
   eth: {
@@ -422,10 +229,7 @@ const RAIL_META: Record<RailKey, Omit<RailDisplay, 'address' | 'receiveLink' | '
     icon: 'mdi-ethereum',
     tier: 'high privacy',
     tierClass: 'text-dash-warning',
-    badge: '',
-    blurb: 'Common, but the most expensive to send and the most visible.',
-    privacyNote:
-      'We never learn who you are. You never learn who we are. But the ethereum ledger is public — anyone can watch the coins move and total them up.',
+    privacyNote: 'No processor holds your identity, but the ledger is public.',
     networkNote:
       'ethereum mainnet only. gas fees apply — and sending on another network means extra recovery steps, so check before you send.',
   },
@@ -434,11 +238,7 @@ const RAIL_META: Record<RailKey, Omit<RailDisplay, 'address' | 'receiveLink' | '
     icon: 'mdi-credit-card-outline',
     tier: 'medium privacy',
     tierClass: 'text-dash-muted',
-    badge: 'easiest',
-    blurb:
-      'The easy rail. No wallet, no crypto, no setup — just tap and pay with a card or PayPal.',
-    privacyNote:
-      'We never learn who you are. You never learn who we are. A payment processor learns some details about you — that is how fiat rails work.',
+    privacyNote: 'The payment processor learns some details about you.',
     networkNote: '',
   },
 };
@@ -496,7 +296,7 @@ async function copyValue(value: string | null, key: RailKey) {
       if (copiedKey.value === key) copiedKey.value = null;
     }, 2000);
   } catch {
-    $q.notify({ type: 'negative', message: 'failed to copy', position: 'bottom' });
+    $q.notify({ type: 'negative', message: 'failed to copy' });
   }
 }
 
@@ -575,9 +375,6 @@ const selectedPlan = computed<PlanInfo>(() => planMap[selectedPlanId.value] ?? p
 const isContributionPlan = computed(() => selectedPlanId.value === 'contribution');
 const isUserNoteRequired = computed(() => !isContributionPlan.value);
 
-const selectedPlanSubLabel = computed(() => {
-  return isContributionPlan.value ? 'mourn contribution' : 'mourn donation';
-});
 const userNotePlaceholder = computed(() => {
   if (isContributionPlan.value) return 'your mourn username (optional note)';
   return 'your mourn username (required for donor status)';
@@ -595,8 +392,7 @@ async function submitProof() {
   if (isUserNoteRequired.value && !userNote.value.trim()) {
     $q.notify({
       type: 'negative',
-      message: 'mourn username is required to become a donor.',
-      position: 'bottom',
+      message: 'mourn username is required to become a donor',
     });
     return;
   }
@@ -621,22 +417,19 @@ async function submitProof() {
     $q.notify({
       type: 'positive',
       message: "proof submitted — we'll verify and upgrade your account shortly.",
-      position: 'bottom',
       timeout: 5000,
     });
 
     txHash.value = '';
     userNote.value = '';
   } catch (error) {
-    const response = (
-      error as { response?: { status?: number; data?: { error?: string } } }
-    )?.response;
+    const response = (error as { response?: { status?: number; data?: { error?: string } } })
+      ?.response;
 
     if (response?.status === 401) {
       $q.notify({
         type: 'negative',
-        message: 'your session expired — log in again and resubmit',
-        position: 'bottom',
+        message: 'your session expired, log in again and resubmit',
       });
       return;
     }
@@ -645,11 +438,96 @@ async function submitProof() {
     // message from the API — show it rather than a generic failure.
     $q.notify({
       type: 'negative',
-      message: response?.data?.error || 'could not submit your proof — try again in a moment',
-      position: 'bottom',
+      message: response?.data?.error || 'could not submit your proof, try again in a moment',
     });
   } finally {
     submitting.value = false;
   }
 }
 </script>
+
+<style scoped>
+.payment {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+}
+
+.payment p {
+  margin: 0;
+}
+
+.payment a:not(.m-btn) {
+  color: var(--primary);
+}
+
+.payment-note {
+  margin-top: var(--sp-3) !important;
+}
+
+.payment-rail__head {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  margin-bottom: var(--sp-2);
+}
+
+.payment-rail__head h2 {
+  margin: 0;
+}
+
+.payment-rail__tier {
+  margin-left: auto;
+  font-size: var(--fs-sm);
+}
+
+.payment-warning {
+  display: flex;
+  gap: var(--sp-2);
+  padding-top: var(--sp-3);
+  color: var(--dash-warning);
+  font-size: var(--fs-sm);
+}
+
+.payment-warning .q-icon {
+  margin-top: 1px;
+  flex: none;
+}
+
+.payment-address {
+  margin-top: var(--sp-4);
+  padding: var(--sp-3);
+  border: 1px solid var(--dash-border);
+  background: var(--dash-bg);
+  color: var(--dash-text);
+  font-size: var(--fs-sm);
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+
+.payment-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+  margin-top: var(--sp-3);
+}
+
+.payment a.m-btn--primary {
+  margin-top: var(--sp-4);
+}
+
+.payment-guide {
+  margin-top: var(--sp-4);
+  border: 1px solid var(--dash-border);
+}
+
+.payment-guide ol {
+  margin: 0;
+  padding: var(--sp-2) var(--sp-4) var(--sp-4) var(--sp-6);
+}
+
+.payment-guide strong {
+  color: var(--dash-text);
+  font-weight: 600;
+}
+</style>

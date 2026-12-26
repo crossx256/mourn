@@ -18,7 +18,7 @@
     <header class="call-topbar">
       <span class="call-encrypted">
         <q-icon name="sym_o_lock" size="11px" />
-        <span>ENCRYPTED</span>
+        <span>encrypted</span>
       </span>
       <div class="call-topbar-actions">
         <button
@@ -50,14 +50,12 @@
         </div>
         <div class="call-mini-info">
           <strong>{{ peerLabel }}</strong>
-          <span>{{ status }}<template v-if="calls.state.phase === 'ACTIVE'"> · {{ elapsed }}</template></span>
+          <span
+            >{{ status
+            }}<template v-if="calls.state.phase === 'ACTIVE'"> · {{ elapsed }}</template></span
+          >
         </div>
-        <button
-          type="button"
-          class="call-mini-end"
-          aria-label="End call"
-          @click="calls.hangup()"
-        >
+        <button type="button" class="call-mini-end" aria-label="End call" @click="calls.hangup()">
           <q-icon name="call_end" size="17px" />
         </button>
       </div>
@@ -96,7 +94,9 @@
             <template v-else-if="calls.state.phase === 'ACTIVE'"> · direct</template>
           </span>
         </div>
-        <p v-if="calls.android" class="call-hint">Speaker and microphone are controlled by the Android call service.</p>
+        <p v-if="calls.android" class="call-hint">
+          speaker and microphone are controlled by the android call service.
+        </p>
       </div>
 
       <div class="call-controls">
@@ -108,7 +108,7 @@
             @click="calls.decline()"
           >
             <span class="call-action-ring"><q-icon name="call_end" size="26px" /></span>
-            <span class="call-action-label">Decline</span>
+            <span class="call-action-label">decline</span>
           </button>
           <button
             type="button"
@@ -117,7 +117,7 @@
             @click="calls.accept()"
           >
             <span class="call-action-ring"><q-icon name="call" size="26px" /></span>
-            <span class="call-action-label">Accept</span>
+            <span class="call-action-label">accept</span>
           </button>
         </template>
         <template v-else-if="calls.busy">
@@ -145,7 +145,7 @@
             @click="calls.toggleSpeaker()"
           >
             <span class="call-action-ring"><q-icon name="volume_up" size="22px" /></span>
-            <span class="call-action-label">Speaker</span>
+            <span class="call-action-label">speaker</span>
           </button>
           <button
             type="button"
@@ -154,7 +154,7 @@
             @click="calls.hangup()"
           >
             <span class="call-action-ring"><q-icon name="call_end" size="26px" /></span>
-            <span class="call-action-label">End</span>
+            <span class="call-action-label">end</span>
           </button>
         </template>
         <template v-else-if="calls.enabled && calls.call">
@@ -165,7 +165,7 @@
             @click="calls.dial(calls.call!.linkId)"
           >
             <span class="call-action-ring"><q-icon name="call" size="26px" /></span>
-            <span class="call-action-label">Call again</span>
+            <span class="call-action-label">call again</span>
           </button>
         </template>
       </div>
@@ -210,9 +210,11 @@ function stopAlerts() {
 /** Caller-side ringback: two short tones until the callee answers. */
 function startRingback() {
   if (ringback) return;
-  const Ctor = typeof window !== 'undefined'
-    ? (window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext)
-    : undefined;
+  const Ctor =
+    typeof window !== 'undefined'
+      ? (window.AudioContext ??
+        (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext)
+      : undefined;
   if (!Ctor) return;
   try {
     const ctx = new Ctor();
@@ -248,7 +250,9 @@ function startRingback() {
   }
 }
 
-const elapsed = computed(() => callDuration(calls.call ?? { answeredAt: null, endedAt: null }, now.value));
+const elapsed = computed(() =>
+  callDuration(calls.call ?? { answeredAt: null, endedAt: null }, now.value),
+);
 
 const peerLabel = computed(() => {
   const link = links.links.find((row) => row.id === calls.call?.linkId);
@@ -299,7 +303,8 @@ watch(
     if (phase !== 'RINGING') return;
     // Android keeps the native CallStyle notification; the in-app tone is only a
     // fallback while the app is actually visible (e.g. notification sound muted).
-    const androidHidden = calls.android && typeof document !== 'undefined' && document.visibilityState !== 'visible';
+    const androidHidden =
+      calls.android && typeof document !== 'undefined' && document.visibilityState !== 'visible';
     if (androidHidden) return;
     if (sound !== 'silent' && typeof Audio !== 'undefined') {
       ringtone = new Audio('/mourn_notification.mp3');
@@ -325,12 +330,14 @@ const incoming = computed(() => {
   const state = calls.state as { phase: string; role?: string };
   return state.phase === 'RINGING' || state.role === 'callee';
 });
-const status = computed(() => callStatusLabel(
-  calls.state.phase,
-  calls.state.phase === 'ENDED' ? (calls.state.reason ?? null) : null,
-  incoming.value,
-  calls.error,
-));
+const status = computed(() =>
+  callStatusLabel(
+    calls.state.phase,
+    calls.state.phase === 'ENDED' ? (calls.state.reason ?? null) : null,
+    incoming.value,
+    calls.error,
+  ),
+);
 
 function dismiss() {
   dismissed.value = true;
@@ -358,9 +365,9 @@ watch(
     radial-gradient(120% 80% at 50% 0%, rgb(var(--m-accent-rgb) / 0.14), transparent 55%),
     rgb(var(--m-surface-rgb));
   border: 1px solid rgb(var(--m-border-rgb));
-  border-radius: 18px;
+  border-radius: 0;
   box-shadow: 0 18px 48px rgb(var(--m-bg-rgb) / 0.55);
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-family: var(--font-mono);
   overflow: hidden;
 }
 .call-overlay:not(.call-overlay--mini) {
@@ -418,8 +425,8 @@ watch(
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  font-size: 9px;
-  letter-spacing: 0.18em;
+  font-size: var(--fs-xs);
+  letter-spacing: var(--ls-wide);
   color: rgb(var(--m-textMuted-rgb));
 }
 .call-topbar-actions {
@@ -432,11 +439,13 @@ watch(
   width: 30px;
   height: 30px;
   border: 0;
-  border-radius: 8px;
+  border-radius: 0;
   background: transparent;
   color: rgb(var(--m-textMuted-rgb));
   cursor: pointer;
-  transition: background 0.15s ease, color 0.15s ease;
+  transition:
+    background 0.15s ease,
+    color 0.15s ease;
 }
 .call-icon-btn:hover {
   color: rgb(var(--m-text-rgb));
@@ -490,7 +499,7 @@ watch(
     inset 0 0 0 4px rgb(var(--m-bg-rgb) / 0.35);
   font-size: 32px;
   font-weight: 600;
-  letter-spacing: 0.04em;
+  letter-spacing: var(--ls-tight);
   color: rgb(var(--m-text-rgb));
   transition: box-shadow 0.4s ease;
 }
@@ -498,7 +507,7 @@ watch(
   width: 38px;
   height: 38px;
   flex: 0 0 38px;
-  font-size: 13px;
+  font-size: var(--fs-md);
   box-shadow: none;
 }
 .call-online-dot {
@@ -514,9 +523,9 @@ watch(
 .call-name {
   margin: 0;
   max-width: 100%;
-  font-size: 21px;
+  font-size: var(--fs-2xl);
   font-weight: 600;
-  letter-spacing: 0.01em;
+  letter-spacing: var(--ls-tight);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -526,9 +535,9 @@ watch(
   align-items: center;
   gap: 6px;
   margin: 2px 0 0;
-  font-size: 11px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-size: var(--fs-xs);
+  letter-spacing: var(--ls-label);
+  text-transform: lowercase;
   color: rgb(var(--m-textMuted-rgb));
 }
 .call-status-dot {
@@ -546,7 +555,7 @@ watch(
   margin: 2px 0 0;
   font-size: 30px;
   font-weight: 300;
-  letter-spacing: 0.06em;
+  letter-spacing: var(--ls-label);
   font-variant-numeric: tabular-nums;
   color: rgb(var(--m-text-rgb));
 }
@@ -563,11 +572,11 @@ watch(
   gap: 5px;
   padding: 4px 10px;
   border: 1px solid rgb(var(--m-border-rgb));
-  border-radius: 999px;
+  border-radius: 0;
   background: rgb(var(--m-card-rgb) / 0.5);
-  font-size: 9px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-size: var(--fs-xs);
+  letter-spacing: var(--ls-label);
+  text-transform: lowercase;
   color: rgb(var(--m-textMuted-rgb));
   white-space: nowrap;
 }
@@ -593,7 +602,7 @@ watch(
 }
 .call-hint {
   margin: 10px 0 0;
-  font-size: 10px;
+  font-size: var(--fs-xs);
   color: rgb(var(--m-textFaint-rgb));
   max-width: 300px;
 }
@@ -629,7 +638,11 @@ watch(
   border: 1px solid rgb(var(--m-border-rgb));
   background: rgb(var(--m-card-rgb));
   color: rgb(var(--m-text-rgb));
-  transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  transition:
+    transform 0.15s ease,
+    background 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease;
 }
 .call-action:hover:not(:disabled) .call-action-ring {
   transform: translateY(-1px);
@@ -642,9 +655,9 @@ watch(
   background: rgb(var(--m-accent-rgb) / 0.12);
 }
 .call-action-label {
-  font-size: 9px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  font-size: var(--fs-xs);
+  letter-spacing: var(--ls-label);
+  text-transform: lowercase;
   color: rgb(var(--m-textMuted-rgb));
 }
 .call-action--accept .call-action-ring {
@@ -675,7 +688,7 @@ watch(
   border-color: rgb(var(--m-danger-rgb));
 }
 .call-overlay--mini {
-  border-radius: 14px;
+  border-radius: 0;
   padding: 8px 10px 10px;
   right: max(16px, env(safe-area-inset-right));
   width: min(300px, calc(100vw - 32px));
@@ -694,11 +707,11 @@ watch(
   flex: 1;
   min-width: 0;
   gap: 1px;
-  font-size: 10px;
+  font-size: var(--fs-xs);
   color: rgb(var(--m-textMuted-rgb));
 }
 .call-mini-info strong {
-  font-size: 12px;
+  font-size: var(--fs-sm);
   color: rgb(var(--m-text-rgb));
   white-space: nowrap;
   overflow: hidden;

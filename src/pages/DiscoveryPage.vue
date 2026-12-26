@@ -300,7 +300,7 @@ async function initiateLink() {
 
     $q.notify({
       ...common,
-      message: 'Link request sent',
+      message: 'link request sent',
       color: 'primary',
       textColor: 'black',
       icon: 'mdi-shield-check',
@@ -308,8 +308,7 @@ async function initiateLink() {
   } catch {
     $q.notify({
       type: 'negative',
-      message: 'Failed to establish link',
-      position: 'bottom',
+      message: 'failed to establish link',
       timeout: 2000,
     });
   } finally {

@@ -73,7 +73,7 @@ defineProps<{
   border: none;
   position: relative;
   overflow: hidden;
-  font-family: 'Courier New', 'Consolas', monospace;
+  font-family: var(--font-mono);
 }
 
 /* Scanlines */
@@ -150,8 +150,8 @@ defineProps<{
   align-items: center;
   justify-content: center;
   gap: 6px;
-  font-size: 11px;
-  letter-spacing: 0.4em;
+  font-size: var(--fs-xs);
+  letter-spacing: var(--ls-wide);
 
   color: var(--primary, #ff0000);
   text-shadow:
@@ -177,9 +177,9 @@ defineProps<{
 
 /* Loading text */
 .loading-text {
-  font-family: 'Courier New', 'Consolas', monospace;
-  font-size: 11px;
-  letter-spacing: 0.1em;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  letter-spacing: var(--ls-label);
   color: var(--dash-muted, #888);
   margin-top: 8px;
 }
@@ -218,9 +218,9 @@ defineProps<{
 
 /* Rank styling */
 :deep(.MPleaderboard-rank) {
-  font-family: 'Courier New', 'Consolas', monospace;
-  font-size: 11px;
-  letter-spacing: 0.1em;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  letter-spacing: var(--ls-label);
   min-width: 32px;
   color: rgb(var(--m-accent-rgb, 255 0 0)) !important;
   opacity: 0.9;
@@ -248,25 +248,25 @@ defineProps<{
 
 /* Username styling */
 :deep(.MPleaderboard-username) {
-  font-family: 'Courier New', 'Consolas', monospace;
-  font-size: 13px;
-  letter-spacing: 0.05em;
+  font-family: var(--font-mono);
+  font-size: var(--fs-md);
+  letter-spacing: var(--ls-tight);
   color: var(--dash-text, #eee) !important;
 }
 
 /* Reputation styling */
 :deep(.MPleaderboard-rep) {
-  font-family: 'Courier New', 'Consolas', monospace;
-  font-size: 10px;
-  letter-spacing: 0.1em;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  letter-spacing: var(--ls-label);
   color: var(--dash-muted, #888) !important;
 }
 
 /* Empty state */
 :deep(.MPleaderboard-empty) {
-  font-family: 'Courier New', 'Consolas', monospace;
-  font-size: 12px;
-  letter-spacing: 0.1em;
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  letter-spacing: var(--ls-label);
   color: var(--dash-muted, #888);
   text-align: center;
   padding: 24px;
@@ -279,9 +279,9 @@ defineProps<{
 
 /* View all button */
 :deep(.MPleaderboard-view-all) {
-  font-family: 'Courier New', 'Consolas', monospace;
-  font-size: 10px;
-  letter-spacing: 0.2em;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  letter-spacing: var(--ls-wide);
   border-top: 1px solid var(--border, #30363d);
   transition: color 0.25s ease;
   padding: 12px;

@@ -4,9 +4,7 @@
     <div
       class="flex items-center justify-between px-3 py-2 border-b border-solid border-dash-border"
     >
-      <span class="text-[10px] text-dash-muted uppercase tracking-[2px] font-semibold">
-        preview
-      </span>
+      <span class="text-2xs text-dash-muted uppercase tracking-wide font-semibold"> preview </span>
       <div class="flex gap-1">
         <q-btn
           flat
@@ -120,7 +118,7 @@
             <div
               v-if="p.showHandle !== false"
               class="preview-handle"
-              :class="previewMode === 'mobile' ? 'text-[11px]' : ''"
+              :class="previewMode === 'mobile' ? 'text-2xs' : ''"
             >
               <span>@{{ dashboardStore.username || 'username' }}</span>
             </div>

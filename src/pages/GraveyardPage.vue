@@ -28,14 +28,14 @@
           class="absolute inset-0 flex flex-col items-center justify-center gap-3"
           style="
             color: var(--dash-muted);
-            font-family: monospace;
+            font-family: var(--font-mono);
             font-size: 12px;
             letter-spacing: 0.1em;
           "
         >
           <span style="opacity: 0.4">[ 3D VOID UNAVAILABLE ]</span>
           <button
-            class="text-[var(--primary)] underline"
+            class="text-primary underline"
             style="background: none; border: none; cursor: pointer; font-size: 11px"
             @click="retryWebgl"
           >
@@ -66,7 +66,7 @@
             Graveyard
           </h1>
           <p
-            class="text-xs tracking-[0.3em] uppercase mt-2 mb-0 font-light"
+            class="text-xs tracking-widest uppercase mt-2 mb-0 font-light"
             style="color: var(--dash-muted); text-shadow: 0 0 20px rgba(0, 0, 0, 0.8)"
           >
             Letters of time
@@ -94,7 +94,7 @@
           class="absolute top-28 md:top-32 left-8 md:left-12 pointer-events-none"
         >
           <span
-            class="text-[9px] font-mono tracking-[0.25em] uppercase"
+            class="text-2xs font-mono tracking-widest uppercase"
             style="color: var(--primary); text-shadow: 0 0 12px rgba(255, 0, 0, 0.5)"
           >
             [ offline galaxy ]
@@ -104,12 +104,12 @@
         <!-- Controls list: bottom-left — hidden on mobile (no keyboard on touch) -->
         <div class="lt-md:hidden absolute bottom-8 left-8 p-4">
           <div
-            class="text-xs tracking-[0.2em] uppercase mb-3 font-light"
+            class="text-xs tracking-widest uppercase mb-3 font-light"
             style="color: var(--dash-text); text-shadow: 0 0 20px rgba(0, 0, 0, 0.8)"
           >
             Controls
           </div>
-          <div class="flex flex-col gap-1 text-[10px] tracking-wider font-light font-mono">
+          <div class="flex flex-col gap-1 text-2xs tracking-wider font-light font-mono">
             <div style="color: var(--dash-muted); text-shadow: 0 0 15px rgba(0, 0, 0, 0.8)">
               <span style="color: var(--primary)">F</span> — Toggle FPS Mode
             </div>
@@ -133,7 +133,7 @@
 
         <!-- Red action button: top-right, prestige thin font, red fill -->
         <button
-          class="soul-btn pointer-events-auto absolute top-8 right-8 text-xs tracking-[0.25em] uppercase px-6 py-3 rounded cursor-pointer transition-all duration-300 font-light border border-solid font-mono"
+          class="soul-btn pointer-events-auto absolute top-8 right-8 text-xs tracking-widest uppercase px-6 py-3 cursor-pointer transition-all duration-300 font-light border border-solid font-mono"
           @click="drawerOpen = true"
         >
           mourn
@@ -145,7 +145,7 @@
         class="absolute bottom-12 left-1/2 -translate-x-1/2 w-full max-w-2xl px-8 z-20 pointer-events-auto flex flex-col items-center gap-2"
       >
         <div
-          class="text-xs uppercase tracking-[0.2em] font-light"
+          class="text-xs uppercase tracking-widest font-light"
           style="color: var(--dash-muted); text-shadow: 0 0 10px rgba(0, 0, 0, 0.8)"
         >
           <span class="mr-2">Timeline</span>
@@ -281,12 +281,15 @@ const offlineAuthorized = ref(false);
 function resolveOfflineAuthorized() {
   // L18: a keychain/probe rejection must read as "not authorized", not as a
   // page error (onErrorCaptured would flip the 3D view to its WebGL fallback).
-  return resolveOfflineAuthorizedSafely(async () => {
-    const m = await import('src/crypto/offlineVault');
-    return m.isOfflineModeAuthorized();
-  }, (authorized) => {
-    offlineAuthorized.value = authorized;
-  });
+  return resolveOfflineAuthorizedSafely(
+    async () => {
+      const m = await import('src/crypto/offlineVault');
+      return m.isOfflineModeAuthorized();
+    },
+    (authorized) => {
+      offlineAuthorized.value = authorized;
+    },
+  );
 }
 /** All offline galaxy surfaces (sync control + badge) gate on this. */
 const offlineSurfaceVisible = computed(() => isDesktopVault.value && offlineAuthorized.value);
@@ -319,7 +322,7 @@ async function doGalaxySync() {
   if (typeof navigator !== 'undefined' && !navigator.onLine) {
     $q.notify({
       type: 'warning',
-      message: 'You need a connection to download the galaxy.',
+      message: 'you need a connection to download the galaxy',
       timeout: 2500,
     });
     return;
@@ -332,13 +335,13 @@ async function doGalaxySync() {
     if (ok) {
       $q.notify({
         type: 'positive',
-        message: 'Galaxy saved for offline view.',
+        message: 'galaxy saved for offline view',
         timeout: 2500,
       });
     } else {
       $q.notify({
         type: 'negative',
-        message: 'Could not save the galaxy for offline view.',
+        message: 'could not save the galaxy for offline view',
         timeout: 3000,
       });
     }
@@ -560,7 +563,6 @@ async function onSubmitLetter(
       type: 'positive',
       message:
         'your message has been received. we will review it shortly. if it is accepted, you will find it here.',
-      position: 'bottom',
       timeout: 3000,
     });
     // Close drawer on success
@@ -568,8 +570,7 @@ async function onSubmitLetter(
   } else {
     $q.notify({
       type: 'negative',
-      message: result.error || 'the void rejected your message.',
-      position: 'bottom',
+      message: result.error || 'the void rejected your message',
       timeout: 4000,
     });
     // Keep drawer open on failure
@@ -614,9 +615,9 @@ async function onSubmitLetter(
   background: rgba(0, 0, 0, 0.55);
   border: 1px solid rgba(255, 255, 255, 0.18);
   color: #bbb;
-  font-family: 'SF Mono', 'Fira Code', 'Courier New', monospace;
-  font-size: 10px;
-  letter-spacing: 0.14em;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  letter-spacing: var(--ls-wide);
   text-transform: uppercase;
   padding: 6px 12px;
   line-height: 1;
@@ -669,7 +670,7 @@ async function onSubmitLetter(
     width: 100%;
     height: 8px;
     background: #ffffff;
-    border-radius: 10px;
+    border-radius: 0;
     border: none;
   }
 
@@ -682,7 +683,7 @@ async function onSubmitLetter(
     margin-top: -6px; /* vertically centre on 8 px track */
     background: var(--primary);
     border: none;
-    border-radius: 50%;
+    border-radius: 0;
     cursor: pointer;
     box-shadow: 0 0 8px rgba(255, 0, 0, 0.5);
     transition: all 0.2s;
@@ -702,7 +703,7 @@ async function onSubmitLetter(
     width: 100%;
     height: 8px;
     background: #ffffff;
-    border-radius: 10px;
+    border-radius: 0;
     border: none;
   }
 
@@ -712,7 +713,7 @@ async function onSubmitLetter(
     height: 20px;
     background: var(--primary);
     border: none;
-    border-radius: 50%;
+    border-radius: 0;
     cursor: pointer;
     box-shadow: 0 0 8px rgba(255, 0, 0, 0.5);
     transition: all 0.2s;
@@ -730,7 +731,7 @@ async function onSubmitLetter(
   /* ── Firefox progress fill (prevents default blue) ── */
   &::-moz-range-progress {
     background: #ffffff;
-    border-radius: 10px;
+    border-radius: 0;
     height: 8px;
   }
 }

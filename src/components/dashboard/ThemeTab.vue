@@ -1,21 +1,5 @@
 <template>
   <div class="client-theme-settings">
-    <div class="dash-back-inline mb-6">
-      <q-btn
-        v-if="$q.screen.lt.md"
-        flat
-        round
-        dense
-        icon="mdi-arrow-left"
-        to="/"
-        color="primary"
-        aria-label="back to home"
-      />
-      <h1 class="text-xl text-primary m-0 lowercase">client theme</h1>
-    </div>
-    <p class="text-muted text-xs">
-      Client chrome only, not your public profile. Saved on this device, with optional account sync.
-    </p>
     <q-card flat bordered dark class="dash-card mb-5"
       ><q-card-section>
         <div class="dash-section-title">palette</div>
@@ -30,7 +14,7 @@
             @click="edit({ preset, accent: null })"
           />
         </div>
-        <div class="dash-section-title">accent</div>
+        <div class="m-label mb-2">accent</div>
         <div class="theme-color-options" data-field="theme-accent">
           <q-btn outline label="palette default" @click="edit({ accent: null })" />
           <button
@@ -43,7 +27,9 @@
             @click="edit({ accent })"
           />
         </div>
-        <label class="theme-field-label" for="theme-accent-picker">custom accent color</label>
+        <label class="m-label theme-field-label mt-4" for="theme-accent-picker"
+          >custom accent</label
+        >
         <div class="theme-color-control">
           <input
             id="theme-accent-picker"
@@ -55,16 +41,11 @@
           />
           <span>{{ theme.prefs.accent ?? resolvedColors.accent }}</span>
         </div>
-        <p
-          id="theme-accent-warning"
-          role="status"
-          class="text-muted text-xs"
-          data-field="theme-accent-warning"
-        >
+        <p id="theme-accent-warning" role="status" class="m-hint" data-field="theme-accent-warning">
           {{
             accentAdjusted
-              ? `Shown as ${resolvedColors.accent}, lightened for readability. Your selected color is kept.`
-              : 'Choose any color. The app lightens dark accents when needed for readability.'
+              ? `shown as ${resolvedColors.accent}, lightened so it stays readable`
+              : ''
           }}
         </p>
       </q-card-section></q-card
@@ -72,7 +53,7 @@
     <q-card flat bordered dark class="dash-card mb-5"
       ><q-card-section>
         <div class="dash-section-title">size &amp; motion</div>
-        <label class="theme-field-label" for="theme-density">interface density</label>
+        <label class="m-label theme-field-label" for="theme-density">interface density</label>
         <q-select
           id="theme-density"
           dark
@@ -84,8 +65,8 @@
           :options="['compact', 'comfortable', 'spacious']"
           @update:model-value="edit({ density: $event })"
         />
-        <label v-if="isDesktopBuild" class="theme-field-label" for="theme-scale"
-          >desktop UI scale</label
+        <label v-if="isDesktopBuild" class="m-label theme-field-label" for="theme-scale"
+          >interface scale</label
         >
         <q-select
           v-if="isDesktopBuild"
@@ -99,10 +80,7 @@
           :options="[0.9, 1, 1.1, 1.25]"
           @update:model-value="edit({ scale: $event })"
         />
-        <p v-else class="text-muted text-xs">
-          Mobile uses density only; global zoom is never applied.
-        </p>
-        <label class="theme-field-label" for="theme-chat-size">chat text size</label>
+        <label class="m-label theme-field-label" for="theme-chat-size">chat text size</label>
         <q-select
           id="theme-chat-size"
           dark
@@ -114,7 +92,7 @@
           :options="['sm', 'md', 'lg']"
           @update:model-value="extras({ chatTextSize: $event })"
         />
-        <label class="theme-field-label" for="theme-chat-density">chat density</label>
+        <label class="m-label theme-field-label" for="theme-chat-density">chat density</label>
         <q-select
           id="theme-chat-density"
           dark
@@ -135,7 +113,7 @@
             "
           />
           <div class="toggle-switch"></div>
-          <span class="toggle-label">OpenDyslexic font (bundled, client text only)</span>
+          <span class="toggle-label">OpenDyslexic font</span>
         </label>
         <label class="toggle-item compact" data-field="theme-motion"
           ><input
@@ -144,21 +122,18 @@
             @change="extras({ reduceMotion: ($event.target as HTMLInputElement).checked })"
           />
           <div class="toggle-switch"></div>
-          <span class="toggle-label">reduce motion / performance mode</span></label
+          <span class="toggle-label">reduce motion</span></label
         >
         <label class="toggle-item compact" data-field="theme-haptics"
           ><input type="checkbox" :checked="hapticsEnabled" @change="onHapticsToggle" />
           <div class="toggle-switch"></div>
-          <span class="toggle-label">haptic feedback (vibration on taps and sends)</span></label
+          <span class="toggle-label">haptic feedback</span></label
         >
       </q-card-section></q-card
     >
     <q-card flat bordered dark class="dash-card mb-5">
       <q-card-section>
-        <div class="section-title">background effects</div>
-        <p class="text-muted text-xs mb-4">
-          Preview behind client screens, never your public profile. Choose none to turn effects off.
-        </p>
+        <div class="dash-section-title">background effects</div>
         <div class="theme-choice-grid mb-4" data-field="theme-fx-pattern">
           <q-btn
             v-for="pattern in patterns"
@@ -171,20 +146,13 @@
             @click="setPattern(pattern)"
           />
         </div>
-        <p v-if="effectsDisabled" class="text-muted text-xs" data-field="theme-fx-note">
-          Effects are paused while reduced motion or performance mode is enabled. Your choice is
-          kept; none always turns effects off.
+        <p v-if="effectsDisabled" class="m-hint" data-field="theme-fx-note">
+          paused while reduced motion or performance mode is on
         </p>
-        <p
-          v-if="batteryWarning"
-          role="status"
-          class="text-muted text-xs"
-          data-field="theme-fx-battery"
-        >
-          Animated backgrounds can increase battery use on mobile. Choose none or dots for lighter
-          rendering.
+        <p v-if="batteryWarning" role="status" class="m-hint" data-field="theme-fx-battery">
+          animated backgrounds use more battery
         </p>
-        <div class="section-title">effect color</div>
+        <div class="m-label mb-2">effect color</div>
         <div class="theme-color-options mb-4" data-field="theme-fx-color">
           <q-btn
             outline
@@ -203,7 +171,9 @@
             @click="fx({ color })"
           />
         </div>
-        <label class="theme-field-label" for="theme-fx-color-picker">custom effect color</label>
+        <label class="m-label theme-field-label" for="theme-fx-color-picker"
+          >custom effect color</label
+        >
         <div class="theme-color-control mb-4">
           <input
             id="theme-fx-color-picker"
@@ -215,7 +185,7 @@
           />
           <span>{{ theme.prefs.fx.color || 'palette color' }}</span>
         </div>
-        <div class="theme-field-label">effect intensity</div>
+        <div class="m-label theme-field-label">effect intensity</div>
         <q-slider
           data-field="theme-fx-intensity"
           aria-label="effect intensity"
@@ -227,7 +197,7 @@
           label
           @update:model-value="$event !== null && fx({ intensity: $event })"
         />
-        <div class="theme-field-label">effect size</div>
+        <div class="m-label theme-field-label">effect size</div>
         <q-slider
           data-field="theme-fx-size"
           aria-label="effect size"
@@ -248,22 +218,16 @@
           <div class="toggle-switch"></div>
           <div class="toggle-info">
             <span class="toggle-label">frosted surfaces</span>
-            <span class="toggle-desc"
-              >translucent panels where supported; opaque fallback otherwise</span
-            >
           </div>
         </label>
       </q-card-section>
     </q-card>
     <q-card flat bordered dark class="dash-card mb-5">
       <q-card-section>
-        <div class="section-title">theme codes</div>
-        <p class="text-muted text-xs">
-          Share a look, not device or account settings. Imports are previews until Save theme.
-        </p>
+        <div class="dash-section-title">theme codes</div>
         <q-btn outline label="export code" @click="exportCode" />
-        <label v-if="exportedCode" class="theme-field-label mt-3" for="theme-code-output"
-          >theme code — select to copy</label
+        <label v-if="exportedCode" class="m-label theme-field-label mt-3" for="theme-code-output"
+          >theme code</label
         >
         <q-input
           v-if="exportedCode"
@@ -277,7 +241,9 @@
           type="textarea"
           data-field="theme-code-output"
         />
-        <label class="theme-field-label mt-3" for="theme-code-input">paste theme code</label>
+        <label class="m-label theme-field-label mt-3" for="theme-code-input"
+          >paste theme code</label
+        >
         <q-input
           id="theme-code-input"
           v-model="codeInput"
@@ -296,7 +262,7 @@
           :disable="!codeInput"
           @click="importCode"
         />
-        <p role="status" class="text-muted text-xs" data-field="theme-code-status">
+        <p role="status" class="m-hint" data-field="theme-code-status">
           {{ codeStatus }}
         </p>
       </q-card-section>
@@ -304,7 +270,7 @@
     <q-card flat bordered dark class="dash-card mb-5"
       ><q-card-section>
         <div class="dash-section-title">personal presets</div>
-        <label class="theme-field-label" for="theme-preset-name">preset name</label>
+        <label class="m-label theme-field-label" for="theme-preset-name">preset name</label>
         <q-input
           id="theme-preset-name"
           v-model="name"
@@ -322,12 +288,9 @@
           :disable="!canAddPreset"
           @click="addPreset"
         />
-        <p class="text-muted text-xs">
-          {{ theme.prefs.saved.length }} saved · {{ MAX_PERSONAL_PRESETS }} slots.
-          <span v-if="theme.prefs.saved.length >= MAX_PERSONAL_PRESETS">
-            Delete a preset to make room before adding another.
-          </span>
-          Preset changes are committed with Save theme below.
+        <p class="m-hint">
+          {{ theme.prefs.saved.length }} / {{ MAX_PERSONAL_PRESETS }} saved. press save theme to
+          keep changes.
         </p>
         <div v-for="saved in theme.prefs.saved" :key="saved.id" class="flex gap-2 mb-2">
           <q-btn
@@ -364,14 +327,14 @@
       <q-btn outline label="cancel preview" :disable="!theme.dirty" @click="theme.cancel()" />
       <q-btn flat label="reset to default" @click="theme.reset()" />
     </div>
-    <p role="status" class="text-muted text-xs">
+    <p role="status" class="m-hint">
       {{
         theme.error ||
         (theme.pending
-          ? 'Saved on this device; account sync pending.'
+          ? 'saved on this device, account sync pending'
           : theme.dirty
-            ? 'Live preview — not saved.'
-            : 'Theme saved on this device.')
+            ? 'preview, not saved'
+            : 'saved')
       }}
     </p>
   </div>
@@ -478,8 +441,7 @@ async function exportCode() {
       font: p.font,
     });
   } catch {
-    codeStatus.value =
-      'This look cannot be exported. Check the preset name and try again.';
+    codeStatus.value = 'This look cannot be exported. Check the preset name and try again.';
     return;
   }
   try {
@@ -547,8 +509,17 @@ onBeforeUnmount(() => {
 }
 .client-theme-settings .theme-choice-grid :deep(.q-btn) {
   min-width: 0;
-  min-height: 44px;
+  min-height: var(--ctl-h);
   padding: 8px;
+}
+.client-theme-settings .theme-choice-grid :deep(.q-btn) {
+  border: 1px solid var(--dash-border-hover);
+  background: transparent !important;
+  color: var(--dash-text) !important;
+}
+.client-theme-settings .theme-choice-grid :deep(.q-btn[aria-pressed='true']) {
+  border-color: var(--primary);
+  color: var(--primary) !important;
 }
 .client-theme-settings .theme-choice-grid :deep(.q-btn__content) {
   min-width: 0;
@@ -564,7 +535,7 @@ onBeforeUnmount(() => {
 .client-theme-settings .theme-field-label {
   display: block;
   margin-bottom: 8px;
-  font-size: 13px;
+  font-size: var(--fs-md);
   line-height: 1.5;
 }
 .client-theme-settings .theme-color-control {
@@ -576,8 +547,7 @@ onBeforeUnmount(() => {
 }
 .client-theme-settings input[type='color'] {
   width: 64px;
-  height: 44px;
-  padding: 3px;
+  height: var(--ctl-h);
   cursor: pointer;
 }
 .client-theme-settings .dashboard-no-label-field {
@@ -585,7 +555,7 @@ onBeforeUnmount(() => {
   min-width: 0;
 }
 .client-theme-settings .dashboard-no-label-field :deep(.q-field__control) {
-  min-height: 44px;
+  min-height: var(--ctl-h);
 }
 .client-theme-settings .toggle-item {
   min-height: 48px;
@@ -600,9 +570,9 @@ onBeforeUnmount(() => {
   }
 }
 .client-theme-settings .theme-swatch {
-  flex: 0 0 44px;
-  width: 44px;
-  height: 44px;
+  flex: 0 0 var(--ctl-h);
+  width: var(--ctl-h);
+  height: var(--ctl-h);
   border: 2px solid transparent;
   cursor: pointer;
 }

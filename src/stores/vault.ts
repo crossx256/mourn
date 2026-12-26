@@ -5366,13 +5366,13 @@ const decryptingEngine = engine;
       return new Promise((resolve) => {
         try {
           Dialog.create({
-            title: 'Device storage is full',
+            title: 'device storage is full',
             message:
-              `Mourn cannot save this conversation. To make room it can delete the history ` +
-              `of ${chatCount === 1 ? '1 other chat' : `${chatCount} other chats`} on this device. ` +
-              'That cannot be undone.',
-            cancel: { label: 'Keep my history', flat: true, color: 'grey-7', noCaps: true },
-            ok: { label: 'Delete old chats', color: 'negative', noCaps: true },
+              `mourn cannot save this conversation. delete the history of ` +
+              `${chatCount === 1 ? '1 other chat' : `${chatCount} other chats`} on this device ` +
+              'to make room? this cannot be undone.',
+            cancel: { label: 'keep history', flat: true, color: 'grey-7', noCaps: true },
+            ok: { label: 'delete old chats', color: 'negative', noCaps: true },
             persistent: true,
           })
             .onOk(() => resolve(true))

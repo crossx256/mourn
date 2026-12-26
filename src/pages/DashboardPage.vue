@@ -7,7 +7,7 @@
         <div class="dashboard-workspace">
           <div class="dashboard-workspace__inner">
             <div class="dashboard-workspace__bar">
-              <span class="dashboard-workspace__title">dashboard</span>
+              <h1 class="dashboard-workspace__title">{{ activeTabLabel }}</h1>
               <span
                 class="dashboard-workspace__status"
                 :class="{ 'is-dirty': hasUnsavedDashboardChanges }"
@@ -15,14 +15,14 @@
               >
                 {{
                   dashboardStore.isLoading
-                    ? 'Loading profile'
+                    ? 'loading'
                     : !dashboardStore.user && dashboardStore.error
-                      ? 'Profile unavailable'
+                      ? 'profile unavailable'
                       : dashboardStore.isSaving
-                      ? 'Saving changes'
-                      : hasUnsavedDashboardChanges
-                        ? 'Unsaved changes'
-                        : 'No unsaved changes'
+                        ? 'saving'
+                        : hasUnsavedDashboardChanges
+                          ? 'Unsaved changes'
+                          : 'No unsaved changes'
                 }}
               </span>
             </div>
@@ -54,9 +54,17 @@
           @wheel.passive="cancelSectionNavigation"
           @touchstart.passive="cancelSectionNavigation"
         >
-          <div v-if="!dashboardStore.user && !dashboardStore.isLoading && dashboardStore.error" class="q-pa-md">
+          <div
+            v-if="!dashboardStore.user && !dashboardStore.isLoading && dashboardStore.error"
+            class="q-pa-md"
+          >
             <p role="alert">{{ dashboardStore.error }}</p>
-            <q-btn outline no-caps label="Retry profile" @click="dashboardStore.fetchDashboardData()" />
+            <q-btn
+              outline
+              no-caps
+              label="Retry profile"
+              @click="dashboardStore.fetchDashboardData()"
+            />
           </div>
           <transition v-if="dashboardStore.user" name="fade" mode="out-in">
             <div :key="activeTab">
@@ -82,47 +90,40 @@
         <DashboardPreview />
       </section>
 
-      <q-dialog v-model="showLeavePrompt" persistent transition-show="fade" transition-hide="fade">
-        <q-card class="dashboard-leave-dialog bg-[#0f0f12] text-white border border-[#2a2a30]">
-          <q-card-section class="pb-2">
-            <div class="text-[10px] uppercase tracking-[0.35em] text-primary/70 mb-2">
-              unsaved changes
-            </div>
-            <div class="text-lg font-semibold">Leave this page?</div>
-            <p class="mt-2 text-sm text-white/70 leading-relaxed">
-              You have unsaved dashboard changes. Leave and revert will discard them, leave and save
-              will keep them, or cancel will keep you here.
-            </p>
-          </q-card-section>
-
-          <q-card-actions align="right" class="gap-2 px-4 pb-4 pt-0">
-            <q-btn
-              flat
-              no-caps
-              label="cancel"
-              class="text-white/70"
-              :disable="isResolvingLeavePrompt"
+      <q-dialog v-model="showLeavePrompt" persistent>
+        <DialogCard title="unsaved changes" size="md" hide-close>
+          <p>save your changes before leaving?</p>
+          <template #actions>
+            <button
+              type="button"
+              class="m-btn"
+              :disabled="isResolvingLeavePrompt"
               @click="cancelLeavePrompt"
-            />
-            <q-btn
-              flat
-              no-caps
-              label="leave and revert"
-              class="text-primary"
-              :disable="isResolvingLeavePrompt"
+            >
+              stay
+            </button>
+            <button
+              type="button"
+              class="m-btn m-btn--danger"
+              :disabled="isResolvingLeavePrompt"
               @click="resolveLeavePrompt('revert')"
-            />
-            <q-btn
-              unelevated
-              no-caps
-              label="leave and save"
-              color="primary"
-              :loading="isResolvingLeavePrompt && leavePromptAction === 'save'"
-              :disable="isResolvingLeavePrompt"
+            >
+              discard
+            </button>
+            <button
+              type="button"
+              class="m-btn m-btn--primary"
+              :disabled="isResolvingLeavePrompt"
               @click="resolveLeavePrompt('save')"
-            />
-          </q-card-actions>
-        </q-card>
+            >
+              {{
+                isResolvingLeavePrompt && leavePromptAction === 'save'
+                  ? 'saving…'
+                  : 'save and leave'
+              }}
+            </button>
+          </template>
+        </DialogCard>
       </q-dialog>
       <ChangePasswordModal v-model="showChangePasswordModal" />
       <DeleteAccountModal v-model="showDeleteAccountModal" />
@@ -131,6 +132,7 @@
 </template>
 
 <script setup lang="ts">
+import DialogCard from 'src/components/DialogCard.vue';
 import { THEME_ENABLED, useThemeStore } from 'src/stores/theme';
 import {
   ref,
@@ -451,7 +453,8 @@ function collectSections() {
     .filter((card) => !card.parentElement?.closest('.dash-card'))
     .flatMap((card) => {
       const heading = card.querySelector<HTMLElement>('.dash-section-title, .section-title');
-      const label = heading?.textContent?.trim();
+      // Title text only: counts and buttons live in child elements.
+      const label = heading?.firstChild?.textContent?.trim();
       return heading && label ? [{ label, card, heading }] : [];
     });
   updateActiveSection();
@@ -646,7 +649,6 @@ async function saveChanges() {
         ? 'Changes saved on this device; theme account sync pending.'
         : 'Changes saved successfully'
       : error,
-    position: 'bottom-right',
   });
 
   return success;
@@ -667,10 +669,10 @@ async function saveChanges() {
 .dashboard-workspace {
   position: relative;
   z-index: 5;
-  margin: 0 calc(-1 * var(--workspace-gutter)) 15px;
+  margin: 0 calc(-1 * var(--workspace-gutter)) var(--sp-5);
   padding: 0 var(--workspace-gutter);
-  border-bottom: 1px solid #292929;
-  background: #000;
+  border-bottom: 1px solid var(--dash-border);
+  background: rgb(var(--m-bg-rgb));
   isolation: isolate;
 }
 
@@ -688,9 +690,13 @@ async function saveChanges() {
 }
 
 .dashboard-workspace__title {
-  color: #f0f0f0;
-  font-size: 14px;
+  margin: 0;
+  color: var(--dash-text);
+  font-size: var(--fs-xl);
   font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: 0;
+  text-transform: lowercase;
 }
 
 .dashboard-workspace__status {
@@ -698,15 +704,16 @@ async function saveChanges() {
   align-items: center;
   gap: 8px;
 
-  color: #a6a6a6;
-  font-size: 11px;
+  color: var(--dash-muted);
+  font-size: var(--fs-sm);
+  text-transform: lowercase;
   white-space: nowrap;
 }
 
 .dashboard-workspace__status::before {
   width: 6px;
   height: 6px;
-  background: #777;
+  background: var(--dash-muted);
   content: '';
 }
 
@@ -718,7 +725,7 @@ async function saveChanges() {
   display: flex;
   min-width: 0;
   align-items: center;
-  border-top: 1px solid #1d1d1d;
+  border-top: 1px solid var(--dash-border);
 }
 
 .dashboard-workspace__section-list {
@@ -736,10 +743,10 @@ async function saveChanges() {
   padding: 10px 2px 8px;
   border: 0;
   border-bottom: 2px solid transparent;
-  color: #aaa;
+  color: var(--dash-muted);
   background: transparent;
   font: inherit;
-  font-size: 11px;
+  font-size: var(--fs-sm);
   white-space: nowrap;
   cursor: pointer;
   transition:
@@ -748,12 +755,12 @@ async function saveChanges() {
 }
 
 .dashboard-workspace__section-list button:hover {
-  color: #d0d0d0;
+  color: var(--dash-text);
 }
 
 .dashboard-workspace__section-list button.is-current {
   border-bottom-color: var(--primary);
-  color: #fff;
+  color: var(--dash-text);
 }
 
 .dashboard-workspace__section-list button:focus-visible {
@@ -788,30 +795,6 @@ async function saveChanges() {
   max-width: 960px;
   margin: 0 auto;
   padding-bottom: 64px;
-}
-
-.dashboard-content :deep(.dash-back-btn) {
-  display: none;
-}
-
-.dashboard-content :deep(h1) {
-  color: #f3f3f3 !important;
-  font-size: 24px;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  line-height: 1.25;
-}
-
-.dashboard-content :deep(.dash-section-title),
-.dashboard-content :deep(.section-title) {
-  color: #e5e5e5;
-  font-size: 13px;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-}
-
-.dashboard-content :deep(.dash-card > .q-card__section) {
-  padding: 22px 24px;
 }
 
 .dashboard-content :deep(.dash-card.is-section-target) {

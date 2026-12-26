@@ -114,7 +114,7 @@ onBeforeUnmount(() => {
   color: rgb(var(--m-text-rgb));
   background: rgb(var(--m-surface-rgb));
   border: 1px solid rgb(var(--m-borderStrong-rgb));
-  font-size: 12px;
+  font-size: var(--fs-sm);
   white-space: nowrap;
 }
 </style>

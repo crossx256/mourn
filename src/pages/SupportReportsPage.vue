@@ -1,42 +1,23 @@
 <template>
-  <q-page class="min-h-screen bg-dash-bg px-4 py-16 relative">
-    <q-btn
-      round
-      flat
-      icon="mdi-arrow-left"
-      to="/"
-      class="absolute left-4 top-4 text-primary z-10"
-      aria-label="back to home"
-    />
-
-    <div class="tickets-shell">
-      <header class="tickets-header">
-        <h1 class="tickets-title">support &amp; reports</h1>
-        <p class="tickets-subtitle">
-          open a support ticket, or report a person, message, suite or graveyard star.
-        </p>
-        <q-separator class="bg-dash-border tickets-separator" />
-      </header>
+  <q-page>
+    <div class="m-page m-page--narrow">
+      <PageHeader title="support" />
 
       <q-tabs v-model="tab" dense class="tickets-tabs" indicator-color="primary" align="left">
-        <q-tab name="submit" label="submit a ticket" />
+        <q-tab name="submit" label="new ticket" />
         <q-tab name="mine" label="my tickets" />
       </q-tabs>
       <q-separator class="bg-dash-border" />
 
       <q-tab-panels v-model="tab" animated class="tickets-panels bg-dash-bg">
         <q-tab-panel name="submit" class="tickets-panel">
-          <q-card flat class="tickets-card">
-            <q-card-section>
-              <TicketComposer
-                embedded
-                :prefill="prefill"
-                :initial-type="initialType"
-                @submitted="onSubmitted"
-                @view-mine="tab = 'mine'"
-              />
-            </q-card-section>
-          </q-card>
+          <TicketComposer
+            embedded
+            :prefill="prefill"
+            :initial-type="initialType"
+            @submitted="onSubmitted"
+            @view-mine="tab = 'mine'"
+          />
         </q-tab-panel>
 
         <q-tab-panel name="mine" class="tickets-panel">
@@ -62,9 +43,7 @@
 
           <div v-if="store.loading" class="tickets-empty">loading your tickets…</div>
 
-          <div v-else-if="store.myTickets.length === 0" class="tickets-empty">
-            you haven't submitted any tickets yet.
-          </div>
+          <div v-else-if="store.myTickets.length === 0" class="m-empty">no tickets yet.</div>
 
           <div v-else class="tickets-mine-list">
             <q-card
@@ -131,6 +110,7 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref } from 'vue';
 import { useRoute } from 'vue-router';
+import PageHeader from 'src/components/PageHeader.vue';
 import TicketComposer from 'src/components/tickets/TicketComposer.vue';
 import { useTicketsStore } from 'src/stores/tickets';
 import { getTicketMessagePrefill, clearTicketMessagePrefill } from 'src/utils/ticketLinks';
@@ -207,39 +187,10 @@ onUnmounted(clearTicketMessagePrefill);
 </script>
 
 <style scoped>
-.tickets-shell {
-  max-width: 860px;
-  margin: 0 auto;
-  font-family: 'Courier New', monospace;
-}
-
-.tickets-header {
-  margin-bottom: 1.25rem;
-}
-
-.tickets-title {
-  margin: 0 0 0.35rem;
-  color: var(--dash-text, #eeeeee);
-  font-size: 1.5rem;
-  font-weight: 700;
-  letter-spacing: 0.5px;
-  text-transform: lowercase;
-}
-
-.tickets-subtitle {
-  margin: 0;
-  color: var(--dash-muted, #888888);
-  font-size: 0.75rem;
-}
-
-.tickets-separator {
-  margin-top: 1rem;
-}
-
 .tickets-tabs {
-  color: var(--dash-muted, #888888);
-  font-family: 'Courier New', monospace;
-  font-size: 0.75rem;
+  color: var(--dash-muted);
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
   text-transform: lowercase;
 }
 
@@ -251,12 +202,6 @@ onUnmounted(clearTicketMessagePrefill);
   padding: 1.25rem 0;
 }
 
-.tickets-card {
-  border: 1px solid var(--dash-border, #1a1a1a);
-  border-radius: 0;
-  background: var(--dash-card, #101010);
-}
-
 .tickets-mine-header {
   display: flex;
   align-items: center;
@@ -266,8 +211,8 @@ onUnmounted(clearTicketMessagePrefill);
 }
 
 .tickets-mine-count {
-  color: var(--dash-muted, #888888);
-  font-size: 0.72rem;
+  color: var(--dash-muted);
+  font-size: var(--fs-xs);
 }
 
 .tickets-error {
@@ -276,17 +221,16 @@ onUnmounted(clearTicketMessagePrefill);
   gap: 0.5rem;
   margin-bottom: 1rem;
   padding: 0.6rem 0.75rem;
-  border: 1px solid var(--primary, #ff0000);
-  border-radius: 0;
+  border: 1px solid var(--primary);
   background: rgba(255, 0, 0, 0.12);
-  color: var(--primary, #ff0000);
-  font-size: 0.72rem;
+  color: var(--primary);
+  font-size: var(--fs-xs);
 }
 
 .tickets-empty {
   padding: 2.5rem 1rem;
-  color: var(--dash-muted, #888888);
-  font-size: 0.75rem;
+  color: var(--dash-muted);
+  font-size: var(--fs-sm);
   text-align: center;
 }
 
@@ -297,9 +241,8 @@ onUnmounted(clearTicketMessagePrefill);
 }
 
 .tickets-mine-card {
-  border: 1px solid var(--dash-border, #1a1a1a);
-  border-radius: 0;
-  background: var(--dash-card, #101010);
+  border: 1px solid var(--dash-border);
+  background: var(--dash-card);
 }
 
 .tickets-mine-row {
@@ -310,50 +253,50 @@ onUnmounted(clearTicketMessagePrefill);
 }
 
 .tickets-mine-ref {
-  color: var(--dash-text, #eeeeee);
-  font-size: 0.8rem;
+  color: var(--dash-text);
+  font-size: var(--fs-md);
   font-weight: 600;
 }
 
 .tickets-status,
 .tickets-mine-type {
   border-radius: 0 !important;
-  font-family: 'Courier New', monospace !important;
-  font-size: 0.64rem !important;
+  font-family: var(--font-mono) !important;
+  font-size: var(--fs-xs) !important;
 }
 
 .tickets-status--pending {
-  background: var(--dash-warning, #ffaa00) !important;
-  color: var(--dash-bg, #000000) !important;
+  background: var(--dash-warning) !important;
+  color: var(--dash-bg) !important;
 }
 
 .tickets-status--progress {
   background: transparent !important;
-  border: 1px solid var(--dash-warning, #ffaa00) !important;
-  color: var(--dash-warning, #ffaa00) !important;
+  border: 1px solid var(--dash-warning) !important;
+  color: var(--dash-warning) !important;
 }
 
 .tickets-status--resolved {
-  background: var(--dash-success, #00ff00) !important;
-  color: var(--dash-bg, #000000) !important;
+  background: var(--dash-success) !important;
+  color: var(--dash-bg) !important;
 }
 
 .tickets-mine-type {
   background: transparent !important;
-  border: 1px solid var(--dash-border, #1a1a1a) !important;
-  color: var(--dash-muted, #888888) !important;
+  border: 1px solid var(--dash-border) !important;
+  color: var(--dash-muted) !important;
 }
 
 .tickets-mine-category,
 .tickets-mine-target {
-  color: var(--dash-muted, #888888);
-  font-size: 0.68rem;
+  color: var(--dash-muted);
+  font-size: var(--fs-xs);
 }
 
 .tickets-mine-date {
   margin-left: auto;
-  color: var(--dash-muted, #888888);
-  font-size: 0.66rem;
+  color: var(--dash-muted);
+  font-size: var(--fs-xs);
 }
 
 .tickets-mine-body {
@@ -362,8 +305,8 @@ onUnmounted(clearTicketMessagePrefill);
 
 .tickets-mine-description {
   margin: 0;
-  color: var(--dash-text, #eeeeee);
-  font-size: 0.75rem;
+  color: var(--dash-text);
+  font-size: var(--fs-sm);
   line-height: 1.65;
   white-space: pre-wrap;
   word-break: break-word;
@@ -372,21 +315,20 @@ onUnmounted(clearTicketMessagePrefill);
 .tickets-mine-resolution {
   margin-top: 0.85rem;
   padding: 0.6rem 0.75rem;
-  border: 1px solid var(--dash-border, #1a1a1a);
-  border-radius: 0;
-  background: var(--dash-bg, #000000);
+  border: 1px solid var(--dash-border);
+  background: var(--dash-bg);
 }
 
 .tickets-mine-resolution span {
-  color: var(--dash-muted, #888888);
-  font-size: 0.66rem;
+  color: var(--dash-muted);
+  font-size: var(--fs-xs);
   text-transform: lowercase;
 }
 
 .tickets-mine-resolution p {
   margin: 0.3rem 0 0;
-  color: var(--dash-text, #eeeeee);
-  font-size: 0.75rem;
+  color: var(--dash-text);
+  font-size: var(--fs-sm);
   line-height: 1.6;
 }
 
@@ -396,22 +338,22 @@ onUnmounted(clearTicketMessagePrefill);
   justify-content: space-between;
   gap: 1rem;
   margin-top: 1.25rem;
-  color: var(--dash-muted, #888888);
-  font-size: 0.7rem;
+  color: var(--dash-muted);
+  font-size: var(--fs-xs);
 }
 
 .tickets-secondary-btn {
-  border: 1px solid var(--dash-border, #1a1a1a) !important;
+  border: 1px solid var(--dash-border) !important;
   border-radius: 0 !important;
-  background: var(--dash-card, #101010) !important;
-  color: var(--dash-text, #eeeeee) !important;
-  font-family: 'Courier New', monospace;
-  font-size: 0.7rem;
+  background: var(--dash-card) !important;
+  color: var(--dash-text) !important;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
   text-transform: lowercase;
 }
 
 .tickets-secondary-btn:hover {
-  border-color: var(--primary, #ff0000) !important;
-  color: var(--primary, #ff0000) !important;
+  border-color: var(--primary) !important;
+  color: var(--primary) !important;
 }
 </style>

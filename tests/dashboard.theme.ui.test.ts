@@ -140,6 +140,14 @@ async function mount({ profileDirty = false, themeDirty = true } = {}) {
       ChangePasswordModal: blank,
       DeleteAccountModal: blank,
     },
+    'src/components/DialogCard.vue': {
+      default: {
+        setup:
+          (_: unknown, { slots }: { slots: Vue.Slots }) =>
+          () =>
+            Vue.h('section', [slots.default?.(), slots.actions?.()]),
+      },
+    },
   };
   const exports: Record<string, any> = {};
   new Function('require', 'exports', js)((id: string) => {
@@ -177,7 +185,15 @@ async function mount({ profileDirty = false, themeDirty = true } = {}) {
   const status = () => all(root).find((n) => n.props.role === 'status')?.text;
   const alert = () => all(root).find((n) => n.props.role === 'alert')?.text;
   const click = async (label: string) => {
-    const button = all(root).find((n) => n.type === 'q-btn' && n.props.label === label);
+    const button = all(root).find(
+      (n) =>
+        (n.type === 'q-btn' && n.props.label === label) ||
+        (n.type === 'button' &&
+          all(n)
+            .map((child) => child.text)
+            .join('')
+            .trim() === label),
+    );
     expect(button, label).toBeTruthy();
     await button!.props.onClick();
     await Vue.nextTick();
@@ -226,7 +242,7 @@ describe('Dashboard theme save and leave controls', () => {
   it('leave and save commits theme-only changes and allows navigation with account sync pending', async () => {
     const ui = await mount();
     expect(ui.guard('/chains')).toBe(false);
-    await ui.click('leave and save');
+    await ui.click('save and leave');
     expect(ui.theme.save).toHaveBeenCalledOnce();
     expect(ui.dashboard.saveProfile).not.toHaveBeenCalled();
     expect(ui.router.push).toHaveBeenCalledWith('/chains');
@@ -234,11 +250,11 @@ describe('Dashboard theme save and leave controls', () => {
   it('cancel keeps previews and leave and revert discards both kinds of edits', async () => {
     const ui = await mount({ profileDirty: true });
     expect(ui.guard('/chains')).toBe(false);
-    await ui.click('cancel');
+    await ui.click('stay');
     expect(ui.theme.cancel).not.toHaveBeenCalled();
     expect(ui.router.push).not.toHaveBeenCalled();
     expect(ui.guard('/chains')).toBe(false);
-    await ui.click('leave and revert');
+    await ui.click('discard');
     expect(ui.theme.cancel).toHaveBeenCalledOnce();
     expect(ui.dashboard.revertChanges).toHaveBeenCalledOnce();
     expect(ui.router.push).toHaveBeenCalledWith('/chains');
@@ -247,7 +263,7 @@ describe('Dashboard theme save and leave controls', () => {
     const ui = await mount({ profileDirty: true });
     ui.dashboard.saveProfile.mockResolvedValue(false);
     expect(ui.guard('/chains')).toBe(false);
-    await ui.click('leave and save');
+    await ui.click('save and leave');
     expect(ui.router.push).not.toHaveBeenCalled();
     expect(ui.status()).toBe('Unsaved changes');
     ui.dashboard.saveProfile.mockImplementation(async () => {
@@ -255,7 +271,7 @@ describe('Dashboard theme save and leave controls', () => {
       ui.dashboard.isDirty = false;
       return true;
     });
-    await ui.click('leave and save');
+    await ui.click('save and leave');
     expect(ui.theme.save).toHaveBeenCalledOnce();
     expect(ui.router.push).toHaveBeenCalledWith('/chains');
   });
@@ -263,7 +279,7 @@ describe('Dashboard theme save and leave controls', () => {
     const ui = await mount();
     ui.theme.save.mockImplementation(async () => {});
     ui.guard('/chains');
-    await ui.click('leave and save');
+    await ui.click('save and leave');
     expect(ui.router.push).not.toHaveBeenCalled();
     expect(ui.theme.dirty).toBe(true);
   });

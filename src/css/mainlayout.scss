@@ -13,7 +13,7 @@
   letter-spacing: 4px;
   color: var(--primary);
   text-decoration: none;
-  font-family: 'Courier New', 'Consolas', monospace;
+  font-family: var(--font-mono);
   line-height: 1;
 
   text-shadow:
@@ -116,135 +116,66 @@
 }
 
 /* ──────────────────────────────────────────────────────────────────────────
-   DESKTOP SEARCH BAR
+   DESKTOP HEADER ROW
    ────────────────────────────────────────────────────────────────────────── */
+.header--desktop {
+  padding: 0 var(--sp-4);
 
-.desktop-search-wrapper {
+  .q-toolbar {
+    gap: var(--sp-5);
+    min-height: 56px;
+    padding: 0;
+  }
+}
+
+.header-search {
   position: relative;
-  z-index: 10;
-  width: 100%;
-}
+  flex: 0 1 300px;
+  min-width: 140px;
 
-.desktop-search-center {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%, -50%);
-  width: clamp(240px, 24vw, 480px);
-  z-index: 10;
-}
-
-.desktop-search-mode--left {
-  position: static;
-  left: auto;
-  transform: none;
-  width: auto;
-  margin-left: 1rem;
-  z-index: 11;
-}
-
-.desktop-search-wrapper--inline {
-  width: clamp(220px, 18vw, 320px);
-}
-
-.desktop-search-input {
-  background: var(--card);
-  border: 1px solid var(--dash-border);
-  font-family: 'Courier New', 'Consolas', monospace;
-  font-size: 0.75rem;
-  letter-spacing: 1px;
-  color: var(--dash-text);
-  transition:
-    border-color 0.3s ease,
-    box-shadow 0.3s ease;
-
-  &:deep(.q-field__control) {
-    display: flex;
-    align-items: center;
-    padding: 0 12px;
-    height: 34px;
-    min-height: 34px;
+  .q-field__control {
+    height: var(--ctl-h);
+    min-height: var(--ctl-h);
+    padding: 0 var(--sp-3);
   }
-
-  &:deep(.q-field__prepend) {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    margin-right: 8px;
-  }
-
-  &:deep(.q-field__native) {
-    color: var(--dash-text);
-    font-family: 'Courier New', 'Consolas', monospace;
-    font-size: 0.75rem;
-    letter-spacing: 1px;
-
-    &::placeholder {
-      color: var(--hellamuted);
-      font-style: normal;
-    }
-  }
-
-  &:deep(.q-field--focused) {
-    .q-field__control {
-      border-color: var(--primary);
-    }
+  .q-field__marginal {
+    height: var(--ctl-h);
+    color: var(--dash-muted);
   }
 }
 
-.desktop-search-input--inline {
-  background: transparent;
-  border-color: transparent;
-  max-width: 320px;
+.header-nav {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--sp-1);
+  margin-left: auto;
 
-  &:deep(.q-field__control) {
-    background: transparent;
-    border: none;
-    padding: 0 10px;
-  }
-
-  &:deep(.q-field__native)::placeholder {
-    color: rgba(255, 255, 255, 0.45);
+  .nav-icon-btn {
+    width: var(--ctl-h);
+    height: var(--ctl-h);
+    min-height: 0;
   }
 }
 
-/* Focus glow on the wrapper so it surrounds the input */
-.desktop-search-wrapper:focus-within .desktop-search-input {
-  border-color: var(--primary);
-  box-shadow:
-    0 0 8px rgb(var(--m-accent-rgb, 255 0 0) / 0.15),
-    0 0 2px rgb(var(--m-accent-rgb, 255 0 0) / 0.3);
+.header-divider {
+  height: 20px;
+  margin: 0 var(--sp-2);
+  align-self: center;
+  background: var(--dash-border-hover);
 }
 
-@media (min-width: 1800px) {
-  .desktop-search-mode--center {
-    display: flex;
-  }
-
-  .desktop-search-mode--left {
-    display: none;
-  }
-}
-
-@media (max-width: 1799px) {
-  .desktop-search-center {
-    display: none;
-  }
-
-  .desktop-search-mode--left {
-    display: flex;
-    align-items: center;
-  }
-}
-
-@media (max-width: 1366px) {
-  .desktop-search-mode--left {
-    margin-left: 0.75rem;
-  }
-
-  .desktop-search-wrapper--inline {
-    width: clamp(220px, 22vw, 340px);
-  }
+.nav-badge {
+  top: 1px;
+  right: -1px;
+  justify-content: center;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  color: rgb(var(--m-onAccent-rgb)) !important;
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  line-height: 16px;
 }
 
 /* ──────────────────────────────────────────────────────────────────────────
@@ -322,8 +253,8 @@
 .mobile-search-input {
   background: var(--card);
   border: 1px solid var(--dash-border);
-  font-family: 'Courier New', 'Consolas', monospace;
-  font-size: 0.75rem;
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
   color: var(--dash-text);
   transition:
     border-color 0.3s ease,
@@ -353,8 +284,8 @@
 
   &:deep(.q-field__native) {
     color: var(--dash-text);
-    font-family: 'Courier New', 'Consolas', monospace;
-    font-size: 0.75rem;
+    font-family: var(--font-mono);
+    font-size: var(--fs-sm);
 
     &::placeholder {
       color: var(--hellamuted);
@@ -372,14 +303,8 @@
    ────────────────────────────────────────────────────────────────────────── */
 
 .desktop-user-menu .q-item {
-  min-height: 36px;
-  padding: 4px 12px;
-  letter-spacing: 0.1em;
-  transition: background 0.15s ease;
-
-  &:hover {
-    background: var(--dash-sidebar) !important;
-  }
+  min-height: var(--ctl-h);
+  padding: 0 var(--sp-4);
 }
 
 /* ──────────────────────────────────────────────────────────────────────────
@@ -411,7 +336,7 @@ body .master-navigator-drawer {
   .q-item {
     min-height: 40px;
     padding: 6px 16px;
-    letter-spacing: 0.1em;
+    letter-spacing: var(--ls-label);
     transition: background 0.15s ease;
 
     &:hover {
@@ -444,10 +369,10 @@ body .master-navigator-drawer {
   border: 1px solid var(--dash-border);
   border-left: none;
   color: var(--dash-muted);
-  font-family: 'Courier New', 'Consolas', monospace;
-  font-size: 14px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-lg);
   font-weight: 700;
-  letter-spacing: 2px;
+  letter-spacing: var(--ls-wide);
   padding: 8px 6px;
   cursor: pointer;
   transition: all 0.25s ease;
@@ -494,12 +419,12 @@ body .master-navigator-drawer {
 .nav a {
   color: var(--dash-text);
   text-decoration: none !important;
-  font-size: 0.75rem;
-  letter-spacing: 2px;
+  font-size: var(--fs-sm);
+  letter-spacing: var(--ls-wide);
 
   transition: all 0.25s ease;
   cursor: pointer;
-  font-family: 'Courier New', 'Consolas', monospace;
+  font-family: var(--font-mono);
   position: relative;
 }
 
@@ -522,7 +447,7 @@ body .master-navigator-drawer {
   left: 50%;
   transform: translateX(-50%);
   color: var(--primary);
-  font-size: 10px;
+  font-size: var(--fs-xs);
   animation: cursorBlink 1s step-end infinite;
 }
 
@@ -541,12 +466,12 @@ body .master-navigator-drawer {
 .nav-link-box {
   color: var(--dash-text);
   text-decoration: none !important;
-  font-size: 0.75rem;
-  letter-spacing: 2px;
+  font-size: var(--fs-sm);
+  letter-spacing: var(--ls-wide);
 
   transition: all 0.25s ease;
   cursor: pointer;
-  font-family: 'Courier New', 'Consolas', monospace;
+  font-family: var(--font-mono);
   position: relative;
 }
 
@@ -565,10 +490,10 @@ body .master-navigator-drawer {
 .nav-register {
   padding: 0.4rem 1rem;
   font-weight: 600;
-  font-family: 'Courier New', 'Consolas', monospace;
-  letter-spacing: 2px;
+  font-family: var(--font-mono);
+  letter-spacing: var(--ls-wide);
 
-  font-size: 0.7rem;
+  font-size: var(--fs-xs);
   position: relative;
   overflow: hidden;
   transition: all 0.3s ease;
@@ -613,7 +538,7 @@ body .master-navigator-drawer {
   color: var(--dash-muted);
   position: relative;
   overflow: hidden;
-  font-family: 'Courier New', 'Consolas', monospace;
+  font-family: var(--font-mono);
 }
 
 /* Footer scanlines */
@@ -633,8 +558,8 @@ body .master-navigator-drawer {
 }
 
 .footer-copyright {
-  font-size: 0.7rem;
-  letter-spacing: 0.15em;
+  font-size: var(--fs-xs);
+  letter-spacing: var(--ls-wide);
   color: var(--dash-muted);
   margin: 0;
   position: relative;
@@ -651,11 +576,11 @@ body .master-navigator-drawer {
 .footer-links a {
   color: var(--dash-text);
   text-decoration: none !important;
-  font-size: 0.7rem;
-  letter-spacing: 0.15em;
+  font-size: var(--fs-xs);
+  letter-spacing: var(--ls-wide);
   transition: all 0.25s ease;
   position: relative;
-  font-family: 'Courier New', 'Consolas', monospace;
+  font-family: var(--font-mono);
 }
 
 .footer-links a:hover {
@@ -705,8 +630,8 @@ body .master-navigator-drawer {
 .desktop-download-promo-btn {
   min-width: 220px;
   text-align: center;
-  letter-spacing: 0.1em;
-  font-size: 0.72rem;
+  letter-spacing: var(--ls-label);
+  font-size: var(--fs-xs);
   background: transparent !important;
   color: var(--dash-text) !important;
   border: 1px solid var(--dash-muted);
@@ -719,9 +644,8 @@ body .master-navigator-drawer {
 }
 
 /* ──────────────────────────────────────────────────────────────────────────
-   NOTIFICATION / ANNOUNCEMENTS DROPDOWN (NoticeCard-style)
+   NOTIFICATIONS DROPDOWN
    ────────────────────────────────────────────────────────────────────────── */
-
 .notif-menu {
   width: min(360px, calc(100vw - 24px)) !important;
   min-width: 0 !important;
@@ -729,197 +653,67 @@ body .master-navigator-drawer {
   border-radius: 0 !important;
 }
 
-/* Fixed chrome + scrollable list (desktop notifications bell) */
 .notif-menu-shell {
-  position: relative;
   display: flex;
   flex-direction: column;
-  /* min-width:0 on every link of the flex chain: without it a flex item
-     refuses to shrink below its content's intrinsic width, so anything long
-     inside the panel pushes the panel wider than its own max-width and gets
-     clipped by the menu's `overflow: hidden`. The old code had min-width:0
-     only on .notif-menu-scroll, leaving these two as overflow escape routes. */
   min-width: 0;
-  width: 100%;
   max-height: min(480px, 75vh);
-  min-height: 0;
 }
 
-.notif-menu-body {
-  display: flex;
-  flex-direction: column;
-  flex: 1 1 auto;
-  min-width: 0;
-  width: 100%;
-  min-height: 0;
-  max-height: min(480px, 75vh);
+.notif-menu-head {
+  flex: none;
+  padding: var(--sp-3) var(--sp-4);
+  border-bottom: 1px solid var(--dash-border);
+  font-weight: 600;
 }
 
 .notif-menu-scroll {
-  box-sizing: border-box;
-  width: 100%;
-  flex: 1 1 auto;
-  min-width: 0;
   min-height: 0;
   overflow-x: hidden;
   overflow-y: auto;
-  scrollbar-gutter: stable;
-  -webkit-overflow-scrolling: touch;
-}
-
-.notif-menu-scroll > * {
-  box-sizing: border-box;
-  width: 100%;
-  min-width: 0;
-  /* Final guarantee against horizontal clipping: with `overflow-x: hidden` on
-     the container, any descendant wider than the panel has its line ends cut
-     off with no scrollbar to reach them. `anywhere` lets a long unbroken token
-     (id, URL, hash) wrap instead of forcing the line wider than the panel. */
+  /* Long unbroken tokens (ids, URLs) wrap instead of being clipped. */
   overflow-wrap: anywhere;
 }
 
-.notif-scanlines {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  z-index: 2;
-  background: repeating-linear-gradient(
-    0deg,
-    transparent,
-    transparent 2px,
-    rgb(var(--m-bg-rgb, 0 0 0) / 0.1) 2px,
-    rgba(0, 0, 0, 0.1) 4px
-  );
-  animation: notifScanScroll 10s steps(4, end) infinite;
-}
+.notif-item {
+  padding: var(--sp-3) var(--sp-4);
 
-@keyframes notifScanScroll {
-  0% {
-    transform: translate3d(0, 0, 0);
+  & + & {
+    border-top: 1px solid var(--dash-border);
   }
-  100% {
-    transform: translate3d(0, 4px, 0);
+
+  header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--sp-3);
   }
-}
-
-.notif-chr {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  z-index: 3;
-  mix-blend-mode: screen;
-}
-
-.notif-chr--red {
-  box-shadow: inset 1px 0 0 rgb(var(--m-accent-rgb, 255 0 0) / 0.08);
-  animation: notifChrRed 5s ease-in-out infinite;
-}
-
-.notif-chr--cyan {
-  box-shadow: inset -1px 0 0 rgb(var(--m-accentAlt-rgb, 0 255 255) / 0.05);
-  animation: notifChrCyan 5s ease-in-out infinite;
-}
-
-@keyframes notifChrRed {
-  0%,
-  100% {
-    transform: translate(0.5px, 0);
-    opacity: 0.5;
+  strong {
+    font-weight: 600;
   }
-  50% {
-    transform: translate(2px, -0.5px);
-    opacity: 1;
+  time {
+    flex: none;
+    color: var(--dash-muted);
+    font-size: var(--fs-xs);
+  }
+  p {
+    margin: var(--sp-1) 0 0;
+    color: var(--dash-muted);
+    white-space: pre-wrap;
   }
 }
 
-@keyframes notifChrCyan {
-  0%,
-  100% {
-    transform: translate(-0.5px, 0);
-    opacity: 0.4;
-  }
-  50% {
-    transform: translate(-1.5px, 0.5px);
-    opacity: 0.8;
-  }
-}
-
-.notif-header-pulse {
-  animation: notifHeaderPulse 3s ease-in-out infinite;
-}
-
-@keyframes notifHeaderPulse {
-  0%,
-  100% {
-    opacity: 0.7;
-  }
-  50% {
-    opacity: 1;
-  }
-}
-
-.notif-cursor {
-  color: var(--primary);
-  animation: notifCursorBlink 0.8s step-end infinite;
-}
-
-@keyframes notifCursorBlink {
-  0%,
-  49% {
-    opacity: 1;
-  }
-  50%,
-  100% {
-    opacity: 0;
-  }
-}
-
-.notif-divider {
-  height: 1px;
-  background: linear-gradient(
-    90deg,
-    transparent,
-    rgb(var(--m-accent-rgb, 255 0 0) / 0.3) 20%,
-    rgb(var(--m-accent-rgb, 255 0 0) / 0.3) 80%,
-    transparent
-  );
-  margin: 8px 0 12px;
-  position: relative;
-  overflow: hidden;
-
-  &::after {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: -100%;
-    width: 40%;
-    height: 100%;
-    background: linear-gradient(90deg, transparent, rgb(var(--m-accent-rgb, 255 0 0) / 0.6), transparent);
-    animation: notifDividerSweep 4s ease-in-out infinite;
-  }
-}
-
-@keyframes notifDividerSweep {
-  0% {
-    left: -40%;
-  }
-  100% {
-    left: 100%;
-  }
+.notif-item__actions {
+  display: flex;
+  gap: var(--sp-2);
+  margin-top: var(--sp-3);
 }
 
 .notif-empty {
-  animation: notifEmptyPulse 2s ease-in-out infinite;
-}
-
-@keyframes notifEmptyPulse {
-  0%,
-  100% {
-    opacity: 0.5;
-  }
-  50% {
-    opacity: 1;
-  }
+  margin: 0;
+  padding: var(--sp-5) var(--sp-4);
+  color: var(--dash-muted);
+  text-align: center;
 }
 
 // Resetting Quasar defaults that might interfere
