@@ -66,7 +66,7 @@ fn ensure_call_window(app: &tauri::AppHandle) -> Result<tauri::WebviewWindow, St
         tauri::WebviewUrl::App(std::path::PathBuf::from("index.html#/call")),
     )
     .title("Mourn Call")
-    .inner_size(360.0, 580.0)
+    .inner_size(360.0, 520.0)
     .min_inner_size(320.0, 76.0)
     .decorations(false)
     .always_on_top(true)
@@ -147,7 +147,7 @@ fn set_call_window_compact(app: tauri::AppHandle, compact: bool) -> Result<(), S
     let window = app
         .get_webview_window("call")
         .ok_or_else(|| "call window is unavailable".to_string())?;
-    let height = if compact { 96.0 } else { 580.0 };
+    let height = if compact { 76.0 } else { 520.0 };
     window
         .set_size(tauri::Size::Logical(tauri::LogicalSize::new(360.0, height)))
         .map_err(|e| format!("resize call window: {e}"))
@@ -1030,12 +1030,11 @@ pub fn run() {
             if window.label() == "call" {
                 if let tauri::WindowEvent::CloseRequested { api, .. } = event {
                     api.prevent_close();
-                    let _ = window.hide();
-                    // Closing the call window is a hangup request for the window
-                    // that owns the call engine (and its media).
+                    // Closing must never drop a live call: the page shrinks the
+                    // window instead, or dismisses it once the call is over.
                     let _ = window
                         .app_handle()
-                        .emit_to("main", "call-window-command", "dismiss");
+                        .emit_to("call", "call-window-close-requested", ());
                 }
                 return;
             }

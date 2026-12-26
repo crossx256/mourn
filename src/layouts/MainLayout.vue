@@ -85,19 +85,6 @@
 
             <!-- Notifications — STRICTLY DESKTOP/TAURI ONLY -->
             <q-btn
-              v-if="callsVisible"
-              flat
-              dense
-              round
-              icon="sym_o_call"
-              size="md"
-              class="nav-icon-btn"
-              to="/calls"
-              aria-label="Call history"
-            >
-              <q-tooltip>calls</q-tooltip>
-            </q-btn>
-            <q-btn
               v-if="isTauri && authStore.isLoggedIn"
               flat
               dense
@@ -533,18 +520,6 @@
                     <q-icon name="sym_o_mail" size="18px" class="text-dash-muted" />
                   </q-item-section>
                   <q-item-section class="text-xs tracking-wide">messaging</q-item-section>
-                </q-item>
-                <q-item
-                  v-if="callsVisible"
-                  clickable
-                  v-close-popup
-                  to="/calls"
-                  @click="closeMasterNavigator()"
-                >
-                  <q-item-section side
-                    ><q-icon name="sym_o_call" size="18px" class="text-dash-muted"
-                  /></q-item-section>
-                  <q-item-section class="text-xs tracking-wide">calls</q-item-section>
                 </q-item>
 
                 <div
@@ -1183,8 +1158,6 @@ import AccountSwitcher from 'src/components/AccountSwitcher.vue';
 import appPackage from '../../package.json';
 import { unlockAudio } from 'src/utils/notificationSound';
 import { isNativeBuild } from 'src/utils/platform';
-import { useCallsStore } from 'src/stores/calls';
-import { showCallNavigation } from 'src/calls/eligibility';
 import { updateUnreadBadge } from 'src/services/desktopNotifications';
 
 const $q = useQuasar();
@@ -1198,10 +1171,6 @@ const { isTauri, isNativeShell, isDesktop: isWideViewport, viewportWidth } = use
 // on, so it keeps the desktop chrome at every width.
 const isDesktop = computed(() => isWideViewport.value || isTauri.value);
 const isMobile = computed(() => !isDesktop.value);
-const callsStore = useCallsStore();
-const callsVisible = computed(() =>
-  showCallNavigation(isNativeShell.value, authStore.isLoggedIn, callsStore.enabled),
-);
 const vaultEnroll = useVaultEnrollment();
 const masterNavigatorOpen = ref(false);
 const vaultUnreadCount = ref(0);
@@ -1242,7 +1211,6 @@ function getMainLayoutLabel(path: string) {
     '/register': 'register',
     '/register/invite': 'register',
     '/chains': 'chains',
-    '/calls': 'calls',
     '/tickets': 'support',
     '/patch-notes': 'patch notes',
   };

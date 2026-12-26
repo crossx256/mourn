@@ -1,5 +1,8 @@
 <template>
   <section aria-label="Call settings">
+    <p v-if="!calls.supported" class="m-note" role="status">
+      voice calls don't work on this device yet.
+    </p>
     <div class="m-setting">
       <div class="m-setting__text">
         always relay calls
@@ -53,15 +56,36 @@
       />
     </div>
     <p v-if="calls.microphoneError" role="status" class="m-error">{{ calls.microphoneError }}</p>
-    <p class="m-hint">
-      calls are never recorded. history stays on your account until you delete it.
-    </p>
+    <div class="m-setting">
+      <div class="m-setting__text">call log</div>
+      <button type="button" class="m-btn m-btn--sm" :disabled="clearing" @click="confirmClear">
+        clear
+      </button>
+    </div>
   </section>
 </template>
 
 <script setup lang="ts">
+import { ref } from 'vue';
+import { useQuasar } from 'quasar';
 import { useCallsStore } from 'src/stores/calls';
 const calls = useCallsStore();
+const q = useQuasar();
+const clearing = ref(false);
+function confirmClear() {
+  q.dialog({
+    title: 'clear call log?',
+    message: 'removed from your account on all devices. your contacts keep theirs.',
+    cancel: true,
+    persistent: true,
+  }).onOk(() => {
+    if (clearing.value) return;
+    clearing.value = true;
+    void calls.clearHistory().finally(() => {
+      clearing.value = false;
+    });
+  });
+}
 const ringtoneOptions = [
   { label: 'default', value: 'system' },
   { label: 'silent', value: 'silent' },

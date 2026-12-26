@@ -182,7 +182,10 @@
           <q-icon v-if="isCompromised" name="mdi-shield-alert" size="10px" color="orange" />
           <q-icon v-if="isChatMuted" name="mdi-volume-off" size="10px" class="text-dash-muted" />
         </div>
-        <span class="vault-chat-handle">@{{ otherUser.username }}</span>
+        <span v-if="missedCalls > 0" class="vault-chat-missed">
+          {{ missedCalls > 1 ? `${missedCalls} missed calls` : 'missed call' }}
+        </span>
+        <span v-else class="vault-chat-handle">@{{ otherUser.username }}</span>
       </div>
 
       <div class="vault-chat-side">
@@ -213,6 +216,7 @@
 import { computed, ref, watch, onMounted, onUnmounted } from 'vue';
 import { useAuthStore } from 'stores/auth';
 import { useVaultStore } from 'stores/vault';
+import { useCallsStore } from 'stores/calls';
 import type { Link } from 'src/types/links';
 import { createSwipeHandlers } from 'src/composables/useSwipeGesture';
 
@@ -236,6 +240,7 @@ const emit = defineEmits<{
 
 const authStore = useAuthStore();
 const vaultStore = useVaultStore();
+const callsStore = useCallsStore();
 
 const now = ref(Date.now());
 let timer: ReturnType<typeof setInterval> | null = null;
@@ -312,6 +317,7 @@ const decayStyle = computed(() => {
 
 const isUnread = computed(() => vaultStore.unreadLinks[props.link.id] === true);
 const unreadCount = computed(() => vaultStore.unreadMessageCounts[props.link.id] || 0);
+const missedCalls = computed(() => callsStore.missedCalls[props.link.id] ?? 0);
 const isCompromised = computed(() => vaultStore.compromisedLinks[props.link.id] === true);
 
 const showVaultSync = computed(
@@ -534,6 +540,13 @@ function onRowClick(): void {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+.vault-chat-missed {
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  color: var(--dash-error);
+  white-space: nowrap;
 }
 
 .vault-chat-side {

@@ -3,11 +3,13 @@ import { useCallsStore } from 'src/stores/calls';
 import { useLinksStore } from 'src/stores/links';
 import { useAuthStore } from 'src/stores/auth';
 import { isCallWindowLocation, isDesktopBuild, isTauriRuntime } from 'src/utils/platform';
-import type { DesktopCallSnapshot } from 'src/calls/desktopWindow';
+import { callSnapshot } from 'src/components/calls/presentation';
 
 type InvokeFn = <T = unknown>(cmd: string, args?: Record<string, unknown>) => Promise<T>;
 const OPEN_TIMEOUT_MS = 15000;
 const ENDED_LINGER_MS = 1800;
+/** A call that failed says why; leave time to read it. */
+const FAILED_LINGER_MS = 6000;
 
 /**
  * Hosts an active desktop call in its own frameless Tauri window.
@@ -37,48 +39,7 @@ export function useDesktopCallWindow() {
   let closeTimer: ReturnType<typeof setTimeout> | null = null;
   let suppressedCallId: string | null = null;
 
-  const snapshot = computed<DesktopCallSnapshot>(() => {
-    const call = calls.call;
-    const state = calls.state;
-    const phase = state.phase;
-    const role = 'role' in state ? state.role : null;
-    const link = call ? links.links.find((row) => row.id === call.linkId) : undefined;
-    const peer = link
-      ? link.senderId === auth.user?.id
-        ? link.receiver
-        : link.sender
-      : null;
-    const peerName = peer?.profile?.displayName || peer?.username || 'Voice call';
-    const initials =
-      peerName
-        .trim()
-        .split(/\s+/)
-        .slice(0, 2)
-        .map((part) => part[0]?.toUpperCase() ?? '')
-        .join('') || '?';
-    return {
-      phase,
-      role,
-      incoming: role === 'callee',
-      peerName,
-      initials,
-      avatarUrl:
-        (peer as { profile?: { avatarUrl?: string | null } } | null)?.profile?.avatarUrl || '',
-      callId: call?.id ?? null,
-      linkId: call?.linkId ?? null,
-      answeredAt: call?.answeredAt ?? null,
-      endedAt: call?.endedAt ?? (phase === 'ENDED' ? new Date().toISOString() : null),
-      muted: calls.muted,
-      speaker: calls.speaker,
-      sessionRelay: calls.sessionRelay,
-      relayed: calls.stats ? calls.stats.relayed : null,
-      qualityBucket: calls.stats ? calls.stats.qualityBucket : null,
-      error: calls.error,
-      reason: state.phase === 'ENDED' ? state.reason : null,
-      canCall: calls.canCall,
-      android: calls.android,
-    };
-  });
+  const snapshot = computed(() => callSnapshot(calls, links.links, auth.user?.id));
 
   function clearOpenTimer() {
     if (openTimer) {
@@ -145,10 +106,13 @@ export function useDesktopCallWindow() {
       active.value = true;
       await invokeFn('update_call_window_state', { snapshot: snap }).catch(() => {});
       if (!closeTimer) {
-        closeTimer = setTimeout(() => {
-          closeTimer = null;
-          void closeWindow();
-        }, ENDED_LINGER_MS);
+        closeTimer = setTimeout(
+          () => {
+            closeTimer = null;
+            void closeWindow();
+          },
+          snap.error ? FAILED_LINGER_MS : ENDED_LINGER_MS,
+        );
       }
       return;
     }
@@ -160,20 +124,13 @@ export function useDesktopCallWindow() {
     else if (action === 'mute') calls.toggleMute();
     else if (action === 'speaker') await calls.toggleSpeaker();
     else if (action === 'hangup') {
-      if (calls.busy) {
-        await calls.hangup();
-      } else {
-        await closeWindow();
-      }
-    } else if (action === 'dismiss') {
-      // Closing the call window hangs up without leaving an ended screen behind.
-      await invokeFn?.('close_call_window').catch(() => {});
-      opened = false;
-      ready = false;
-      clearOpenTimer();
-      clearCloseTimer();
       if (calls.busy) await calls.hangup();
-      active.value = false;
+      else await closeWindow();
+    } else if (action === 'dismiss') {
+      // Only a finished call can be dismissed. If a new one started meanwhile,
+      // the window hid itself and has to come back: closing never hangs up.
+      await closeWindow();
+      if (calls.busy) await syncNow();
     }
   }
 

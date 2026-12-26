@@ -11,12 +11,13 @@ export interface DesktopCallSnapshot {
   callId: string | null;
   linkId: string | null;
   answeredAt: string | null;
-  endedAt: string | null;
   muted: boolean;
   speaker: boolean;
   sessionRelay: boolean;
   relayed: boolean | null;
   qualityBucket: QualityBucket | null;
+  /** How loud the other person is right now, 0..1. */
+  level: number;
   error: string | null;
   reason: EndReason | null;
   canCall: boolean;
