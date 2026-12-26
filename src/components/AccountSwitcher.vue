@@ -1,81 +1,78 @@
 <template>
   <div class="acct-switcher">
-    <!-- Current Account -->
-    <div v-if="activeAccount" class="acct-current-row">
-      <q-avatar size="32px" class="acct-avatar">
-        <img v-if="activeAccount.profilePicture" :src="activeAccount.profilePicture" />
+    <div v-if="activeAccount" class="m-row">
+      <q-avatar size="36px" class="acct-avatar">
+        <img v-if="activeAccount.profilePicture" :src="activeAccount.profilePicture" alt="" />
         <q-icon v-else name="sym_o_person" size="18px" />
       </q-avatar>
-      <div class="acct-info">
-        <span class="acct-name">{{ activeAccount.displayName || activeAccount.username }}</span>
-        <span class="acct-handle">@{{ activeAccount.username }}</span>
+      <div class="m-row__main">
+        <span class="m-row__title">{{ activeAccount.displayName || activeAccount.username }}</span>
+        <span class="m-row__sub">@{{ activeAccount.username }}</span>
       </div>
-      <span class="acct-active-badge">active</span>
+      <span class="acct-active">active</span>
     </div>
 
-    <!-- Other saved accounts -->
-    <div v-if="otherAccounts.length > 0" class="acct-section">
-      <span class="acct-section-label">Switch to</span>
-      <div v-for="acc in otherAccounts" :key="acc.id" class="acct-row">
-        <button type="button" class="acct-row-left" :disabled="isSwitching" :aria-label="`Switch to @${acc.username}`" @click="switchToAccount(acc)">
-          <q-avatar size="28px" class="acct-avatar-sm">
-            <img v-if="acc.profilePicture" :src="acc.profilePicture" />
-            <q-icon v-else name="sym_o_person" size="14px" />
-          </q-avatar>
-          <div class="acct-row-info">
-            <span class="acct-row-name">{{ acc.displayName || acc.username }}</span>
-            <span class="acct-row-handle">@{{ acc.username }}</span>
-          </div>
-        </button>
-        <button type="button" class="acct-remove-btn" :aria-label="`Remove saved account @${acc.username}`" @click.stop="confirmRemove(acc)">
-          <q-icon name="mdi-close" size="14px" />
-        </button>
-      </div>
+    <div v-for="acc in otherAccounts" :key="acc.id" class="m-row acct-row">
+      <button
+        type="button"
+        class="acct-switch"
+        :disabled="isSwitching"
+        :aria-label="`Switch to @${acc.username}`"
+        @click="switchToAccount(acc)"
+      >
+        <q-avatar size="36px" class="acct-avatar">
+          <img v-if="acc.profilePicture" :src="acc.profilePicture" alt="" />
+          <q-icon v-else name="sym_o_person" size="18px" />
+        </q-avatar>
+        <span class="m-row__main">
+          <span class="m-row__title">{{ acc.displayName || acc.username }}</span>
+          <span class="m-row__sub">@{{ acc.username }}</span>
+        </span>
+      </button>
+      <button
+        type="button"
+        class="acct-remove"
+        :aria-label="`Remove saved account @${acc.username}`"
+        @click.stop="confirmRemove(acc)"
+      >
+        <q-icon name="mdi-close" size="16px" />
+      </button>
     </div>
 
-    <div v-if="otherAccounts.length === 0 && !activeAccount" class="acct-empty">
-      No saved accounts
+    <p v-if="otherAccounts.length === 0 && !activeAccount" class="m-empty">no saved accounts</p>
+
+    <div class="acct-actions">
+      <button type="button" class="m-btn" @click="addAccount">add account</button>
+      <button v-if="activeAccount" type="button" class="m-btn m-btn--danger" @click="logoutCurrent">
+        log out
+      </button>
     </div>
-
-    <div class="acct-sep" />
-
-    <!-- Add account -->
-    <button class="acct-action" @click="addAccount">
-      <q-icon name="mdi-plus" size="16px" />
-      Add Account
-    </button>
-
-    <!-- Logout current -->
-    <button v-if="activeAccount" class="acct-action acct-action--danger" @click="logoutCurrent">
-      <q-icon name="mdi-logout" size="16px" />
-      Log Out @{{ activeAccount.username }}
-    </button>
 
     <!-- Remove confirmation dialog -->
     <q-dialog v-model="showRemoveDialog">
-      <q-card class="acct-confirm-card">
-        <q-card-section>
-          <div class="acct-confirm-title">Remove Account</div>
-          <div class="acct-confirm-desc">
-            Remove <strong>@{{ removingAccount?.username }}</strong> from saved accounts? This won't
-            delete the account — just removes it from this device.
-          </div>
-        </q-card-section>
-        <q-card-actions align="right">
-          <q-btn flat label="Cancel" class="acct-confirm-btn" @click="showRemoveDialog = false" />
-          <q-btn
-            flat
-            label="Remove"
-            class="acct-confirm-btn acct-confirm-btn--danger"
+      <DialogCard title="remove from this device?" @close="showRemoveDialog = false">
+        <p>
+          <strong>@{{ removingAccount?.username }}</strong> and its chats are removed from this
+          device. the account itself is not deleted.
+        </p>
+        <template #actions>
+          <button type="button" class="m-btn" @click="showRemoveDialog = false">cancel</button>
+          <button
+            type="button"
+            class="m-btn m-btn--primary"
+            :disabled="isSwitching"
             @click="doRemove"
-          />
-        </q-card-actions>
-      </q-card>
+          >
+            remove
+          </button>
+        </template>
+      </DialogCard>
     </q-dialog>
   </div>
 </template>
 
 <script setup lang="ts">
+import DialogCard from 'src/components/DialogCard.vue';
 import { ref, computed, onMounted, onBeforeUnmount } from 'vue';
 import { useRouter } from 'vue-router';
 import { useAccountsStore, type SavedAccount } from 'src/stores/accounts';
@@ -96,7 +93,9 @@ const showRemoveDialog = ref(false);
 const removingAccount = ref<SavedAccount | null>(null);
 const isSwitching = ref(false);
 let disposeOverlay: (() => void) | undefined;
-onBeforeUnmount(() => { disposeOverlay?.(); });
+onBeforeUnmount(() => {
+  disposeOverlay?.();
+});
 
 /**
  * Creates a fullscreen fade overlay to mask UI flicker during account switch.
@@ -108,8 +107,12 @@ function createSwitchOverlay(): { fadeIn: () => Promise<void>; fadeOut: () => Pr
   overlay.setAttribute('aria-hidden', 'true');
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   Object.assign(overlay.style, {
-    position: 'fixed', inset: '0', zIndex: '99999', background: '#000',
-    opacity: '0', transition: reducedMotion ? 'none' : 'opacity 0.25s ease-in-out',
+    position: 'fixed',
+    inset: '0',
+    zIndex: '99999',
+    background: '#000',
+    opacity: '0',
+    transition: reducedMotion ? 'none' : 'opacity 0.25s ease-in-out',
     pointerEvents: 'all',
   });
   document.body.appendChild(overlay);
@@ -143,7 +146,13 @@ function createSwitchOverlay(): { fadeIn: () => Promise<void>; fadeOut: () => Pr
       overlay.style.opacity = opacity;
     });
   }
-  return { fadeIn: () => transition('1'), fadeOut: async () => { await transition('0'); dispose(); } };
+  return {
+    fadeIn: () => transition('1'),
+    fadeOut: async () => {
+      await transition('0');
+      dispose();
+    },
+  };
 }
 
 const activeAccount = computed(() => accountsStore.activeAccount);
@@ -174,8 +183,12 @@ async function switchToAccount(acc: SavedAccount) {
   } catch {
     await router.push({ path: '/login', query: { username: acc.username, switch: '1' } });
   } finally {
-    try { await overlay.fadeOut(); }
-    finally { disposeOverlay?.(); isSwitching.value = false; }
+    try {
+      await overlay.fadeOut();
+    } finally {
+      disposeOverlay?.();
+      isSwitching.value = false;
+    }
   }
 }
 
@@ -217,223 +230,64 @@ async function doRemove() {
     showRemoveDialog.value = false;
     removingAccount.value = null;
   } catch (error) {
-    Notify.create({ type: 'negative', message: error instanceof Error ? error.message : 'Local account removal incomplete. Retry before removing the saved account.' });
-  } finally { isSwitching.value = false; }
+    Notify.create({
+      type: 'negative',
+      message:
+        error instanceof Error
+          ? error.message
+          : 'Local account removal incomplete. Retry before removing the saved account.',
+    });
+  } finally {
+    isSwitching.value = false;
+  }
 }
 </script>
 
-<style scoped lang="scss">
-$border: rgba(255, 255, 255, 0.08);
-$muted: rgba(255, 255, 255, 0.4);
-$text: rgba(255, 255, 255, 0.9);
-$accent: #ff0000;
-
-.acct-switcher {
-  font-family: monospace;
-  min-width: 260px;
-}
-
-.acct-current-row {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 8px 0;
-  margin-bottom: 8px;
-}
-
+<style scoped>
 .acct-avatar {
-  border: 1px solid $border;
-  border-radius: 50%;
-  flex-shrink: 0;
+  flex: none;
+  border: 1px solid var(--dash-border-hover);
 }
-
-.acct-avatar-sm {
-  border: 1px solid $border;
-  border-radius: 50%;
-  flex-shrink: 0;
+.acct-active {
+  color: var(--primary);
+  font-size: var(--fs-sm);
 }
-
-.acct-info {
+.acct-switch {
+  display: flex;
   flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-}
-
-.acct-name {
-  font-size: 12px;
-  font-weight: 600;
-  color: $text;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.acct-handle {
-  font-size: 10px;
-  color: $muted;
-}
-
-.acct-active-badge {
-  font-size: 9px;
-  color: $muted;
-  text-transform: uppercase;
-  letter-spacing: 1px;
-  padding: 2px 6px;
-  border: 1px solid $border;
-  border-radius: 2px;
-  flex-shrink: 0;
-}
-
-.acct-section-label {
-  display: block;
-  padding: 4px 0;
-  font-size: 9px;
-  color: $muted;
-  text-transform: uppercase;
-  letter-spacing: 1px;
-}
-
-.acct-row {
-  display: flex;
   align-items: center;
-  padding: 4px 0;
-  transition: background 0.1s;
-  border-radius: 2px;
-
-  &:hover {
-    background: rgba(255, 255, 255, 0.04);
-  }
-}
-
-.acct-row-left {
-  background: transparent;
+  gap: var(--sp-3);
+  min-width: 0;
+  padding: 0;
   border: 0;
-  font: inherit;
+  background: transparent;
   color: inherit;
+  font: inherit;
   text-align: left;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex: 1;
-  min-width: 0;
   cursor: pointer;
-  padding: 4px;
 }
-
-.acct-row-info {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
+.acct-switch:hover .m-row__title {
+  color: var(--primary);
 }
-
-.acct-row-name {
-  font-size: 11px;
-  color: $text;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.acct-row-handle {
-  font-size: 9px;
-  color: $muted;
-}
-
-.acct-remove-btn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 24px;
-  height: 24px;
-  background: none;
-  border: none;
-  color: $muted;
+.acct-remove {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--dash-muted);
   cursor: pointer;
-  flex-shrink: 0;
-  transition: color 0.12s;
-
-  &:hover {
-    color: $accent;
-  }
 }
-
-.acct-empty {
-  font-size: 11px;
-  color: $muted;
-  padding: 12px 0;
-  text-align: center;
+.acct-remove:hover {
+  color: var(--primary);
 }
-
-.acct-sep {
-  height: 1px;
-  background: $border;
-  margin: 8px 0;
-}
-
-.acct-action {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  width: 100%;
-  padding: 8px 4px;
-  font-family: monospace;
-  font-size: 11px;
-  color: $text;
-  background: none;
-  border: none;
-  cursor: pointer;
-  border-radius: 2px;
-  transition: background 0.1s;
-
-  &:hover {
-    background: rgba(255, 255, 255, 0.04);
-  }
-
-  &--danger {
-    color: $accent;
-
-    &:hover {
-      background: rgba(255, 0, 0, 0.06);
-    }
-  }
-}
-
-.acct-confirm-card {
-  background: #0a0a0a !important;
-  border: 1px solid $border;
-  color: $text;
-  font-family: monospace;
-  width: 300px;
-  min-width: 0;
-  max-width: calc(100vw - 32px);
-}
-
-.acct-switcher button:focus-visible {
-  outline: 2px solid $text;
-  outline-offset: 3px;
-}
-
-.acct-confirm-title {
-  font-size: 13px;
-  font-weight: 700;
-  margin-bottom: 8px;
-}
-
-.acct-confirm-desc {
-  font-size: 11px;
-  color: $muted;
-  line-height: 1.5;
-}
-
-.acct-confirm-btn {
-  font-family: monospace;
-  font-size: 11px;
-  color: $muted;
-
-  &--danger {
-    color: $accent;
-  }
+.acct-actions {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: var(--sp-2);
+  margin-top: var(--sp-4);
 }
 </style>

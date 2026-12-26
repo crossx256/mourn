@@ -1,76 +1,37 @@
 <template>
-  <q-dialog v-model="showTerms" persistent maximized transition-show="fade" transition-hide="fade">
-    <q-card class="bg-black/90 flex flex-center px-4">
-      <div class="w-full max-w-[680px] bg-dash-card border border-solid border-dash-border">
-        <q-card-section class="pt-5 pb-1 text-center">
-          <h1 class="text-dash-text text-3xl font-bold lowercase tracking-tighter">mourn</h1>
-          <div class="text-primary text-xs font-bold uppercase tracking-[0.3em] mb-2">
-            Terms of Passage
-          </div>
-          <q-separator class="bg-dash-border my-3 mx-auto w-full" />
-        </q-card-section>
-
-        <q-card-section class="px-2 md:px-12">
-          <q-scroll-area style="height: 450px" class="pr-4">
-            <div class="flex flex-col gap-6">
-              <div v-for="(section, index) in mainSections" :key="index">
-                <h2
-                  class="text-dash-text text-xs font-bold uppercase tracking-widest mb-3 flex items-center gap-2"
-                >
-                  <span class="text-primary opacity-50">0{{ index + 1 }}</span>
-                  {{ section.title }}
-                </h2>
-                <p class="text-dash-muted text-xs leading-relaxed font-light">
-                  {{ section.body }}
-                </p>
-              </div>
-
-              <div class="mt-2 p-4 border border-dashed border-dash-border/30 bg-black/20">
-                <p class="text-[10px] text-dash-muted leading-relaxed uppercase tracking-widest">
-                  By checking the box below, you also agree to the
-                  <a
-                    href="/terms"
-                    target="_blank"
-                    class="text-primary no-underline hover:underline decoration-1 underline-offset-4 cursor-pointer"
-                  >
-                    Full Legal Protocol </a
-                  >, including specific jurisdiction, XMR payment terms, and binding arbitration.
-                </p>
-              </div>
-            </div>
-          </q-scroll-area>
-        </q-card-section>
-
-        <q-separator class="bg-dash-border mt-4" />
-
-        <q-card-section class="py-8 px-8 md:px-12">
-          <div class="flex flex-col sm:flex-row items-center justify-between gap-6">
-            <q-checkbox
-              v-model="accepted"
-              keep-color
-              color="primary"
-              dark
-              class="text-dash-muted text-xs font-mono lowercase tracking-tight"
-            >
-              <template v-slot:default> I accept the weight of these words. </template>
-            </q-checkbox>
-
-            <q-btn
-              unelevated
-              label="Enter"
-              :disable="!accepted"
-              :loading="loading"
-              @click="confirmTerms"
-              class="bg-primary text-white px-10 py-3 text-xs font-bold uppercase tracking-[0.2em] transition-all hover:brightness-110 disabled:opacity-30"
-            />
-          </div>
-        </q-card-section>
-      </div>
-    </q-card>
+  <q-dialog v-model="showTerms" persistent>
+    <DialogCard title="terms of passage" size="lg" hide-close>
+      <section v-for="section in mainSections" :key="section.title">
+        <h3 class="m-section-title">{{ section.title }}</h3>
+        <p>{{ section.body }}</p>
+      </section>
+      <p class="m-note">
+        by checking the box below, you also agree to the
+        <a href="/terms" target="_blank">full legal protocol</a>, including specific jurisdiction,
+        XMR payment terms, and binding arbitration.
+      </p>
+      <template #actions>
+        <q-checkbox
+          v-model="accepted"
+          dense
+          class="rite-accept"
+          label="I accept the weight of these words."
+        />
+        <button
+          type="button"
+          class="m-btn m-btn--primary"
+          :disabled="!accepted || loading"
+          @click="confirmTerms"
+        >
+          {{ loading ? 'entering…' : 'enter' }}
+        </button>
+      </template>
+    </DialogCard>
   </q-dialog>
 </template>
 
 <script setup lang="ts">
+import DialogCard from 'src/components/DialogCard.vue';
 import { ref } from 'vue';
 import { api } from 'boot/axios';
 import { useQuasar } from 'quasar';
@@ -120,17 +81,6 @@ const confirmTerms = async () => {
 
     await authStore.checkSession();
     showTerms.value = false;
-
-    $q.notify({
-      message: 'Welcome to Mourn',
-      position: 'top',
-      color: 'black',
-      textColor: 'primary',
-      icon: 'mdi-shield-check',
-      timeout: 3000,
-      classes:
-        'border border-solid border-dash-border font-mono lowercase tracking-widest text-weight-bold',
-    });
   } catch (err: unknown) {
     interface AxiosError {
       response?: {
@@ -146,9 +96,15 @@ const confirmTerms = async () => {
         'response' in err &&
         (err as AxiosError).response?.data?.error) ||
       'The machine refused your oath.';
-    $q.notify({ color: 'negative', message, icon: 'mdi-alert-octagon', position: 'bottom' });
+    $q.notify({ color: 'negative', message, icon: 'mdi-alert-octagon' });
   } finally {
     loading.value = false;
   }
 };
 </script>
+
+<style scoped>
+.rite-accept {
+  flex: 1 1 auto;
+}
+</style>

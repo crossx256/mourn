@@ -7,7 +7,7 @@
   >
     <div class="tauri-titlebar__nav" data-tauri-drag-region>
       <button class="tauri-titlebar__icon-btn" type="button" aria-label="Go back" @click="goBack">
-        <span aria-hidden="true">‹</span>
+        <q-icon name="mdi-chevron-left" />
       </button>
       <button
         class="tauri-titlebar__icon-btn"
@@ -15,7 +15,7 @@
         aria-label="Go forward"
         @click="goForward"
       >
-        <span aria-hidden="true">›</span>
+        <q-icon name="mdi-chevron-right" />
       </button>
     </div>
 
@@ -27,16 +27,18 @@
     </div>
 
     <div class="tauri-titlebar__controls">
-      <button class="tauri-titlebar__btn" aria-label="Minimize" @click="minimize">&#x2500;</button>
+      <button class="tauri-titlebar__btn" aria-label="Minimize" @click="minimize">
+        <q-icon name="mdi-window-minimize" size="14px" />
+      </button>
       <button class="tauri-titlebar__btn" aria-label="Maximize" @click="toggleMaximize">
-        {{ isMaximized ? '\u29C9' : '\u25A1' }}
+        <q-icon :name="isMaximized ? 'mdi-window-restore' : 'mdi-window-maximize'" size="14px" />
       </button>
       <button
         class="tauri-titlebar__btn tauri-titlebar__btn--close"
         aria-label="Close"
         @click="closeWindow"
       >
-        &#x2715;
+        <q-icon name="mdi-window-close" size="16px" />
       </button>
     </div>
   </div>
@@ -57,7 +59,7 @@ const appSettingsStore = useAppSettingsStore();
 const isTauri = ref(false);
 const isMaximized = ref(false);
 const isFullscreen = ref(false);
-const currentPageLabel = ref('main');
+const currentPageLabel = ref('home');
 
 const WINDOW_LABEL = 'main';
 const TITLEBAR_EVENT = 'mourn:titlebar-label';
@@ -69,7 +71,7 @@ type TitleBarLabelEvent = CustomEvent<{ label?: string }>;
 function syncPageLabel(event: Event) {
   const customEvent = event as TitleBarLabelEvent;
   const nextLabel = customEvent.detail?.label?.trim();
-  currentPageLabel.value = nextLabel || 'main';
+  currentPageLabel.value = nextLabel || 'home';
 }
 
 // ── Raw Tauri 2 IPC ─────────────────────────────────
@@ -121,7 +123,6 @@ function closeWindow() {
     void tauriInvoke('plugin:window|hide', { label: WINDOW_LABEL });
     $q.notify({
       message: 'mourn is still running in the tray',
-      position: 'bottom-right',
       color: 'primary',
       textColor: 'black',
       timeout: 2200,
@@ -154,7 +155,6 @@ async function toggleFullscreen() {
     // Show mourn-styled alert on fullscreen enter
     $q.notify({
       message: 'press f11 or esc to exit fullscreen',
-      position: 'top',
       color: 'primary',
       textColor: 'black',
       icon: 'mdi-shield-check',
@@ -225,7 +225,8 @@ onUnmounted(() => {
   z-index: 99999;
   height: var(--titlebar-height, 32px);
   display: grid;
-  grid-template-columns: auto 1fr auto;
+  /* Equal side columns keep the title centred on the window, not on the leftover space. */
+  grid-template-columns: 1fr auto 1fr;
   align-items: center;
   background: rgb(var(--m-bg-rgb, 0 0 0));
   border-bottom: 1px solid rgb(var(--m-border-rgb, 26 26 26));
@@ -278,10 +279,10 @@ onUnmounted(() => {
 }
 
 .tauri-titlebar__page {
-  color: rgb(var(--m-text-rgb, 238 238 238));
-  font-family: monospace, 'Courier New', Courier;
-  font-size: 0.8rem;
-  letter-spacing: 0.12em;
+  color: rgb(var(--m-textMuted-rgb));
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  letter-spacing: 0;
   text-transform: lowercase;
   white-space: nowrap;
   overflow: hidden;
@@ -295,9 +296,9 @@ onUnmounted(() => {
   width: 28px;
   height: 28px;
   border: none;
-  border-radius: 6px;
+  border-radius: 0;
   background: transparent;
-  color: rgb(var(--m-accent-rgb, 255 0 0));
+  color: rgb(var(--m-textMuted-rgb));
   font-size: 20px;
   line-height: 1;
   font-family: inherit;
@@ -329,9 +330,9 @@ onUnmounted(() => {
   height: 100%;
   border: none;
   background: transparent;
-  color: rgb(var(--m-accent-rgb, 255 0 0));
-  font-size: 14px;
-  font-family: monospace, 'Courier New', Courier;
+  color: rgb(var(--m-textMuted-rgb));
+  font-size: var(--fs-lg);
+  font-family: var(--font-mono);
   cursor: pointer;
   transition:
     background 0.15s,
@@ -340,8 +341,8 @@ onUnmounted(() => {
 }
 
 .tauri-titlebar__btn:hover {
-  background: rgb(var(--m-accent-rgb, 255 0 0) / 0.16);
-  color: rgb(var(--m-accentAlt-rgb, 248 81 73));
+  background: rgb(var(--m-hover-rgb));
+  color: rgb(var(--m-text-rgb));
 }
 
 .tauri-titlebar__btn--close:hover {

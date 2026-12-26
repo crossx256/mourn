@@ -1532,7 +1532,7 @@
   border-radius: 0;
   background: transparent;
   color: var(--dash-muted, #888888);
-  font-family: 'Courier New', monospace;
+  font-family: var(--font-mono);
   font-size: 0.68rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;

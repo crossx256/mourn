@@ -54,7 +54,7 @@ describe('randomize-file-names toggle is truthful', () => {
     // encryptAndUploadBlob is deliberately handed the renamed File, so its
     // transfer entry (and the toast) can only ever show the random name.
     const page = read('pages/MessagingPage.vue');
-    expect(page).toMatch(/encryptAndUploadBlob\(upload,/);
+    expect(page).toMatch(/encryptAndUploadBlob\(\s*upload,/);
     const suite = read('components/suites/GroupChatWindow.vue');
     expect(suite).toMatch(/encryptAndUploadBlob\(\s*uploadFile,/);
   });

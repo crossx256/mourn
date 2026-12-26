@@ -152,14 +152,12 @@ async function goRandomProfile() {
     else
       $q.notify({
         type: 'negative',
-        message: 'No profiles to browse yet',
-        position: 'bottom-right',
+        message: 'no profiles to browse yet',
       });
   } catch {
     $q.notify({
       type: 'negative',
-      message: 'Could not load a random profile',
-      position: 'bottom-right',
+      message: 'could not load a random profile',
     });
   } finally {
     randomLoading.value = false;
@@ -281,7 +279,7 @@ onMounted(async () => {
 .index-random-btn .random-profile-btn {
   width: 100%;
   justify-content: center;
-  letter-spacing: 0.05em;
+  letter-spacing: var(--ls-tight);
 }
 
 .index-notice-panel {
@@ -328,8 +326,8 @@ onMounted(async () => {
 
 .index-status-kicker {
   color: var(--primary, #ff0000);
-  letter-spacing: 0.4em;
-  font-size: 0.7rem;
+  letter-spacing: var(--ls-wide);
+  font-size: var(--fs-xs);
   text-transform: uppercase;
   margin-bottom: 1rem;
 }
@@ -337,17 +335,17 @@ onMounted(async () => {
 .index-status-title {
   color: var(--white, #fff);
   font-size: clamp(1.6rem, 4vw, 2.75rem);
-  letter-spacing: 0.08em;
+  letter-spacing: var(--ls-label);
   text-transform: uppercase;
   margin-bottom: 0.85rem;
 }
 
 .index-status-copy {
   color: rgba(255, 255, 255, 0.68);
-  font-family: 'Courier New', 'Consolas', monospace;
-  letter-spacing: 0.12em;
+  font-family: var(--font-mono);
+  letter-spacing: var(--ls-label);
   line-height: 1.8;
-  font-size: 0.8rem;
+  font-size: var(--fs-md);
 }
 
 /* ── Offline mode notice — landing stays accessible, no blocking overlay ── */
@@ -372,8 +370,8 @@ onMounted(async () => {
 
 .index-offline-kicker {
   color: var(--primary, #ff0000);
-  letter-spacing: 0.4em;
-  font-size: 0.7rem;
+  letter-spacing: var(--ls-wide);
+  font-size: var(--fs-xs);
   text-transform: uppercase;
   margin-bottom: 1rem;
 }
@@ -381,17 +379,17 @@ onMounted(async () => {
 .index-offline-title {
   color: var(--white, #fff);
   font-size: clamp(1.6rem, 4vw, 2.75rem);
-  letter-spacing: 0.08em;
+  letter-spacing: var(--ls-label);
   text-transform: uppercase;
   margin-bottom: 0.85rem;
 }
 
 .index-offline-copy {
   color: rgba(255, 255, 255, 0.68);
-  font-family: 'Courier New', 'Consolas', monospace;
-  letter-spacing: 0.12em;
+  font-family: var(--font-mono);
+  letter-spacing: var(--ls-label);
   line-height: 1.8;
-  font-size: 0.8rem;
+  font-size: var(--fs-md);
   margin-bottom: 1.5rem;
 }
 
@@ -403,9 +401,9 @@ onMounted(async () => {
 }
 
 .index-offline-link {
-  font-family: 'Courier New', 'Consolas', monospace;
-  font-size: 0.7rem;
-  letter-spacing: 0.25em;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  letter-spacing: var(--ls-wide);
   text-transform: uppercase;
   color: var(--primary, #ff0000);
   border: 1px solid rgb(var(--m-accent-rgb, 255 0 0) / 0.35);
@@ -495,7 +493,7 @@ onMounted(async () => {
 .index-mobile-actions .random-profile-btn {
   width: auto;
   justify-content: center;
-  letter-spacing: 0.05em;
+  letter-spacing: var(--ls-tight);
   /* Natural width looked tight against the label — give it real side padding and
      a comfortable touch height instead of stretching it. */
   padding: 0 20px;

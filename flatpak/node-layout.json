@@ -414,6 +414,16 @@
       ]
     },
     {
+      "path": "node_modules/@fontsource/ibm-plex-mono",
+      "name": "@fontsource/ibm-plex-mono",
+      "version": "6.0.0",
+      "bin": {},
+      "arches": [
+        "x86_64",
+        "aarch64"
+      ]
+    },
+    {
       "path": "node_modules/@fortawesome/fontawesome-free",
       "name": "@fortawesome/fontawesome-free",
       "version": "7.3.1",
@@ -2067,6 +2077,16 @@
       "path": "node_modules/@vue/compiler-sfc/node_modules/estree-walker",
       "name": "estree-walker",
       "version": "2.0.2",
+      "bin": {},
+      "arches": [
+        "x86_64",
+        "aarch64"
+      ]
+    },
+    {
+      "path": "node_modules/@vue/compiler-sfc/node_modules/postcss",
+      "name": "postcss",
+      "version": "8.5.32",
       "bin": {},
       "arches": [
         "x86_64",
@@ -4708,7 +4728,7 @@
     {
       "path": "node_modules/postcss",
       "name": "postcss",
-      "version": "8.5.32",
+      "version": "8.5.35",
       "bin": {},
       "arches": [
         "x86_64",
@@ -5826,16 +5846,6 @@
       "path": "node_modules/vite-plugin-checker/node_modules/chokidar/node_modules/readdirp",
       "name": "readdirp",
       "version": "4.1.2",
-      "bin": {},
-      "arches": [
-        "x86_64",
-        "aarch64"
-      ]
-    },
-    {
-      "path": "node_modules/vite/node_modules/postcss",
-      "name": "postcss",
-      "version": "8.5.35",
       "bin": {},
       "arches": [
         "x86_64",

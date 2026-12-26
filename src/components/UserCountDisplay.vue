@@ -30,7 +30,7 @@ const formattedCount = computed(() => props.count.toLocaleString());
   border: none;
   position: relative;
   overflow: hidden;
-  font-family: 'Courier New', 'Consolas', monospace;
+  font-family: var(--font-mono);
 }
 
 /* Scanlines */
@@ -102,8 +102,8 @@ const formattedCount = computed(() => props.count.toLocaleString());
 }
 
 .user-count-label {
-  font-size: 10px;
-  letter-spacing: 0.2em;
+  font-size: var(--fs-xs);
+  letter-spacing: var(--ls-wide);
 
   color: var(--dash-muted, #888);
 }
@@ -123,8 +123,8 @@ const formattedCount = computed(() => props.count.toLocaleString());
 }
 
 .user-count-value {
-  font-size: 14px;
-  letter-spacing: 0.1em;
+  font-size: var(--fs-lg);
+  letter-spacing: var(--ls-label);
   color: var(--primary, #ff0000);
   font-weight: 600;
   text-shadow: 0 0 8px rgb(var(--m-accent-rgb, 255 0 0) / 0.3);

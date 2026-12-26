@@ -1,29 +1,5 @@
 <template>
   <div>
-    <!-- Tab Header -->
-    <div class="flex justify-between items-start mb-6 gap-4">
-      <div>
-        <div class="dash-back-inline">
-          <q-btn
-            v-if="$q?.screen?.lt?.md"
-            round
-            flat
-            icon="mdi-arrow-left"
-            to="/"
-            color="primary"
-            size="md"
-            dense
-            class="dash-back-btn"
-            aria-label="back to home"
-          />
-          <h1 class="text-xl text-primary m-0 tracking-wide lowercase font-bold leading-none">
-            appearance
-          </h1>
-        </div>
-        <p class="text-muted text-xs m-0">customize colors, backgrounds, and typography</p>
-      </div>
-    </div>
-
     <!-- Background Section -->
     <q-card flat bordered dark class="dash-card mb-5" data-field="background">
       <q-card-section>
@@ -31,7 +7,7 @@
 
         <!-- Background Preview -->
         <div
-          class="bg-preview mb-4 h-32 bg-dash-card border border-solid border-dash-border rounded overflow-hidden flex items-center justify-center"
+          class="bg-preview mb-4 h-32 bg-dash-card border border-solid border-dash-border overflow-hidden flex items-center justify-center"
         >
           <img
             v-if="backgroundGif || backgroundImage"
@@ -45,12 +21,12 @@
         </div>
         <div class="flex gap-2 mb-4" data-field="background-image">
           <div class="flex-1">
-            <div class="text-xs text-muted mb-1">background image</div>
+            <div class="m-label mb-2">background image</div>
             <q-input
               v-model="backgroundImage"
-              hint="paste a URL or click the icon to upload"
+              placeholder="https://"
               dark
-              filled
+              outlined
               square
               dense
               class="dashboard-no-label-field"
@@ -78,12 +54,12 @@
 
         <div class="flex gap-2 mb-4" data-field="background-gif">
           <div class="flex-1">
-            <div class="text-xs text-muted mb-1">animated background</div>
+            <div class="m-label mb-2">animated background</div>
             <q-input
               v-model="backgroundGif"
-              hint="GIF or video URL"
+              placeholder="gif, mp4 or webm url"
               dark
-              filled
+              outlined
               square
               dense
               class="dashboard-no-label-field"
@@ -111,7 +87,9 @@
 
         <div class="grid grid-cols-2 gap-4 mb-4">
           <div data-field="background-opacity">
-            <div class="text-xs text-muted mb-2">opacity: {{ backgroundOpacity }}</div>
+            <div class="m-label m-label--value">
+              opacity <span>{{ backgroundOpacity }}</span>
+            </div>
             <q-slider
               v-model="backgroundOpacity"
               :min="0"
@@ -125,7 +103,9 @@
             />
           </div>
           <div data-field="background-blur">
-            <div class="text-xs text-muted mb-2">blur: {{ backgroundBlur }}px</div>
+            <div class="m-label m-label--value">
+              blur <span>{{ backgroundBlur }}px</span>
+            </div>
             <q-slider
               v-model="backgroundBlur"
               :min="0"
@@ -141,28 +121,7 @@
           </div>
         </div>
 
-        <div class="flex items-center gap-3">
-          <span class="text-xs text-muted">fallback color:</span>
-          <q-input
-            v-model="backgroundColor"
-            dark
-            filled
-            square
-            dense
-            class="w-40 dashboard-no-label-field"
-          >
-            <template #prepend>
-              <q-icon name="mdi-palette" :style="{ color: backgroundColor }" />
-            </template>
-            <template #append>
-              <q-icon name="mdi-eyedropper" class="cursor-pointer">
-                <q-popup-proxy>
-                  <q-color v-model="backgroundColor" dark />
-                </q-popup-proxy>
-              </q-icon>
-            </template>
-          </q-input>
-        </div>
+        <ColorField v-model="backgroundColor" label="fallback color" />
       </q-card-section>
     </q-card>
 
@@ -172,54 +131,30 @@
         <div class="dash-section-title">username style</div>
 
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
-          <div class="flex flex-col gap-1">
-            <span class="text-xs text-muted">color</span>
-            <q-input
-              v-model="usernameTextColor"
-              dark
-              filled
-              square
-              dense
-              class="w-full dashboard-no-label-field"
-            >
-              <template #prepend>
-                <div
-                  class="w-4 h-4 rounded-sm"
-                  :style="{ background: usernameTextColor ?? '#ffffff' }"
-                ></div>
-              </template>
-              <template #append>
-                <q-icon name="mdi-eyedropper" class="cursor-pointer">
-                  <q-popup-proxy>
-                    <q-color v-model="usernameTextColor" dark />
-                  </q-popup-proxy>
-                </q-icon>
-              </template>
-            </q-input>
-          </div>
+          <ColorField v-model="usernameTextColor" label="color" />
 
-          <div class="flex flex-col gap-1">
-            <div class="text-xs text-muted">size</div>
+          <div class="m-field">
+            <span class="m-label">size</span>
             <q-input
               v-model.number="usernameFontSize"
               type="number"
               :min="12"
               :max="72"
               dark
-              filled
+              outlined
               square
               dense
               class="w-full dashboard-no-label-field"
             />
           </div>
 
-          <div class="flex flex-col gap-1">
-            <div class="text-xs text-muted">weight</div>
+          <div class="m-field">
+            <span class="m-label">weight</span>
             <q-select
               v-model="usernameFontWeight"
               :options="fontWeightOptions"
               dark
-              filled
+              outlined
               square
               dense
               emit-value
@@ -231,9 +166,7 @@
 
         <q-expansion-item dark dense>
           <template #header>
-            <div class="px-2 flex items-center gap-2 text-muted text-xs w-full">
-              <span>advanced options</span>
-            </div>
+            <q-item-section>more options</q-item-section>
           </template>
           <q-card dark class="bg-transparent">
             <q-card-section class="pt-2">
@@ -242,61 +175,42 @@
                 <div class="toggle-switch"></div>
                 <div class="toggle-info">
                   <span class="toggle-label">text shadow</span>
-                  <span class="toggle-desc"></span>
                 </div>
               </label>
 
               <div v-if="usernameEnableShadow" class="grid grid-cols-4 gap-2 mb-4">
-                <div class="flex flex-col gap-1">
-                  <div class="text-xs text-muted">color</div>
-                  <q-input
-                    v-model="usernameTextShadowColor"
-                    dark
-                    filled
-                    square
-                    dense
-                    class="dashboard-no-label-field"
-                  >
-                    <template #append>
-                      <q-icon name="mdi-eyedropper" class="cursor-pointer">
-                        <q-popup-proxy>
-                          <q-color v-model="usernameTextShadowColor" dark />
-                        </q-popup-proxy>
-                      </q-icon>
-                    </template>
-                  </q-input>
-                </div>
-                <div class="flex flex-col gap-1">
-                  <div class="text-xs text-muted">X</div>
+                <ColorField v-model="usernameTextShadowColor" label="color" />
+                <div class="m-field">
+                  <span class="m-label">X</span>
                   <q-input
                     v-model.number="usernameTextShadowX"
                     type="number"
                     dark
-                    filled
+                    outlined
                     square
                     dense
                     class="dashboard-no-label-field"
                   />
                 </div>
-                <div class="flex flex-col gap-1">
-                  <div class="text-xs text-muted">Y</div>
+                <div class="m-field">
+                  <span class="m-label">Y</span>
                   <q-input
                     v-model.number="usernameTextShadowY"
                     type="number"
                     dark
-                    filled
+                    outlined
                     square
                     dense
                     class="dashboard-no-label-field"
                   />
                 </div>
-                <div class="flex flex-col gap-1">
-                  <div class="text-xs text-muted">blur</div>
+                <div class="m-field">
+                  <span class="m-label">blur</span>
                   <q-input
                     v-model.number="usernameTextShadowBlur"
                     type="number"
                     dark
-                    filled
+                    outlined
                     square
                     dense
                     class="dashboard-no-label-field"
@@ -304,25 +218,31 @@
                 </div>
               </div>
 
-              <q-input
-                v-model="usernameLetterSpacing"
-                placeholder="normal, 2px, 0.1em"
-                dark
-                filled
-                square
-                dense
-                class="mb-2 dashboard-no-label-field"
-              />
+              <div class="m-field mb-4">
+                <span class="m-label">letter spacing</span>
+                <q-input
+                  v-model="usernameLetterSpacing"
+                  placeholder="normal, 2px, 0.1em"
+                  dark
+                  outlined
+                  square
+                  dense
+                  class="mb-2 dashboard-no-label-field"
+                />
+              </div>
 
-              <q-input
-                v-model="usernameTextStroke"
-                placeholder="2px #000000"
-                dark
-                filled
-                square
-                dense
-                class="dashboard-no-label-field"
-              />
+              <div class="m-field mb-4">
+                <span class="m-label">outline</span>
+                <q-input
+                  v-model="usernameTextStroke"
+                  placeholder="2px #000000"
+                  dark
+                  outlined
+                  square
+                  dense
+                  class="dashboard-no-label-field"
+                />
+              </div>
             </q-card-section>
           </q-card>
         </q-expansion-item>
@@ -335,54 +255,30 @@
         <div class="dash-section-title">bio style</div>
 
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
-          <div class="flex flex-col gap-1">
-            <span class="text-xs text-muted">color</span>
-            <q-input
-              v-model="bioTextColor"
-              dark
-              filled
-              square
-              dense
-              class="w-full dashboard-no-label-field"
-            >
-              <template #prepend>
-                <div
-                  class="w-4 h-4 rounded-sm"
-                  :style="{ background: bioTextColor ?? '#ffffff' }"
-                ></div>
-              </template>
-              <template #append>
-                <q-icon name="mdi-eyedropper" class="cursor-pointer">
-                  <q-popup-proxy>
-                    <q-color v-model="bioTextColor" dark />
-                  </q-popup-proxy>
-                </q-icon>
-              </template>
-            </q-input>
-          </div>
+          <ColorField v-model="bioTextColor" label="color" />
 
-          <div class="flex flex-col gap-1">
-            <div class="text-xs text-muted">size</div>
+          <div class="m-field">
+            <span class="m-label">size</span>
             <q-input
               v-model.number="bioFontSize"
               type="number"
               :min="10"
               :max="32"
               dark
-              filled
+              outlined
               square
               dense
               class="w-full dashboard-no-label-field"
             />
           </div>
 
-          <div class="flex flex-col gap-1">
-            <div class="text-xs text-muted">weight</div>
+          <div class="m-field">
+            <span class="m-label">weight</span>
             <q-select
               v-model="bioFontWeight"
               :options="fontWeightOptions"
               dark
-              filled
+              outlined
               square
               dense
               emit-value
@@ -394,9 +290,7 @@
 
         <q-expansion-item dark dense>
           <template #header>
-            <div class="px-2 flex items-center gap-2 text-muted text-xs w-full">
-              <span>advanced options</span>
-            </div>
+            <q-item-section>more options</q-item-section>
           </template>
           <q-card dark class="bg-transparent">
             <q-card-section class="pt-2">
@@ -405,61 +299,42 @@
                 <div class="toggle-switch"></div>
                 <div class="toggle-info">
                   <span class="toggle-label">text shadow</span>
-                  <span class="toggle-desc"></span>
                 </div>
               </label>
 
               <div v-if="bioEnableShadow" class="grid grid-cols-4 gap-2 mb-4">
-                <div class="flex flex-col gap-1">
-                  <div class="text-xs text-muted">color</div>
-                  <q-input
-                    v-model="bioTextShadowColor"
-                    dark
-                    filled
-                    square
-                    dense
-                    class="dashboard-no-label-field"
-                  >
-                    <template #append>
-                      <q-icon name="mdi-eyedropper" class="cursor-pointer">
-                        <q-popup-proxy>
-                          <q-color v-model="bioTextShadowColor" dark />
-                        </q-popup-proxy>
-                      </q-icon>
-                    </template>
-                  </q-input>
-                </div>
-                <div class="flex flex-col gap-1">
-                  <div class="text-xs text-muted">X</div>
+                <ColorField v-model="bioTextShadowColor" label="color" />
+                <div class="m-field">
+                  <span class="m-label">X</span>
                   <q-input
                     v-model.number="bioTextShadowX"
                     type="number"
                     dark
-                    filled
+                    outlined
                     square
                     dense
                     class="dashboard-no-label-field"
                   />
                 </div>
-                <div class="flex flex-col gap-1">
-                  <div class="text-xs text-muted">Y</div>
+                <div class="m-field">
+                  <span class="m-label">Y</span>
                   <q-input
                     v-model.number="bioTextShadowY"
                     type="number"
                     dark
-                    filled
+                    outlined
                     square
                     dense
                     class="dashboard-no-label-field"
                   />
                 </div>
-                <div class="flex flex-col gap-1">
-                  <div class="text-xs text-muted">blur</div>
+                <div class="m-field">
+                  <span class="m-label">blur</span>
                   <q-input
                     v-model.number="bioTextShadowBlur"
                     type="number"
                     dark
-                    filled
+                    outlined
                     square
                     dense
                     class="dashboard-no-label-field"
@@ -468,8 +343,8 @@
               </div>
 
               <div class="mb-4">
-                <div class="text-xs text-muted mb-2">
-                  line height: {{ (bioLineHeight ?? 1.5).toFixed(2) }}
+                <div class="m-label m-label--value">
+                  line height <span>{{ (bioLineHeight ?? 1.5).toFixed(2) }}</span>
                 </div>
                 <q-slider
                   v-model="bioLineHeight"
@@ -484,15 +359,18 @@
                 />
               </div>
 
-              <q-input
-                v-model="bioLetterSpacing"
-                placeholder="normal, 1px, 0.05em"
-                dark
-                filled
-                square
-                dense
-                class="dashboard-no-label-field"
-              />
+              <div class="m-field mb-4">
+                <span class="m-label">letter spacing</span>
+                <q-input
+                  v-model="bioLetterSpacing"
+                  placeholder="normal, 1px, 0.05em"
+                  dark
+                  outlined
+                  square
+                  dense
+                  class="dashboard-no-label-field"
+                />
+              </div>
             </q-card-section>
           </q-card>
         </q-expansion-item>
@@ -505,7 +383,9 @@
 
         <div class="grid grid-cols-2 gap-4 mb-4">
           <div>
-            <div class="text-xs text-muted mb-2">icon size: {{ socialIconSize }}px</div>
+            <div class="m-label m-label--value">
+              icon size <span>{{ socialIconSize }}px</span>
+            </div>
             <q-slider
               v-model="socialIconSize"
               :min="30"
@@ -519,7 +399,9 @@
             />
           </div>
           <div>
-            <div class="text-xs text-muted mb-2">badge size: {{ badgeSize }}px</div>
+            <div class="m-label m-label--value">
+              badge size <span>{{ badgeSize }}px</span>
+            </div>
             <q-slider
               v-model="badgeSize"
               :min="30"
@@ -535,55 +417,17 @@
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
-          <div class="flex flex-col gap-1">
-            <span class="text-xs text-muted">icon color</span>
-            <q-input
-              v-model="socialIconColor"
-              dark
-              filled
-              square
-              dense
-              class="w-full dashboard-no-label-field"
-            >
-              <template #prepend>
-                <div class="w-4 h-4 rounded-sm" :style="{ background: socialIconColor }"></div>
-              </template>
-              <template #append>
-                <q-icon name="mdi-eyedropper" class="cursor-pointer">
-                  <q-popup-proxy><q-color v-model="socialIconColor" dark /></q-popup-proxy>
-                </q-icon>
-              </template>
-            </q-input>
-          </div>
+          <ColorField v-model="socialIconColor" label="icon color" />
 
-          <div class="flex flex-col gap-1">
-            <span class="text-xs text-muted">badge color</span>
-            <q-input
-              v-model="badgeColor"
-              dark
-              filled
-              square
-              dense
-              class="w-full dashboard-no-label-field"
-            >
-              <template #prepend>
-                <div class="w-4 h-4 rounded-sm" :style="{ background: badgeColor }"></div>
-              </template>
-              <template #append>
-                <q-icon name="mdi-eyedropper" class="cursor-pointer">
-                  <q-popup-proxy><q-color v-model="badgeColor" dark /></q-popup-proxy>
-                </q-icon>
-              </template>
-            </q-input>
-          </div>
+          <ColorField v-model="badgeColor" label="badge color" />
 
-          <div class="flex flex-col gap-1">
-            <div class="text-xs text-muted">hover effect</div>
+          <div class="m-field">
+            <span class="m-label">hover effect</span>
             <q-select
               v-model="socialIconHoverEffect"
               :options="hoverEffectOptions"
               dark
-              filled
+              outlined
               square
               dense
               emit-value
@@ -602,32 +446,22 @@
 
         <q-input
           v-model="customFont"
-          placeholder="https://fonts.googleapis.com/css2?family=... or Poppins"
+          placeholder="google fonts url or font name"
           dark
-          filled
+          outlined
           square
           debounce="300"
           :error="!!fontValidationError"
+          hide-bottom-space
           :error-message="fontValidationError"
           class="dashboard-no-label-field"
         />
-        <p class="text-[10px] text-muted mt-1 mb-3">
-          paste a full Google Fonts URL (must start with
-          <code class="text-primary">https://fonts.googleapis.com/</code>) or just the font name
-        </p>
 
         <!-- Uploaded font (.ttf from your computer) -->
         <div class="flex items-center gap-2 mb-2">
-          <q-btn
-            flat
-            unelevated
-            dense
-            icon="mdi-upload"
-            label="upload .ttf / .otf font"
-            color="primary"
-            size="sm"
-            @click="triggerFontUpload"
-          />
+          <button type="button" class="m-btn m-btn--sm" @click="triggerFontUpload">
+            upload .ttf or .otf
+          </button>
           <q-btn
             v-if="customFontUrl"
             flat
@@ -645,21 +479,19 @@
         </div>
         <div
           v-if="uploadedFontActive"
-          class="p-3 bg-[#0a0a0a] border border-solid border-[#1a1a1a] rounded"
+          class="m-code"
           :style="{ fontFamily: UPLOADED_FONT_FAMILY_STR }"
         >
-          <span class="text-primary text-sm">The quick brown fox jumps over the lazy dog</span>
-          <div class="text-[10px] text-muted mt-1">uploaded font active</div>
+          <span>The quick brown fox jumps over the lazy dog</span>
         </div>
 
         <!-- Font Preview -->
         <div
           v-if="!uploadedFontActive && resolvedFontFamily"
-          class="p-3 bg-[#0a0a0a] border border-solid border-[#1a1a1a] rounded"
+          class="m-code"
           :style="{ fontFamily: resolvedFontFamily + ', sans-serif' }"
         >
-          <span class="text-primary text-sm">The quick brown fox jumps over the lazy dog</span>
-          <div class="text-[10px] text-muted mt-1">font: {{ resolvedFontFamily }}</div>
+          <span>The quick brown fox jumps over the lazy dog</span>
         </div>
       </q-card-section>
     </q-card>
@@ -689,8 +521,8 @@
 </template>
 
 <script setup lang="ts">
+import ColorField from './ColorField.vue';
 import { computed, ref } from 'vue';
-import { useQuasar } from 'quasar';
 import { useDashboardStore } from 'src/stores/dashboard';
 import type { QFile } from 'quasar';
 import {
@@ -700,7 +532,6 @@ import {
   UPLOADED_FONT_FAMILY,
 } from 'src/utils/googleFonts';
 
-const $q = useQuasar();
 const dashboardStore = useDashboardStore();
 
 // All template refs should be together at the top

@@ -1,50 +1,51 @@
 <template>
-  <q-card flat bordered class="download-card flex flex-col items-center p-6 min-w-[220px] relative">
-    <q-badge
-      v-if="highlight"
-      label="Auto-detected"
-      color="primary"
-      class="absolute top-2 right-2 text-[10px] font-mono tracking-wide"
-      style="padding: 4px 6px; border-radius: 4px"
-    />
-    <q-icon :name="icon" size="48px" class="mb-2 text-[var(--q-primary)]" />
-    <div class="font-mono text-lg text-white mb-4">{{ label }}</div>
-    <q-btn
-      :href="file"
-      target="_blank"
-      rel="noopener noreferrer"
-      outline
-      no-caps
-      class="w-full font-mono lowercase"
-      color="primary"
-      label="Download"
-    />
-  </q-card>
+  <a
+    :href="file"
+    target="_blank"
+    rel="noopener noreferrer"
+    class="download-card"
+    :class="{ 'download-card--detected': highlight }"
+  >
+    <q-icon :name="icon" size="28px" />
+    <span class="download-card__label">{{ label }}</span>
+    <span class="download-card__action">{{ highlight ? 'your system' : 'download' }}</span>
+  </a>
 </template>
 
 <script setup lang="ts">
-type DownloadCardProps = {
-  os: string;
-  label: string;
-  file: string;
-  highlight: boolean;
-  badge: string;
-  icon: string;
-};
-
-defineProps<DownloadCardProps>();
+defineProps<{ label: string; file: string; highlight: boolean; icon: string }>();
 </script>
 
 <style scoped>
 .download-card {
-  background: var(--q-dark);
-  border-color: color-mix(in srgb, var(--q-primary) 40%, transparent);
-  transition:
-    border-color 0.2s,
-    box-shadow 0.2s;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  padding: var(--sp-5);
+  border: 1px solid var(--dash-border);
+  background: var(--dash-panel);
+  color: var(--dash-text);
+  text-decoration: none;
+  transition: border-color 0.15s ease;
 }
 
-.download-card:hover {
-  border-color: var(--q-primary);
+.download-card:hover,
+.download-card--detected {
+  border-color: var(--primary);
+}
+
+.download-card .q-icon {
+  margin-bottom: var(--sp-2);
+  color: var(--primary);
+}
+
+.download-card__label {
+  font-size: var(--fs-lg);
+  font-weight: 600;
+}
+
+.download-card__action {
+  color: var(--dash-muted);
+  font-size: var(--fs-sm);
 }
 </style>

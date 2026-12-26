@@ -8,8 +8,8 @@
   >
     <div v-if="!groupStore.activeGroup" class="group-chat-empty">
       <q-icon name="mdi-office-building-outline" size="48px" class="group-chat-empty-icon" />
-      <span class="group-chat-empty-label">SELECT A SUITE</span>
-      <span class="group-chat-empty-sub">Choose a group from the sidebar</span>
+      <span class="group-chat-empty-label">select a suite</span>
+      <span class="group-chat-empty-sub">choose a group from the sidebar</span>
     </div>
 
     <template v-else>
@@ -39,8 +39,7 @@
             <span class="group-chat-header-name">{{ groupStore.activeGroup.name }}</span>
             <span class="group-chat-header-meta">
               {{ groupStore.activeGroup.memberCount ?? groupStore.activeGroup.members.length }}
-              members · Epoch
-              {{ groupStore.activeGroup.epoch }}
+              members
             </span>
           </div>
         </div>
@@ -55,7 +54,7 @@
             class="btn-secondary suite-header-button"
             @click="$emit('invite')"
           >
-            <q-tooltip class="font-mono text-[10px]">Invite</q-tooltip>
+            <q-tooltip class="font-mono text-2xs">invite</q-tooltip>
           </q-btn>
           <q-btn
             flat
@@ -66,7 +65,7 @@
             class="btn-secondary suite-header-button"
             @click="$emit('openSettings')"
           >
-            <q-tooltip class="font-mono text-[10px]">Suite Settings</q-tooltip>
+            <q-tooltip class="font-mono text-2xs">suite settings</q-tooltip>
           </q-btn>
           <q-btn
             flat
@@ -77,7 +76,7 @@
             class="btn-danger-outline suite-header-button"
             @click="$emit('leave')"
           >
-            <q-tooltip class="font-mono text-[10px]">Leave Suite</q-tooltip>
+            <q-tooltip class="font-mono text-2xs">leave suite</q-tooltip>
           </q-btn>
           <q-btn
             v-if="canTogglePanel"
@@ -89,7 +88,7 @@
             class="btn-secondary suite-header-button"
             @click="$emit('toggle-right-panel')"
           >
-            <q-tooltip class="font-mono text-[10px]">{{
+            <q-tooltip class="font-mono text-2xs">{{
               rightPanelOpen ? 'Hide Panel' : 'Show Panel'
             }}</q-tooltip>
           </q-btn>
@@ -101,11 +100,9 @@
       <div v-if="groupStore.activeGroupMlsState === 'unavailable'" class="group-mls-warning">
         <q-icon name="mdi-alert-outline" size="14px" />
         <span class="group-mls-warning-text">
-          This suite's encryption state could not be restored — messages may not decrypt.
+          this suite's keys could not be restored, some messages may not open.
         </span>
-        <button type="button" class="group-mls-warning-btn" @click="retryMlsRestore">
-          Retry
-        </button>
+        <button type="button" class="group-mls-warning-btn" @click="retryMlsRestore">retry</button>
       </div>
 
       <q-scroll-area ref="messagesScrollRef" class="group-chat-messages">
@@ -119,7 +116,7 @@
           v-else-if="groupStore.activeGroupMessages.length === 0"
           class="group-chat-empty-messages"
         >
-          <span class="group-chat-empty-messages-text">No messages yet</span>
+          <span class="group-chat-empty-messages-text">no messages yet</span>
         </div>
         <div v-else class="group-chat-messages-list">
           <div
@@ -207,7 +204,7 @@
                     class="vault-blob-media-loading vault-blob-media-unavailable"
                   >
                     <q-icon name="mdi-image-off-outline" size="26px" />
-                    <span class="vault-blob-unavailable-text">No longer available</span>
+                    <span class="vault-blob-unavailable-text">no longer available</span>
                   </div>
                   <div v-else class="vault-blob-media-loading">
                     <q-spinner color="primary" size="28px" />
@@ -216,7 +213,7 @@
                     type="button"
                     class="vault-blob-media-save"
                     :disabled="!!downloadingBlobs[messageAttachment(message)!.blobId]"
-                    title="Download"
+                    title="download"
                     @click.stop="void saveAttachment(messageAttachment(message))"
                   >
                     <q-icon
@@ -253,7 +250,7 @@
                     class="vault-blob-media-loading vault-blob-media-unavailable"
                   >
                     <q-icon name="mdi-image-off-outline" size="26px" />
-                    <span class="vault-blob-unavailable-text">No longer available</span>
+                    <span class="vault-blob-unavailable-text">no longer available</span>
                   </div>
                   <div v-else class="vault-blob-media-loading">
                     <q-spinner color="primary" size="28px" />
@@ -306,16 +303,16 @@
                         class="vault-audio-fill"
                         :style="{
                           width:
-                            (suiteAudioStates[messageAttachment(message)!.blobId]?.progress ??
-                              0) + '%',
+                            (suiteAudioStates[messageAttachment(message)!.blobId]?.progress ?? 0) +
+                            '%',
                         }"
                       />
                       <div
                         class="vault-audio-knob"
                         :style="{
                           left:
-                            (suiteAudioStates[messageAttachment(message)!.blobId]?.progress ??
-                              0) + '%',
+                            (suiteAudioStates[messageAttachment(message)!.blobId]?.progress ?? 0) +
+                            '%',
                         }"
                       />
                     </div>
@@ -358,9 +355,7 @@
                     "
                     :src="blobPreviewUrls[messageAttachment(message)!.blobId]"
                     preload="metadata"
-                    @loadedmetadata="
-                      onSuiteAudioMeta(messageAttachment(message)!.blobId, $event)
-                    "
+                    @loadedmetadata="onSuiteAudioMeta(messageAttachment(message)!.blobId, $event)"
                     @timeupdate="onSuiteAudioTime(messageAttachment(message)!.blobId, $event)"
                     @ended="onSuiteAudioEnded(messageAttachment(message)!.blobId)"
                   />
@@ -385,7 +380,7 @@
                     type="button"
                     class="vault-blob-download-btn"
                     :disabled="!!downloadingBlobs[messageAttachment(message)!.blobId]"
-                    title="Download"
+                    title="download"
                     @click.stop="void saveAttachment(messageAttachment(message))"
                   >
                     <q-icon
@@ -428,7 +423,7 @@
       <div class="group-chat-input">
         <div v-if="!groupStore.canSendMessages" class="group-chat-locked">
           <q-icon name="mdi-lock-outline" size="16px" />
-          <span>You do not have permission to post in this suite</span>
+          <span>only admins can post here</span>
         </div>
 
         <template v-else>
@@ -462,7 +457,7 @@
               <q-spinner v-if="isUploadingAttachment" color="primary" size="16px" />
               <q-icon v-else name="mdi-plus" size="20px" />
               <q-tooltip class="bg-black text-white text-xs font-mono">
-                Attach file (max 100 MB)
+                attach file (max 100 mb)
               </q-tooltip>
             </button>
 
@@ -476,7 +471,7 @@
               autogrow
               rows="1"
               class="group-input-field"
-              placeholder="Type a message..."
+              placeholder="type a message..."
               bg-color="transparent"
               hide-bottom-space
               autocomplete="on"
@@ -497,7 +492,7 @@
               @click="toggleEmojiPicker"
             >
               <q-icon name="mdi-emoticon-happy-outline" size="17px" />
-              <q-tooltip class="bg-black text-white text-xs font-mono">Emoji</q-tooltip>
+              <q-tooltip class="bg-black text-white text-xs font-mono">emoji</q-tooltip>
             </button>
 
             <button
@@ -507,7 +502,7 @@
               @click="toggleGifPicker"
             >
               <q-icon name="fas fa-image" size="16px" />
-              <q-tooltip class="bg-black text-white text-xs font-mono">Search GIFs</q-tooltip>
+              <q-tooltip class="bg-black text-white text-xs font-mono">search gifs</q-tooltip>
             </button>
 
             <button
@@ -555,7 +550,7 @@
                     :class="{ 'group-picker-tab--active': pickerTab === 'emoji' }"
                     @click="switchPickerTab('emoji')"
                   >
-                    EMOJI
+                    emoji
                   </button>
                   <button
                     type="button"
@@ -563,10 +558,10 @@
                     :class="{ 'group-picker-tab--active': pickerTab === 'gif' }"
                     @click="switchPickerTab('gif')"
                   >
-                    GIF
+                    gif
                   </button>
                 </div>
-                <span class="group-picker-title">EMOJI</span>
+                <span class="group-picker-title">emoji</span>
                 <button type="button" @click="showEmojiPicker = false">
                   <q-icon name="mdi-close" size="16px" />
                 </button>
@@ -593,7 +588,7 @@
                     outlined
                     dark
                     hide-bottom-space
-                    placeholder="Search GIFs..."
+                    placeholder="search gifs..."
                     debounce="400"
                     @update:model-value="searchGifs"
                   />
@@ -610,9 +605,9 @@
                   >
                     <img :src="gif.preview" alt="GIF result" loading="lazy" />
                   </button>
-                  <span v-if="!gifResults.length" class="group-picker-empty">No GIFs found</span>
+                  <span v-if="!gifResults.length" class="group-picker-empty">no gifs found</span>
                 </div>
-                <span class="group-gif-powered">Powered by KLIPY</span>
+                <span class="group-gif-powered">powered by klipy</span>
               </template>
             </div>
           </transition>
@@ -626,7 +621,7 @@
                   outlined
                   dark
                   hide-bottom-space
-                  placeholder="Search GIFs..."
+                  placeholder="search gifs..."
                   debounce="400"
                   @update:model-value="searchGifs"
                 />
@@ -646,9 +641,9 @@
                 >
                   <img :src="gif.preview" alt="GIF result" loading="lazy" />
                 </button>
-                <span v-if="!gifResults.length" class="group-picker-empty">No GIFs found</span>
+                <span v-if="!gifResults.length" class="group-picker-empty">no gifs found</span>
               </div>
-              <span class="group-gif-powered">Powered by KLIPY</span>
+              <span class="group-gif-powered">powered by klipy</span>
             </div>
           </transition>
         </template>
@@ -702,10 +697,8 @@
       <div v-if="dragActive" class="group-drop-overlay">
         <div class="group-drop-box">
           <q-icon name="mdi-tray-arrow-down" size="34px" class="group-drop-icon" />
-          <span class="group-drop-title">DROP TO SEND</span>
-          <span class="group-drop-sub">
-            Encrypted on this device before upload · 100 MB max per file
-          </span>
+          <span class="group-drop-title">drop to send</span>
+          <span class="group-drop-sub"> 100 mb max per file </span>
         </div>
       </div>
     </transition>
@@ -774,7 +767,8 @@ async function retryMlsRestore(): Promise<void> {
   const groupId = groupStore.activeGroupId;
   if (!groupId || restoringMls.value) return;
   const generation = authStore.authOperationGeneration;
-  const isCurrent = () => generation === authStore.authOperationGeneration && groupStore.activeGroupId === groupId;
+  const isCurrent = () =>
+    generation === authStore.authOperationGeneration && groupStore.activeGroupId === groupId;
   restoringMls.value = true;
   let restored = false;
   let requested = false;
@@ -792,9 +786,11 @@ async function retryMlsRestore(): Promise<void> {
   if (!isCurrent()) return;
   $q.notify({
     type: restored ? 'positive' : requested ? 'info' : 'negative',
-    message: restored ? 'Suite encryption restored.' : requested
-      ? 'Recovery requested. A Suite owner or admin must be online on a device that can open it.'
-      : 'Could not restore this Suite. Try again online with a Suite owner or admin.',
+    message: restored
+      ? 'Suite encryption restored.'
+      : requested
+        ? 'Recovery requested. A Suite owner or admin must be online on a device that can open it.'
+        : 'Could not restore this Suite. Try again online with a Suite owner or admin.',
     timeout: restored ? 2000 : 3500,
   });
 }
@@ -804,7 +800,12 @@ const messagesScrollRef = ref<InstanceType<typeof QScrollArea> | null>(null);
 const messageInputRef = ref<InstanceType<typeof QInput> | null>(null);
 const draftMessage = ref('');
 const emojiAutocomplete = useEmojiShortcodeAutocomplete(draftMessage);
-const { listId: emojiListId, suggestions: emojiSuggestions, activeIndex: emojiActiveIndex, inputAttrs: emojiInputAttrs } = emojiAutocomplete;
+const {
+  listId: emojiListId,
+  suggestions: emojiSuggestions,
+  activeIndex: emojiActiveIndex,
+  inputAttrs: emojiInputAttrs,
+} = emojiAutocomplete;
 const isSending = ref(false);
 const isRateLimited = computed(() => groupStore.isRateLimited());
 const replyingTo = ref<GroupReplyReference | null>(null);
@@ -818,7 +819,11 @@ watch(
   { flush: 'sync' },
 );
 watch(
-  [() => groupStore.activeGroupId, () => authStore.user?.id, () => authStore.authOperationGeneration],
+  [
+    () => groupStore.activeGroupId,
+    () => authStore.user?.id,
+    () => authStore.authOperationGeneration,
+  ],
   () => {
     composerScope += 1;
     draftMessage.value = '';
@@ -832,7 +837,16 @@ onBeforeUnmount(() => {
 });
 const hoveredMessageId = ref<string | null>(null);
 const showEmojiPicker = ref(false);
-watch([showEmojiPicker, () => groupStore.activeGroupId, () => groupStore.canSendMessages, () => authStore.authOperationGeneration], emojiAutocomplete.reset, { flush: 'sync' });
+watch(
+  [
+    showEmojiPicker,
+    () => groupStore.activeGroupId,
+    () => groupStore.canSendMessages,
+    () => authStore.authOperationGeneration,
+  ],
+  emojiAutocomplete.reset,
+  { flush: 'sync' },
+);
 const showGifPicker = ref(false);
 /**
  * Active tab of the unified composer picker. Only the MOBILE composer shows the
@@ -853,7 +867,8 @@ const {
   ensurePreview,
   saveAttachment,
 } = useVaultBlobAttachments({
-  scopeKey: () => [authStore.user?.id, authStore.authOperationGeneration, groupStore.activeGroupId].join(':'),
+  scopeKey: () =>
+    [authStore.user?.id, authStore.authOperationGeneration, groupStore.activeGroupId].join(':'),
   context: groupAttachmentContext,
 });
 
@@ -906,7 +921,7 @@ function toggleSuiteAudio(key: string) {
   }
   if (el.paused) {
     void el.play().catch(() => {
-      $q.notify({ type: 'negative', message: 'Cannot play this audio', timeout: 2500 });
+      $q.notify({ type: 'negative', message: 'cannot play this audio', timeout: 2500 });
       if (suiteAudioStates[key]) suiteAudioStates[key].playing = false;
     });
     if (suiteAudioStates[key]) suiteAudioStates[key].playing = true;
@@ -1255,12 +1270,19 @@ function attachmentFileName(file: File): string {
 
 function groupAttachmentContext(attachment: BlobAttachment) {
   const group = groupStore.activeGroup;
-  const message = groupStore.activeGroupMessages.find((item) => messageAttachment(item)?.blobId === attachment.blobId);
+  const message = groupStore.activeGroupMessages.find(
+    (item) => messageAttachment(item)?.blobId === attachment.blobId,
+  );
   if (!group || !message || !authStore.user?.id) return null;
   return {
-    accountId: authStore.user.id, conversationId: 'group:' + group.id, messageId: message.id,
-    expiresAt: group.disappearingMessagesEnabled ? new Date(message.createdAt).getTime() + (group.disappearingMessagesDuration ?? 0) * 1000 : null,
-    sessionId: null, keyHex: attachment.keyHex,
+    accountId: authStore.user.id,
+    conversationId: 'group:' + group.id,
+    messageId: message.id,
+    expiresAt: group.disappearingMessagesEnabled
+      ? new Date(message.createdAt).getTime() + (group.disappearingMessagesDuration ?? 0) * 1000
+      : null,
+    sessionId: null,
+    keyHex: attachment.keyHex,
   };
 }
 
@@ -1275,7 +1297,7 @@ async function sendGroupFiles(picked: File[]) {
   if (!canAttachFiles.value) {
     $q.notify({
       type: 'warning',
-      message: 'You do not have permission to send media in this suite',
+      message: 'you do not have permission to send media in this suite',
       timeout: 3000,
     });
     return;
@@ -1283,7 +1305,7 @@ async function sendGroupFiles(picked: File[]) {
 
   const tooBig = picked.filter((file) => file.size > MAX_ATTACHMENT_BYTES);
   if (tooBig.length > 0) {
-    $q.notify({ type: 'negative', message: 'File too large. Maximum is 100 MB.', timeout: 3000 });
+    $q.notify({ type: 'negative', message: 'file too large. maximum is 100 mb.', timeout: 3000 });
   }
   const files = picked.filter((file) => file.size <= MAX_ATTACHMENT_BYTES);
   if (files.length === 0) return;
@@ -1310,13 +1332,17 @@ async function sendGroupFiles(picked: File[]) {
       );
 
       if (!current()) return;
-      const messageId = await operation.wait(() => groupStore.sendMessage(groupId, '', reply, attachment));
+      const messageId = await operation.wait(() =>
+        groupStore.sendMessage(groupId, '', reply, attachment),
+      );
       if (!current()) return;
       if (!messageId) throw new Error('File message was not sent');
       // The message must exist before its cache identity can be bound.
       const context = groupAttachmentContext(attachment);
       if (context && (isBlobImage(attachment.mimetype) || isBlobVideo(attachment.mimetype))) {
-        await cacheAttachmentBlob(attachment.blobId, uploadFile, attachment, context).catch(() => {});
+        await cacheAttachmentBlob(attachment.blobId, uploadFile, attachment, context).catch(
+          () => {},
+        );
       }
       if (!current()) return;
       $q.notify({ type: 'positive', message: `"${uploadName}" sent`, timeout: 2000 });
@@ -1328,14 +1354,13 @@ async function sendGroupFiles(picked: File[]) {
     if (!current()) return;
     const msg = error instanceof Error ? error.message : '';
     if (msg === 'RATE_LIMIT') {
-      $q.notify({ type: 'negative', message: 'Not cool, slow down.' });
+      $q.notify({ type: 'negative', message: 'not cool, slow down' });
       return;
     }
     console.error('[GroupChatWindow] Failed to send attachment:', error);
     $q.notify({
       type: 'negative',
-      message: msg || 'Failed to send file',
-      position: 'bottom',
+      message: msg || 'failed to send file',
     });
   } finally {
     isUploadingAttachment.value = false;
@@ -1349,7 +1374,7 @@ async function handleSendMessage() {
   if (!text || !groupId || isSending.value || !groupStore.canSendMessages) return;
 
   if (isRateLimited.value) {
-    $q.notify({ type: 'negative', message: 'Not cool, slow down.' });
+    $q.notify({ type: 'negative', message: 'not cool, slow down' });
     return;
   }
 
@@ -1376,11 +1401,11 @@ async function handleSendMessage() {
     }
     const msg = error instanceof Error ? error.message : '';
     if (msg === 'RATE_LIMIT') {
-      $q.notify({ type: 'negative', message: 'Not cool, slow down.' });
+      $q.notify({ type: 'negative', message: 'not cool, slow down' });
       return;
     }
     console.error('[GroupChatWindow] Failed to send message:', error);
-    $q.notify({ type: 'negative', message: 'Failed to send Suite message', position: 'bottom' });
+    $q.notify({ type: 'negative', message: 'failed to send suite message' });
   } finally {
     if (scope === composerScope) isSending.value = false;
   }
@@ -1478,7 +1503,7 @@ async function toggleReaction(messageId: string, emoji: string) {
     await groupStore.toggleGroupReaction(groupId, messageId, emoji);
   } catch (error) {
     console.error('[GroupChatWindow] Reaction failed:', error);
-    $q.notify({ type: 'negative', message: 'Failed to update reaction', position: 'bottom' });
+    $q.notify({ type: 'negative', message: 'failed to update reaction' });
   }
 }
 
@@ -1513,7 +1538,7 @@ async function copyContextMessage() {
   closeContextMenu();
   if (!message) return;
   await navigator.clipboard.writeText(message.content);
-  $q.notify({ type: 'info', message: 'Copied to clipboard', timeout: 1200 });
+  $q.notify({ type: 'info', message: 'copied to clipboard', timeout: 1200 });
 }
 
 async function deleteContextForMe() {
@@ -1533,7 +1558,7 @@ async function deleteContextForEveryone() {
     await groupStore.deleteGroupMessageForEveryone(groupId, message.id);
   } catch (error) {
     console.error('[GroupChatWindow] Delete for everyone failed:', error);
-    $q.notify({ type: 'negative', message: 'Failed to delete message for everyone' });
+    $q.notify({ type: 'negative', message: 'failed to delete message for everyone' });
   }
 }
 
@@ -1598,17 +1623,20 @@ async function pickReaction(emoji: string) {
 }
 
 .group-chat-empty-icon {
-  color: #333;
+  color: rgb(var(--m-textDim-rgb));
 }
 .group-chat-empty-label,
 .group-chat-empty-messages-text {
   color: rgb(var(--m-textDim-rgb));
-  font: 600 13px monospace;
-  letter-spacing: 0.1em;
+  font-family: var(--font-mono);
+  font-size: var(--fs-md);
+  font-weight: 600;
+  letter-spacing: var(--ls-label);
 }
 .group-chat-empty-sub {
-  color: #444;
-  font: 11px monospace;
+  color: rgb(var(--m-textDim-rgb));
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
 }
 
 .group-chat-header {
@@ -1629,7 +1657,7 @@ async function pickReaction(emoji: string) {
   gap: 8px;
   flex-shrink: 0;
   padding: 8px 14px;
-  font-size: 11px;
+  font-size: var(--fs-xs);
   line-height: 1.35;
   color: rgb(var(--m-danger-rgb));
   background: rgb(var(--m-danger-rgb) / 0.08);
@@ -1643,7 +1671,7 @@ async function pickReaction(emoji: string) {
   flex-shrink: 0;
   padding: 3px 10px;
   font: inherit;
-  font-size: 11px;
+  font-size: var(--fs-xs);
   color: inherit;
   background: transparent;
   border: 1px solid rgb(var(--m-danger-rgb) / 0.45);
@@ -1741,7 +1769,7 @@ async function pickReaction(emoji: string) {
   :deep(.group-input-field .q-field__control) {
     border: 0 !important;
     background: rgba(255, 255, 255, 0.05) !important;
-    border-radius: 20px !important;
+    border-radius: 0 !important;
     min-height: 40px !important;
     padding: 0 14px !important;
   }
@@ -1760,14 +1788,17 @@ async function pickReaction(emoji: string) {
     border: 0;
     background: none;
     padding: 2px 8px;
-    font: 700 11px monospace;
-    letter-spacing: 0.1em;
+    font-family: var(--font-mono);
+    font-size: var(--fs-xs);
+    font-weight: 700;
+    letter-spacing: var(--ls-label);
     color: rgb(var(--m-arcMuted-rgb));
     cursor: pointer;
   }
   .group-picker-tab--active {
     color: color-mix(in srgb, rgb(var(--m-accent-rgb, 255 0 0)) 76.862745098%, white);
-    border-bottom: 1px solid color-mix(in srgb, rgb(var(--m-accent-rgb, 255 0 0)) 76.862745098%, white);
+    border-bottom: 1px solid
+      color-mix(in srgb, rgb(var(--m-accent-rgb, 255 0 0)) 76.862745098%, white);
   }
   .group-picker-header .group-picker-title {
     display: none;
@@ -1813,20 +1844,24 @@ async function pickReaction(emoji: string) {
 }
 .group-chat-header-name {
   color: rgb(var(--m-text-rgb));
-  font: 600 13px monospace;
+  font-family: var(--font-mono);
+  font-size: var(--fs-md);
+  font-weight: 600;
 }
 .group-chat-header-meta {
   color: rgb(var(--m-textDim-rgb));
-  font: 10px monospace;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
 }
 
 .group-chat-messages {
   flex: 1;
   min-height: 0;
 }
-.group-chat-empty-messages,
-.group-chat-loading {
-  height: 100%;
+/* Lets the loading and empty states fill, and centre in, the scroll area. */
+.group-chat-messages :deep(.q-scrollarea__content) {
+  display: flex;
+  flex-direction: column;
 }
 .group-chat-messages-list {
   display: flex;
@@ -1878,7 +1913,9 @@ async function pickReaction(emoji: string) {
 }
 .group-message-sender-name {
   color: #aaa;
-  font: 600 11px monospace;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  font-weight: 600;
 }
 .group-message-sender-handle {
   color: rgb(var(--m-textFaint-rgb));
@@ -1886,7 +1923,8 @@ async function pickReaction(emoji: string) {
 }
 .group-message-time {
   color: rgb(var(--m-textFaint-rgb));
-  font: 9px monospace;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
 }
 .group-message-bubble {
   min-width: 72px;
@@ -1896,12 +1934,18 @@ async function pickReaction(emoji: string) {
 }
 .group-message--own .group-message-bubble {
   border-color: rgb(var(--m-accent-rgb, 255 0 0) / 0.34);
-  background: color-mix(in srgb, rgb(var(--m-accent-rgb, 255 0 0) / 0.55) 66.6666666667%, color-mix(in srgb, black 55%, transparent));
+  background: color-mix(
+    in srgb,
+    rgb(var(--m-accent-rgb, 255 0 0) / 0.55) 66.6666666667%,
+    color-mix(in srgb, black 55%, transparent)
+  );
 }
 .group-message-text {
   margin: 0;
   color: rgb(var(--m-text-rgb));
-  font: 13px/1.45 monospace;
+  font-family: var(--font-mono);
+  font-size: var(--fs-md);
+  line-height: 1.45;
   overflow-wrap: anywhere;
   white-space: pre-wrap;
 }
@@ -1946,7 +1990,8 @@ async function pickReaction(emoji: string) {
   background: transparent;
   color: #ddd;
   text-align: left;
-  font: 12px monospace;
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
   cursor: pointer;
 }
 .group-mention-option:hover {
@@ -1963,7 +2008,8 @@ async function pickReaction(emoji: string) {
   gap: 8px;
   padding: 16px;
   color: rgb(var(--m-textDim-rgb));
-  font: 12px monospace;
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
 }
 .group-chat-input-form {
   position: relative;
@@ -2019,7 +2065,9 @@ async function pickReaction(emoji: string) {
   min-height: calc(var(--suite-composer-height) - 2px) !important;
   padding: 10px 0 !important;
   color: rgb(var(--m-text-rgb));
-  font: 13px/20px monospace;
+  font-family: var(--font-mono);
+  font-size: var(--fs-md);
+  line-height: 20px;
 }
 .group-send-status {
   position: absolute;
@@ -2054,12 +2102,15 @@ async function pickReaction(emoji: string) {
 }
 .vault-reply-bar-name {
   color: rgb(var(--m-accent-rgb, 255 0 0));
-  font: 600 10px monospace;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  font-weight: 600;
 }
 .vault-reply-bar-text {
   overflow: hidden;
   color: rgb(var(--m-arcMuted-rgb));
-  font: 11px monospace;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -2113,7 +2164,9 @@ async function pickReaction(emoji: string) {
   padding: 8px 10px;
   border-bottom: 1px solid rgb(var(--m-border-rgb));
   color: rgb(var(--m-arcMuted-rgb));
-  font: 700 10px monospace;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  font-weight: 700;
 }
 .group-picker-header :deep(.q-field) {
   flex: 1;
@@ -2132,7 +2185,7 @@ async function pickReaction(emoji: string) {
   border: 1px solid transparent;
   background: transparent;
   color: #fff;
-  font-size: 18px;
+  font-size: var(--fs-2xl);
   cursor: pointer;
 }
 .group-emoji-grid button:hover,
@@ -2165,7 +2218,8 @@ async function pickReaction(emoji: string) {
 .group-picker-empty,
 .group-gif-powered {
   color: rgb(var(--m-textFaint-rgb));
-  font: 9px monospace;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
 }
 .group-picker-empty {
   grid-column: 1 / -1;
@@ -2206,7 +2260,8 @@ async function pickReaction(emoji: string) {
   background: transparent;
   color: #bbb;
   text-align: left;
-  font: 11px monospace;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
   cursor: pointer;
 }
 .group-context-menu > button:hover {
@@ -2252,7 +2307,7 @@ async function pickReaction(emoji: string) {
   margin-bottom: 6px;
   max-width: 320px;
   border: 1px solid rgb(var(--m-border-rgb));
-  border-radius: 2px;
+  border-radius: 0;
   overflow: hidden;
   background: #000;
   line-height: 0;
@@ -2285,12 +2340,13 @@ async function pickReaction(emoji: string) {
 .vault-blob-media-unavailable {
   flex-direction: column;
   gap: 6px;
-  color: #6b6b6b;
+  color: rgb(var(--m-textDim-rgb));
 }
 
 .vault-blob-unavailable-text {
-  font: 11px monospace;
-  color: #6b6b6b;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  color: rgb(var(--m-textDim-rgb));
 }
 
 .vault-audio-time--state {
@@ -2312,7 +2368,7 @@ async function pickReaction(emoji: string) {
   color: rgb(var(--m-text-rgb));
   background: rgba(0, 0, 0, 0.6);
   border: 1px solid rgba(255, 255, 255, 0.15);
-  border-radius: 2px;
+  border-radius: 0;
   cursor: pointer;
   opacity: 0;
   transition:
@@ -2337,7 +2393,7 @@ async function pickReaction(emoji: string) {
   max-width: 320px;
   padding: 6px 10px;
   border: 1px solid rgb(var(--m-border-rgb));
-  border-radius: 2px;
+  border-radius: 0;
   background: rgba(255, 255, 255, 0.03);
 }
 
@@ -2359,13 +2415,15 @@ async function pickReaction(emoji: string) {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font: 12px monospace;
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
   color: #9a9a9a;
 }
 
 .vault-blob-size {
-  font: 10px monospace;
-  color: #6b6b6b;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  color: rgb(var(--m-textDim-rgb));
 }
 
 .vault-blob-download-btn {
@@ -2395,7 +2453,7 @@ async function pickReaction(emoji: string) {
   max-width: 320px;
   padding: 8px 10px;
   border: 1px solid rgb(var(--m-border-rgb));
-  border-radius: 2px;
+  border-radius: 0;
   background: rgba(255, 255, 255, 0.03);
 }
 
@@ -2441,7 +2499,7 @@ async function pickReaction(emoji: string) {
 .vault-audio-track {
   position: relative;
   height: 4px;
-  border-radius: 2px;
+  border-radius: 0;
   background: rgba(255, 255, 255, 0.14);
   cursor: pointer;
 }
@@ -2456,7 +2514,7 @@ async function pickReaction(emoji: string) {
 .vault-audio-fill {
   position: absolute;
   inset: 0 auto 0 0;
-  border-radius: 2px;
+  border-radius: 0;
   background: rgb(var(--m-accent-rgb, 255 0 0));
   transition: width 0.08s linear;
 }
@@ -2484,7 +2542,8 @@ async function pickReaction(emoji: string) {
 .vault-audio-name {
   min-width: 0;
   overflow: hidden;
-  font: 11px monospace;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
   color: #9a9a9a;
   white-space: nowrap;
   text-overflow: ellipsis;
@@ -2492,8 +2551,9 @@ async function pickReaction(emoji: string) {
 
 .vault-audio-time {
   flex-shrink: 0;
-  font: 10px monospace;
-  color: #6b6b6b;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  color: rgb(var(--m-textDim-rgb));
 }
 
 .vault-blob-spinner {
@@ -2529,13 +2589,16 @@ async function pickReaction(emoji: string) {
   color: rgb(var(--m-accent-rgb, 255 0 0));
 }
 .group-drop-title {
-  font: 700 14px monospace;
-  letter-spacing: 0.18em;
+  font-family: var(--font-mono);
+  font-size: var(--fs-lg);
+  font-weight: 700;
+  letter-spacing: var(--ls-wide);
   color: rgb(var(--m-text-rgb));
 }
 .group-drop-sub {
-  font: 11px monospace;
-  letter-spacing: 0.06em;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  letter-spacing: var(--ls-label);
   color: #9a9a9a;
 }
 </style>

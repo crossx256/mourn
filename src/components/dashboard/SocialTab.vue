@@ -1,36 +1,9 @@
 <template>
   <div>
-    <!-- Tab Header -->
-    <div class="flex justify-between items-start mb-6 gap-4">
-      <div>
-        <div class="dash-back-inline">
-          <q-btn
-            v-if="$q?.screen?.lt?.md"
-            round
-            flat
-            icon="mdi-arrow-left"
-            to="/"
-            color="primary"
-            size="md"
-            dense
-            class="dash-back-btn"
-            aria-label="back to home"
-          />
-          <h1 class="text-xl text-primary m-0 tracking-wide lowercase font-bold leading-none">
-            links
-          </h1>
-        </div>
-        <p class="text-muted text-xs m-0">everything you want to point people at</p>
-      </div>
-    </div>
-
     <!-- ── Display mode ─────────────────────────────────────────────── -->
     <q-card flat bordered dark class="dash-card mb-5" data-field="links-display">
       <q-card-section>
         <div class="dash-section-title">display</div>
-        <p class="text-muted text-xs mb-4">
-          how your links appear on your page — you can switch back at any time, nothing is deleted.
-        </p>
 
         <div class="mode-grid" role="radiogroup" aria-label="how links appear on your page">
           <button
@@ -50,18 +23,13 @@
               </span>
             </span>
             <span class="mode-tile-label">{{ mode.label }}</span>
-            <span class="mode-tile-hint">{{ mode.hint }}</span>
           </button>
         </div>
 
-        <q-toggle
-          v-if="linksDisplay === 'linktree'"
-          v-model="showClassicIcons"
-          label="also show the classic icon row underneath"
-          dense
-          dark
-          class="mt-3"
-        />
+        <div class="m-setting" v-if="linksDisplay === 'linktree'">
+          <div class="m-setting__text">also show the icon row</div>
+          <q-toggle v-model="showClassicIcons" dense aria-label="also show the icon row" />
+        </div>
       </q-card-section>
     </q-card>
 
@@ -76,27 +44,27 @@
     >
       <q-card-section>
         <div class="dash-section-title">links</div>
-        <p class="text-muted text-xs mb-3">
-          the order here is the order on your page · {{ links.length }} / {{ linkCap }} used ·
-          {{ unrecognizedCount }} / {{ MAX_UNRECOGNIZED_LINKS }} outside the recognized platforms
+        <p class="m-hint mb-3">
+          {{ links.length }} / {{ linkCap }} used · {{ unrecognizedCount }} /
+          {{ MAX_UNRECOGNIZED_LINKS }} unrecognized
         </p>
 
-        <form class="flex items-start gap-2" @submit.prevent="addSingleLink">
+        <form class="dash-inline-form" @submit.prevent="addSingleLink">
           <q-input
             v-model="newUrl"
             type="url"
-            label="link url"
+            aria-label="link url"
             placeholder="https://example.com/you"
             dark
-            filled
+            outlined
             square
             dense
-            class="flex-1"
             :error="!!inputError"
+            hide-bottom-space
             :error-message="inputError"
             @update:model-value="inputError = ''"
           />
-          <q-btn type="submit" label="add" color="primary" no-caps :disable="!newUrl.trim()" />
+          <button type="submit" class="m-btn m-btn--primary" :disabled="!newUrl.trim()">add</button>
         </form>
 
         <q-expansion-item
@@ -104,7 +72,6 @@
           dark
           icon="mdi-content-paste"
           label="paste several at once"
-          caption="one per line — title | https://link"
           class="link-bulk mt-3"
         >
           <q-input
@@ -112,10 +79,10 @@
             type="textarea"
             autogrow
             dark
-            filled
+            outlined
             square
             dense
-            placeholder="my tape | https://youtube.com/@me&#10;https://github.com/someone"
+            placeholder="one per line&#10;title | https://link"
             class="mt-2"
           />
           <div class="flex items-center gap-2 mt-2 flex-wrap">
@@ -127,7 +94,6 @@
               @click="addBulkLinks"
             />
             <q-btn flat label="clear" no-caps @click="clearBulk" />
-            <span class="text-xs text-muted">titles and icons are filled in for you</span>
           </div>
         </q-expansion-item>
 
@@ -135,10 +101,6 @@
         <ul v-if="bulkReasons.length" class="link-reasons">
           <li v-for="reason in bulkReasons" :key="reason">{{ reason }}</li>
         </ul>
-
-        <p v-if="links.length > 1" class="text-xs text-muted mt-3 mb-0">
-          drag the handle to reorder — the order here is the order on your page
-        </p>
         <ul v-if="links.length" class="link-list" :class="{ 'is-sorting': dragIndex !== null }">
           <li
             v-for="(link, index) in links"
@@ -216,7 +178,7 @@
             </span>
           </li>
         </ul>
-        <p v-else class="text-muted text-xs">no links added yet</p>
+        <p v-else class="m-empty">no links added yet</p>
 
         <q-btn
           flat
@@ -234,41 +196,33 @@
     <q-card flat bordered dark class="dash-card mb-5" data-field="domain-requests">
       <q-card-section>
         <div class="dash-section-title">recognized platforms</div>
-        <p class="text-muted text-xs mb-3">
-          a link outside the recognized platforms shows visitors a warning. ask for its domain to be
-          verified and, once approved, it works normally for everyone — no warning, and it stops
-          using your one unverified link.
+        <p class="m-hint mb-3">
+          other domains show visitors a warning. request one to have it verified.
         </p>
 
-        <form class="flex items-start gap-2" @submit.prevent="submitDomainRequest">
+        <form class="dash-inline-form" @submit.prevent="submitDomainRequest">
           <q-input
             v-model="domainInput"
-            label="domain"
+            aria-label="domain"
             placeholder="example.com"
             dark
-            filled
+            outlined
             square
             dense
-            class="flex-1"
             :error="!!domainError"
+            hide-bottom-space
             :error-message="domainError"
             :disable="domainStore.submitting"
             @update:model-value="domainError = ''"
           />
-          <q-btn
+          <button
             type="submit"
-            label="request"
-            color="primary"
-            no-caps
-            :disable="!domainInput.trim()"
-            :loading="domainStore.submitting"
-          />
+            class="m-btn m-btn--primary"
+            :disabled="!domainInput.trim() || domainStore.submitting"
+          >
+            request
+          </button>
         </form>
-
-        <p v-if="unknownHost" class="text-xs text-muted mt-2 mb-0">
-          your unverified link is <span class="domain-host">{{ unknownHost }}</span> — get it
-          approved and the warning disappears for everyone
-        </p>
         <p role="status" class="text-xs mt-2 mb-0">{{ domainFeedback }}</p>
 
         <ul v-if="domainStore.submissions.length" class="link-list">
@@ -285,7 +239,7 @@
             </span>
           </li>
         </ul>
-        <p v-else class="text-muted text-xs">
+        <p v-else class="m-empty">
           {{ domainStore.loading ? 'loading your requests…' : 'no requests yet' }}
         </p>
       </q-card-section>
@@ -304,55 +258,67 @@
         <div class="dash-section-title">layout</div>
 
         <div class="grid grid-cols-2 gap-4 mb-4">
-          <q-select
-            v-model="layout"
-            :options="layoutOptions"
-            label="layout"
-            dark
-            filled
-            square
-            dense
-            emit-value
-            map-options
-          />
-          <q-select
-            v-model="position"
-            :options="positionOptions"
-            label="position on page"
-            dark
-            filled
-            square
-            dense
-            emit-value
-            map-options
-          />
-          <q-select
-            v-model="iconPosition"
-            :options="iconPositionOptions"
-            label="icon position"
-            dark
-            filled
-            square
-            dense
-            emit-value
-            map-options
-          />
-          <q-select
-            v-model="hoverEffect"
-            :options="hoverEffectOptions"
-            label="hover effect"
-            dark
-            filled
-            square
-            dense
-            emit-value
-            map-options
-          />
+          <div class="m-field">
+            <span class="m-label">layout</span>
+            <q-select
+              v-model="layout"
+              :options="layoutOptions"
+              aria-label="layout"
+              dark
+              outlined
+              square
+              dense
+              emit-value
+              map-options
+            />
+          </div>
+          <div class="m-field">
+            <span class="m-label">position on page</span>
+            <q-select
+              v-model="position"
+              :options="positionOptions"
+              aria-label="position on page"
+              dark
+              outlined
+              square
+              dense
+              emit-value
+              map-options
+            />
+          </div>
+          <div class="m-field">
+            <span class="m-label">icon position</span>
+            <q-select
+              v-model="iconPosition"
+              :options="iconPositionOptions"
+              aria-label="icon position"
+              dark
+              outlined
+              square
+              dense
+              emit-value
+              map-options
+            />
+          </div>
+          <div class="m-field">
+            <span class="m-label">hover effect</span>
+            <q-select
+              v-model="hoverEffect"
+              :options="hoverEffectOptions"
+              aria-label="hover effect"
+              dark
+              outlined
+              square
+              dense
+              emit-value
+              map-options
+            />
+          </div>
         </div>
 
         <div class="flex flex-wrap items-center gap-6 mb-4">
           <div>
-            <div class="text-xs text-muted mb-2">align</div>
+            <div class="m-label mb-2">align</div>
             <q-btn-toggle
               v-model="align"
               :options="[
@@ -367,7 +333,7 @@
             />
           </div>
           <div>
-            <div class="text-xs text-muted mb-2">width</div>
+            <div class="m-label mb-2">width</div>
             <q-btn-toggle
               v-model="width"
               :options="[
@@ -385,43 +351,15 @@
         </div>
 
         <div class="grid grid-cols-2 gap-4 mb-4">
-          <div class="flex items-center gap-2">
-            <span class="text-xs text-muted">text colour</span>
-            <q-input v-model="color" dark filled square dense class="flex-1">
-              <template #prepend>
-                <div
-                  class="w-4 h-4 rounded-sm"
-                  :style="{ background: color || 'transparent' }"
-                ></div>
-              </template>
-              <template #append>
-                <q-icon name="mdi-eyedropper" class="cursor-pointer">
-                  <q-popup-proxy><q-color v-model="color" dark /></q-popup-proxy>
-                </q-icon>
-              </template>
-            </q-input>
-          </div>
-          <div class="flex items-center gap-2">
-            <span class="text-xs text-muted">button colour</span>
-            <q-input v-model="bgColor" dark filled square dense class="flex-1">
-              <template #prepend>
-                <div
-                  class="w-4 h-4 rounded-sm"
-                  :style="{ background: bgColor || 'transparent' }"
-                ></div>
-              </template>
-              <template #append>
-                <q-icon name="mdi-eyedropper" class="cursor-pointer">
-                  <q-popup-proxy><q-color v-model="bgColor" dark /></q-popup-proxy>
-                </q-icon>
-              </template>
-            </q-input>
-          </div>
+          <ColorField v-model="color" label="text color" />
+          <ColorField v-model="bgColor" label="button color" />
         </div>
 
         <div class="grid grid-cols-2 gap-4 mb-4">
           <div>
-            <div class="text-xs text-muted mb-2">corner radius: {{ radiusLabel }}</div>
+            <div class="m-label m-label--value">
+              corner radius <span>{{ radiusLabel }}</span>
+            </div>
             <q-slider
               :model-value="radiusNumber"
               :min="0"
@@ -435,7 +373,9 @@
             />
           </div>
           <div>
-            <div class="text-xs text-muted mb-2">spacing: {{ gap }}px</div>
+            <div class="m-label m-label--value">
+              spacing <span>{{ gap }}px</span>
+            </div>
             <q-slider
               v-model="gap"
               :min="0"
@@ -449,10 +389,19 @@
           </div>
         </div>
 
-        <div class="flex flex-wrap gap-5">
-          <q-toggle v-model="showTitles" label="show titles" dense dark />
-          <q-toggle v-model="showThumbs" label="show thumbnails" dense dark />
-          <q-toggle v-model="openNewTab" label="open in a new tab" dense dark />
+        <div>
+          <div class="m-setting">
+            <div class="m-setting__text">show titles</div>
+            <q-toggle v-model="showTitles" dense aria-label="show titles" />
+          </div>
+          <div class="m-setting">
+            <div class="m-setting__text">show thumbnails</div>
+            <q-toggle v-model="showThumbs" dense aria-label="show thumbnails" />
+          </div>
+          <div class="m-setting">
+            <div class="m-setting__text">open in a new tab</div>
+            <q-toggle v-model="openNewTab" dense aria-label="open in a new tab" />
+          </div>
         </div>
       </q-card-section>
     </q-card>
@@ -460,18 +409,11 @@
     <!-- ── Classic social row ───────────────────────────────────────── -->
     <q-card flat bordered dark class="dash-card mb-5" data-field="social-links">
       <q-card-section>
-        <div class="dash-section-title">social icons (classic)</div>
-        <p class="text-muted text-xs mb-4">
-          {{
-            linksDisplay === 'classic'
-              ? 'shown on your page: one icon per platform'
-              : 'only shown on your page if you enable it above'
-          }}
-        </p>
+        <div class="dash-section-title">icon row</div>
 
         <div @mouseleave="showDomains = infoFocused">
           <div class="flex items-center gap-2 mb-4">
-            <span class="text-xs text-muted">one link per platform, plus one other URL</span>
+            <span class="m-hint">one link per platform, plus one other url</span>
             <q-btn
               flat
               round
@@ -509,28 +451,24 @@
           </div>
         </div>
 
-        <form class="flex items-start gap-2" @submit.prevent="addSocialProfile">
+        <form class="dash-inline-form" @submit.prevent="addSocialProfile">
           <q-input
             v-model="newSocialUrl"
             type="url"
-            label="social profile URL"
+            aria-label="social profile URL"
             placeholder="https://example.com/you"
             dark
-            filled
+            outlined
             square
             dense
-            class="flex-1"
             :error="!!socialInputError"
+            hide-bottom-space
             :error-message="socialInputError"
             @update:model-value="socialInputError = ''"
           />
-          <q-btn
-            type="submit"
-            label="add"
-            color="primary"
-            no-caps
-            :disable="!newSocialUrl.trim()"
-          />
+          <button type="submit" class="m-btn m-btn--primary" :disabled="!newSocialUrl.trim()">
+            add
+          </button>
         </form>
         <p role="status" class="text-xs">{{ socialStatus }}</p>
         <ul v-if="addedSocialLinks.length" class="link-list">
@@ -554,15 +492,15 @@
               role="img"
               :aria-label="
                 link.url
-                  ? 'unrecognized domain — visitors will see a warning'
-                  : 'invalid URL — not shown on your profile'
+                  ? 'unrecognized domain, visitors see a warning'
+                  : 'invalid url, not shown on your profile'
               "
             >
               <q-icon name="mdi-alert" aria-hidden="true" />
               <q-tooltip>{{
                 link.url
-                  ? 'unrecognized domain — visitors will see a warning'
-                  : 'invalid URL — not shown on your profile'
+                  ? 'unrecognized domain, visitors see a warning'
+                  : 'invalid url, not shown on your profile'
               }}</q-tooltip>
             </span>
             <span class="link-row-actions">
@@ -588,42 +526,31 @@
             </span>
           </li>
         </ul>
-        <p v-else class="text-muted text-xs">no social links added yet</p>
+        <p v-else class="m-empty">no social links added yet</p>
 
         <div class="grid grid-cols-2 gap-4 mt-4">
-          <div class="flex items-center gap-2">
-            <span class="text-xs text-muted">icon color:</span>
-            <q-input v-model="socialIconColor" dark filled square dense class="flex-1">
-              <template #prepend>
-                <div
-                  class="w-4 h-4 rounded-sm"
-                  :style="{ background: socialIconColor || '#ffffff' }"
-                ></div>
-              </template>
-              <template #append>
-                <q-icon name="mdi-eyedropper" class="cursor-pointer">
-                  <q-popup-proxy><q-color v-model="socialIconColor" dark /></q-popup-proxy>
-                </q-icon>
-              </template>
-            </q-input>
-          </div>
+          <ColorField v-model="socialIconColor" label="icon color" />
 
-          <q-select
-            v-model="socialIconHoverEffect"
-            :options="classicHoverOptions"
-            placeholder="hover effect"
-            dark
-            filled
-            square
-            dense
-            class="dashboard-no-label-field"
-            emit-value
-            map-options
-          />
+          <div class="m-field">
+            <span class="m-label">hover effect</span>
+            <q-select
+              v-model="socialIconHoverEffect"
+              :options="classicHoverOptions"
+              dark
+              outlined
+              square
+              dense
+              class="dashboard-no-label-field"
+              emit-value
+              map-options
+            />
+          </div>
         </div>
 
         <div class="mt-4">
-          <div class="text-xs text-muted mb-2">icon size: {{ socialIconSize }}px</div>
+          <div class="m-label m-label--value">
+            icon size <span>{{ socialIconSize }}px</span>
+          </div>
           <q-slider
             v-model="socialIconSize"
             :min="30"
@@ -660,8 +587,8 @@
             class="preview-classic"
           />
 
-          <div v-if="linksDisplay === 'linktree' && !links.length" class="text-hellamuted text-xs">
-            no links yet — your page keeps showing the classic icon row until you add some
+          <div v-if="linksDisplay === 'linktree' && !links.length" class="m-hint">
+            no links yet, so the icon row is shown
           </div>
         </div>
       </q-card-section>
@@ -686,8 +613,8 @@
 </template>
 
 <script setup lang="ts">
+import ColorField from './ColorField.vue';
 import { computed, onMounted, ref, useId } from 'vue';
-import { useQuasar } from 'quasar';
 import { useDashboardStore } from 'src/stores/dashboard';
 import ProfileSocials from 'src/components/profile/ProfileSocials.vue';
 import ProfileLinkList from 'src/components/profile/ProfileLinkList.vue';
@@ -724,19 +651,15 @@ import { isRecognizedHost } from 'src/utils/socialLinks';
 import type { LinksLayout, ProfileLink } from 'src/types/profile';
 
 const dashboardStore = useDashboardStore();
-const $q = useQuasar();
-
 const displayModes = [
   {
     value: 'classic' as const,
     label: 'classic icon row',
-    hint: 'the icons you already have, one per platform',
     icon: 'mdi-share-variant',
   },
   {
     value: 'linktree' as const,
     label: 'link list',
-    hint: 'titled links you can order, icon and style',
     icon: 'mdi-format-list-bulleted-square',
   },
 ];
@@ -1137,10 +1060,10 @@ function clearSocialLink(key: string) {
   gap: 2px;
   text-align: left;
   padding: 12px 14px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 8px;
+  border: 1px solid var(--dash-border);
+  border-radius: 0;
   background: transparent;
-  color: #ddd;
+  color: var(--dash-text);
   cursor: pointer;
   transition:
     border-color 0.15s ease,
@@ -1148,18 +1071,18 @@ function clearSocialLink(key: string) {
 }
 
 .mode-tile:hover {
-  border-color: #f00;
+  border-color: var(--primary);
 }
 
 .mode-tile:focus-visible {
-  outline: 2px solid #f00;
+  outline: 2px solid var(--primary);
   outline-offset: 2px;
 }
 
 .mode-tile.is-active {
-  border-color: #f00;
+  border-color: var(--primary);
   background: rgba(255, 0, 0, 0.08);
-  color: #fff;
+  color: var(--dash-text);
 }
 
 .mode-tile-top {
@@ -1177,25 +1100,17 @@ function clearSocialLink(key: string) {
   display: inline-flex;
   align-items: center;
   gap: 3px;
-  font-size: 10px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: #f55;
+  font-size: var(--fs-sm);
+  color: var(--primary);
 }
 
 .mode-tile.is-active .mode-tile-label {
-  color: #fff;
+  color: var(--dash-text);
 }
 
 .mode-tile-label {
-  font-size: 13px;
+  font-size: var(--fs-md);
   font-weight: 600;
-}
-
-.mode-tile-hint {
-  font-size: 11px;
-  opacity: 0.6;
-  line-height: 1.3;
 }
 
 .link-list {
@@ -1209,7 +1124,7 @@ function clearSocialLink(key: string) {
   align-items: center;
   gap: 8px;
   padding: 6px 8px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+  border-bottom: 1px solid var(--dash-border);
   min-height: 40px;
 }
 
@@ -1228,11 +1143,11 @@ function clearSocialLink(key: string) {
   margin-right: -4px;
   padding: 0;
   border: none;
-  border-radius: 4px;
+  border-radius: 0;
   background: transparent;
-  color: #bbb;
-  font-size: 15px;
-  opacity: 0.5;
+  color: var(--dash-muted);
+  font-size: var(--fs-lg);
+  color: var(--dash-muted);
   cursor: grab;
   touch-action: none; /* the browser must not scroll while we own the gesture */
   transition:
@@ -1242,11 +1157,11 @@ function clearSocialLink(key: string) {
 
 .link-row-handle:hover {
   opacity: 0.95;
-  color: #f55;
+  color: var(--primary);
 }
 
 .link-row-handle:focus-visible {
-  outline: 2px solid #f00;
+  outline: 2px solid var(--primary);
   outline-offset: 1px;
   opacity: 1;
 }
@@ -1255,7 +1170,7 @@ function clearSocialLink(key: string) {
   position: relative;
   z-index: 2;
   border-bottom-color: transparent;
-  border-radius: 6px;
+  border-radius: 0;
   background: rgba(255, 0, 0, 0.06);
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
 }
@@ -1263,7 +1178,7 @@ function clearSocialLink(key: string) {
 .link-row.is-dragging .link-row-handle {
   cursor: grabbing;
   opacity: 1;
-  color: #f00;
+  color: var(--primary);
 }
 
 .link-list.is-sorting {
@@ -1272,8 +1187,8 @@ function clearSocialLink(key: string) {
 
 .link-row-index {
   flex: 0 0 18px;
-  font-size: 10px;
-  opacity: 0.45;
+  font-size: var(--fs-sm);
+  color: var(--dash-muted);
   text-align: right;
 }
 
@@ -1283,14 +1198,14 @@ function clearSocialLink(key: string) {
   align-items: center;
   justify-content: center;
   font-size: 15px;
-  opacity: 0.9;
+  color: var(--dash-muted);
 }
 
 .link-row-icon img {
   width: 18px;
   height: 18px;
   object-fit: contain;
-  border-radius: 3px;
+  border-radius: 0;
 }
 
 .link-row-text {
@@ -1302,22 +1217,20 @@ function clearSocialLink(key: string) {
 }
 
 .link-row-title {
-  font-size: 13px;
+  font-size: var(--fs-md);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .link-row-title.is-muted {
-  text-transform: uppercase;
-  letter-spacing: 0.12em;
-  font-size: 11px;
-  opacity: 0.8;
+  font-size: var(--fs-sm);
+  color: var(--dash-muted);
 }
 
 .link-row-host {
-  font-size: 11px;
-  opacity: 0.45;
+  font-size: var(--fs-sm);
+  color: var(--dash-muted);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -1325,54 +1238,52 @@ function clearSocialLink(key: string) {
 
 .link-row-tag {
   flex: 0 0 auto;
-  font-size: 9px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  font-size: var(--fs-sm);
   padding: 1px 5px;
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  border-radius: 3px;
-  opacity: 0.7;
+  border: 1px solid var(--dash-border-hover);
+  border-radius: 0;
+  color: var(--dash-muted);
 }
 
 .row-custom-icon {
   width: 1em;
   height: 1em;
   object-fit: contain;
-  border-radius: 2px;
+  border-radius: 0;
 }
 
 .domain-host {
-  color: #fff;
+  color: var(--dash-text);
 }
 
 .domain-status-pending {
-  border-color: #f59e0b;
-  color: #f59e0b;
+  border-color: var(--dash-warning);
+  color: var(--dash-warning);
 }
 
 .domain-status-approved {
-  border-color: #22c55e;
-  color: #22c55e;
+  border-color: var(--dash-success);
+  color: var(--dash-success);
 }
 
 .domain-status-rejected {
-  border-color: #ef4444;
-  color: #ef4444;
+  border-color: var(--dash-error);
+  color: var(--dash-error);
 }
 
 .link-row-tag-warn {
-  border-color: #f59e0b;
-  color: #f59e0b;
+  border-color: var(--dash-warning);
+  color: var(--dash-warning);
 }
 
 .link-row-tag-featured {
-  border-color: #f00;
-  color: #f55;
-  opacity: 0.9;
+  border-color: var(--primary);
+  color: var(--primary);
+  color: var(--dash-muted);
 }
 
 .link-row-tag-hidden {
-  opacity: 0.5;
+  color: var(--dash-muted);
 }
 
 .link-row-actions {
@@ -1384,8 +1295,8 @@ function clearSocialLink(key: string) {
 .link-reasons {
   margin: 4px 0 0;
   padding-left: 16px;
-  font-size: 11px;
-  opacity: 0.65;
+  font-size: var(--fs-sm);
+  color: var(--dash-muted);
 }
 
 .domain-list {
@@ -1401,8 +1312,7 @@ function clearSocialLink(key: string) {
   align-items: center;
   gap: 16px;
   padding: 20px 16px;
-  background: rgba(0, 0, 0, 0.35);
-  border-radius: 8px;
+  border: 1px solid var(--dash-border);
   min-height: 120px;
 }
 

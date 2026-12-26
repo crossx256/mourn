@@ -10,7 +10,7 @@
     <header class="callwin-bar" data-tauri-drag-region>
       <span class="callwin-secure" data-tauri-drag-region>
         <q-icon name="sym_o_lock" size="11px" />
-        <span>ENCRYPTED</span>
+        <span>encrypted</span>
       </span>
       <div class="callwin-bar-actions">
         <button
@@ -46,7 +46,10 @@
         </span>
         <div class="callwin-mini-copy">
           <strong>{{ snapshot.peerName }}</strong>
-          <span>{{ status }}<template v-if="snapshot.phase === 'ACTIVE'"> · {{ elapsed }}</template></span>
+          <span
+            >{{ status
+            }}<template v-if="snapshot.phase === 'ACTIVE'"> · {{ elapsed }}</template></span
+          >
         </div>
         <button
           type="button"
@@ -90,7 +93,9 @@
             <i class="callwin-pill-dot" />
             {{ snapshot.qualityBucket }}
             <template v-if="snapshot.relayed === true"> · relay</template>
-            <template v-else-if="snapshot.phase === 'ACTIVE' && snapshot.relayed === false"> · direct</template>
+            <template v-else-if="snapshot.phase === 'ACTIVE' && snapshot.relayed === false">
+              · direct</template
+            >
           </span>
         </div>
       </main>
@@ -104,7 +109,7 @@
             @click="send('decline')"
           >
             <span class="callwin-action-ring"><q-icon name="call_end" size="24px" /></span>
-            <span class="callwin-action-label">Decline</span>
+            <span class="callwin-action-label">decline</span>
           </button>
           <button
             type="button"
@@ -113,13 +118,13 @@
             @click="send('accept')"
           >
             <span class="callwin-action-ring"><q-icon name="call" size="24px" /></span>
-            <span class="callwin-action-label">Accept</span>
+            <span class="callwin-action-label">accept</span>
           </button>
         </template>
         <template v-else-if="snapshot.phase === 'ENDED'">
           <div class="callwin-ended">
             <q-icon name="call_end" size="18px" />
-            <span>Call ended</span>
+            <span>call ended</span>
           </div>
         </template>
         <template v-else>
@@ -144,7 +149,7 @@
             @click="send('hangup')"
           >
             <span class="callwin-action-ring"><q-icon name="call_end" size="24px" /></span>
-            <span class="callwin-action-label">End</span>
+            <span class="callwin-action-label">end</span>
           </button>
         </template>
       </footer>
@@ -228,7 +233,9 @@ onMounted(async () => {
     unlisten = await event.listen<DesktopCallSnapshot>('call-window-state', (payload) => {
       if (payload.payload) snapshot.value = payload.payload;
     });
-    const initial = await invokeFn<DesktopCallSnapshot | null>('get_call_window_state').catch(() => null);
+    const initial = await invokeFn<DesktopCallSnapshot | null>('get_call_window_state').catch(
+      () => null,
+    );
     if (initial) snapshot.value = initial;
     await invokeFn('call_window_ready').catch(() => {});
   } catch (err) {
@@ -256,7 +263,7 @@ onUnmounted(() => {
     radial-gradient(120% 85% at 50% 0%, rgb(var(--m-accent-rgb) / 0.16), transparent 55%),
     linear-gradient(180deg, rgb(var(--m-surface-rgb)), rgb(var(--m-bg-rgb)) 72%);
   border: 1px solid rgb(var(--m-border-rgb));
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-family: var(--font-mono);
   user-select: none;
 }
 .callwin--incoming {
@@ -281,8 +288,8 @@ onUnmounted(() => {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  font-size: 9px;
-  letter-spacing: 0.18em;
+  font-size: var(--fs-xs);
+  letter-spacing: var(--ls-wide);
   color: rgb(var(--m-textMuted-rgb));
 }
 .callwin-bar-actions {
@@ -296,11 +303,13 @@ onUnmounted(() => {
   width: 28px;
   height: 28px;
   border: 0;
-  border-radius: 8px;
+  border-radius: 0;
   background: transparent;
   color: rgb(var(--m-textMuted-rgb));
   cursor: pointer;
-  transition: background 0.15s ease, color 0.15s ease;
+  transition:
+    background 0.15s ease,
+    color 0.15s ease;
 }
 .callwin-icon-btn:hover {
   color: rgb(var(--m-text-rgb));
@@ -357,15 +366,14 @@ onUnmounted(() => {
   height: 108px;
   border-radius: 50%;
   border: 1px solid rgb(var(--m-borderStrong-rgb));
-  background:
-    linear-gradient(150deg, rgb(var(--m-accent-rgb) / 0.22), rgb(var(--m-card-rgb)) 58%);
+  background: linear-gradient(150deg, rgb(var(--m-accent-rgb) / 0.22), rgb(var(--m-card-rgb)) 58%);
   box-shadow:
     0 18px 48px rgb(var(--m-bg-rgb) / 0.65),
     inset 0 0 0 4px rgb(var(--m-bg-rgb) / 0.35);
   overflow: hidden;
   font-size: 32px;
   font-weight: 600;
-  letter-spacing: 0.04em;
+  letter-spacing: var(--ls-tight);
   transition: box-shadow 0.4s ease;
 }
 .callwin-avatar img,
@@ -377,9 +385,9 @@ onUnmounted(() => {
 .callwin-name {
   margin: 0;
   max-width: 100%;
-  font-size: 21px;
+  font-size: var(--fs-2xl);
   font-weight: 600;
-  letter-spacing: 0.01em;
+  letter-spacing: var(--ls-tight);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -389,9 +397,9 @@ onUnmounted(() => {
   align-items: center;
   gap: 6px;
   margin: 2px 0 0;
-  font-size: 11px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-size: var(--fs-xs);
+  letter-spacing: var(--ls-label);
+  text-transform: lowercase;
   color: rgb(var(--m-textMuted-rgb));
 }
 .callwin-status-dot {
@@ -409,7 +417,7 @@ onUnmounted(() => {
   margin: 2px 0 0;
   font-size: 30px;
   font-weight: 300;
-  letter-spacing: 0.06em;
+  letter-spacing: var(--ls-label);
   font-variant-numeric: tabular-nums;
   color: rgb(var(--m-text-rgb));
 }
@@ -426,11 +434,11 @@ onUnmounted(() => {
   gap: 5px;
   padding: 4px 10px;
   border: 1px solid rgb(var(--m-border-rgb));
-  border-radius: 999px;
+  border-radius: 0;
   background: rgb(var(--m-card-rgb) / 0.5);
-  font-size: 9px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-size: var(--fs-xs);
+  letter-spacing: var(--ls-label);
+  text-transform: lowercase;
   color: rgb(var(--m-textMuted-rgb));
   white-space: nowrap;
 }
@@ -486,7 +494,11 @@ onUnmounted(() => {
   border: 1px solid rgb(var(--m-border-rgb));
   background: rgb(var(--m-card-rgb));
   color: rgb(var(--m-text-rgb));
-  transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  transition:
+    transform 0.15s ease,
+    background 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease;
 }
 .callwin-action:hover:not(:disabled) .callwin-action-ring {
   transform: translateY(-1px);
@@ -499,9 +511,9 @@ onUnmounted(() => {
   background: rgb(var(--m-accent-rgb) / 0.12);
 }
 .callwin-action-label {
-  font-size: 9px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  font-size: var(--fs-xs);
+  letter-spacing: var(--ls-label);
+  text-transform: lowercase;
   color: rgb(var(--m-textMuted-rgb));
 }
 .callwin-action--accept .callwin-action-ring {
@@ -537,10 +549,10 @@ onUnmounted(() => {
   gap: 8px;
   padding: 10px 16px;
   border: 1px solid rgb(var(--m-border-rgb));
-  border-radius: 999px;
-  font-size: 11px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  border-radius: 0;
+  font-size: var(--fs-xs);
+  letter-spacing: var(--ls-label);
+  text-transform: lowercase;
   color: rgb(var(--m-textMuted-rgb));
 }
 .callwin-mini {
@@ -554,7 +566,7 @@ onUnmounted(() => {
   width: 38px;
   height: 38px;
   flex: 0 0 38px;
-  font-size: 13px;
+  font-size: var(--fs-md);
 }
 .callwin-online-dot {
   position: absolute;
@@ -572,11 +584,11 @@ onUnmounted(() => {
   flex: 1;
   min-width: 0;
   gap: 1px;
-  font-size: 10px;
+  font-size: var(--fs-xs);
   color: rgb(var(--m-textMuted-rgb));
 }
 .callwin-mini-copy strong {
-  font-size: 12px;
+  font-size: var(--fs-sm);
   color: rgb(var(--m-text-rgb));
   white-space: nowrap;
   overflow: hidden;

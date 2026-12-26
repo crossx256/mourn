@@ -65,10 +65,8 @@ export function useVaultEnrollment() {
     try {
       const password = await new Promise<string | null>((resolve) => {
         $q.dialog({
-          title: 'unlock secure messaging',
-          message:
-            'This device needs to be re-enrolled for encrypted messaging. ' +
-            'Enter your account password — it is used once and never stored.',
+          title: 'unlock messages',
+          message: 'your account password. used once, never stored.',
           prompt: {
             model: '',
             type: 'password',
@@ -89,7 +87,7 @@ export function useVaultEnrollment() {
 
       if (vaultStore.isInitialized) {
         void hapticSuccess();
-        $q.notify({ type: 'positive', message: 'Secure messaging unlocked' });
+        $q.notify({ type: 'positive', message: 'messages unlocked' });
         sessionStorage.removeItem('vaultEnrollmentPrompted');
         return true;
       }
@@ -97,27 +95,27 @@ export function useVaultEnrollment() {
       const code = vaultStore.enrollmentErrorCode;
       if (code === 'RATE_LIMITED') {
         const hint = vaultStore.enrollmentRetryAfter
-          ? ` Wait ${vaultStore.enrollmentRetryAfter.replace(' seconds', 's')}.`
-          : ' Wait a few minutes.';
+          ? ` wait ${vaultStore.enrollmentRetryAfter.replace(' seconds', 's')}.`
+          : ' wait a few minutes.';
         $q.notify({
           type: 'warning',
-          message: `Too many enrollment attempts.${hint}`,
+          message: `too many attempts.${hint}`,
           timeout: 6000,
         });
       } else if (code === 'CURRENT_PASSWORD_REQUIRED') {
-        $q.notify({ type: 'negative', message: 'Incorrect password. Try again.' });
+        $q.notify({ type: 'negative', message: 'wrong password' });
       } else if (code === 'DEVICE_LIMIT') {
-        $q.notify({ type: 'negative', message: 'Device limit reached. Remove a device first.' });
+        $q.notify({ type: 'negative', message: 'device limit reached, remove a device first' });
       } else {
         $q.notify({
           type: 'negative',
-          message: `Enrollment failed${code ? ` (${code})` : ''}. Try again in a moment.`,
+          message: `could not unlock${code ? ` (${code})` : ''}, try again in a moment`,
         });
       }
       return false;
     } catch (err) {
       console.error('[VaultEnrollment] failed', err);
-      $q.notify({ type: 'negative', message: 'Enrollment failed. Try again in a moment.' });
+      $q.notify({ type: 'negative', message: 'could not unlock, try again in a moment' });
       return false;
     } finally {
       enrolling.value = false;

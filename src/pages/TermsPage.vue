@@ -1,78 +1,19 @@
 <template>
-  <q-page class="min-h-screen bg-dash-bg flex flex-center px-4 py-10 relative">
-    <q-btn
-      round
-      flat
-      icon="mdi-arrow-left"
-      to="/"
-      class="absolute left-4 top-4 text-primary z-10"
-      aria-label="back to home"
-    />
+  <q-page>
+    <div class="m-page m-page--narrow">
+      <PageHeader title="terms">
+        <span class="terms-revision">February 2026</span>
+      </PageHeader>
 
-    <div class="w-full max-w-[720px]">
-      <div class="text-center mb-12">
-        <h1 class="text-dash-text text-4xl font-bold lowercase tracking-tighter mb-2">
-          Protocol <span class="text-primary opacity-80">Documentation</span>
-        </h1>
-        <div class="text-primary text-xs font-bold uppercase tracking-[0.5em] opacity-60">
-          Last Revision: February 2026
-        </div>
-      </div>
-
-      <div
-        class="bg-dash-card border border-solid border-dash-border shadow-2xl h-full overflow-hidden"
-      >
-        <div class="p-8 md:p-12 border-b border-solid border-dash-border bg-black/10">
-          <div class="flex items-center gap-4 mb-3">
-            <span class="text-primary font-mono text-lg font-bold">01</span>
-            <h2 class="text-dash-text text-xs font-bold uppercase tracking-[0.3em]">
-              Terms & Conditions
-            </h2>
-          </div>
-
-          <div class="flex flex-col gap-1">
-            <div v-for="section in communitySections" :key="section.title">
-              <h3
-                class="text-dash-text text-sm font-bold uppercase tracking-widest mb-3 flex items-center gap-2"
-              >
-                <span class="w-1.5 h-1.5 bg-primary rounded-full opacity-50"></span>
-                {{ section.title }}
-              </h3>
-              <p
-                class="text-dash-muted text-xs leading-relaxed font-light pl-4 border-l border-dash-border/30"
-              >
-                {{ section.body }}
-              </p>
-            </div>
-          </div>
-        </div>
-
-        <div class="p-8 md:p-12 bg-black/10 border-b border-solid border-dash-border">
-          <div class="flex items-center gap-4 mb-3">
-            <span class="text-primary font-mono text-lg font-bold">02</span>
-            <h2 class="text-dash-text text-sm font-bold uppercase tracking-[0.3em]">Legalities</h2>
-          </div>
-
-          <div class="flex flex-col gap-3">
-            <div v-for="section in legalSections" :key="section.title">
-              <h3
-                class="text-dash-text text-xs font-bold uppercase tracking-widest mb-3 flex items-center gap-2"
-              >
-                <span class="w-1.5 h-1.5 border border-primary rounded-full"></span>
-                {{ section.title }}
-              </h3>
-              <div class="text-dash-muted text-xs leading-relaxed font-mono pl-4 opacity-80">
-                {{ section.body }}
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <q-card-section class="py-8 text-center border-t border-solid border-dash-border/50">
-          <p class="text-primary text-xs font-bold uppercase tracking-[0.4em]">
-            Continuing to use Mourn means you agree to these terms.
-          </p>
-        </q-card-section>
+      <div class="terms">
+        <section v-for="group in groups" :key="group.title" class="m-card">
+          <h2 class="m-section-title">{{ group.title }}</h2>
+          <article v-for="section in group.sections" :key="section.title">
+            <h3>{{ section.title }}</h3>
+            <p class="m-prose">{{ section.body }}</p>
+          </article>
+        </section>
+        <p class="m-prose">Continuing to use Mourn means you agree to these terms.</p>
       </div>
     </div>
   </q-page>
@@ -80,6 +21,7 @@
 
 <script setup lang="ts">
 import { useMeta } from 'quasar';
+import PageHeader from 'src/components/PageHeader.vue';
 
 useMeta({
   title: 'protocol — mourn',
@@ -130,25 +72,39 @@ const legalSections = [
     body: 'You waive any right to participate in class actions or collective proceedings. Any dispute that cannot be resolved informally (30-day notice required) must be resolved through binding arbitration on an individual basis in the specified jurisdiction.',
   },
 ];
+
+const groups = [
+  { title: 'Terms & Conditions', sections: communitySections },
+  { title: 'Legalities', sections: legalSections },
+];
 </script>
 
 <style scoped>
-/* Optional: Adds a subtle scanline effect to the background to keep it "MOURN" style */
-.bg-dash-bg::before {
-  content: ' ';
-  display: block;
-  position: absolute;
-  top: 0;
-  left: 0;
-  bottom: 0;
-  right: 0;
-  background:
-    linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%),
-    linear-gradient(90deg, rgba(255, 0, 0, 0.01), rgba(0, 255, 0, 0.01), rgba(0, 0, 255, 0.01));
-  z-index: 1;
-  background-size:
-    100% 2px,
-    3px 100%;
-  pointer-events: none;
+.terms {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+}
+
+.terms-revision {
+  color: var(--dash-muted);
+  font-size: var(--fs-sm);
+}
+
+.terms article + article {
+  margin-top: var(--sp-5);
+}
+
+.terms h3 {
+  margin: 0 0 var(--sp-1);
+  color: var(--dash-text);
+  font-size: var(--fs-md);
+  font-weight: 600;
+  line-height: 1.5;
+  letter-spacing: 0;
+}
+
+.terms p {
+  margin: 0;
 }
 </style>

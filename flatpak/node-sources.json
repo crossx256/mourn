@@ -331,6 +331,14 @@
     "type": "archive",
     "archive-type": "tar-gzip",
     "strip-components": 1,
+    "url": "https://registry.npmjs.org/@fontsource/ibm-plex-mono/-/ibm-plex-mono-6.0.0.tgz",
+    "sha512": "b71f64b1b589cc224bae8aaba3e9ac714d4ef36a64858d449cc9b34e863a18f27ec2654f62241f832918cf393f5d7e7d3cfd0f7b1a5ba436403476e274c02c43",
+    "dest": "node_modules/@fontsource/ibm-plex-mono"
+  },
+  {
+    "type": "archive",
+    "archive-type": "tar-gzip",
+    "strip-components": 1,
     "url": "https://registry.npmjs.org/@fortawesome/fontawesome-free/-/fontawesome-free-7.3.1.tgz",
     "sha512": "c2682528a3c3224815dda5a56735840823e81889180ae973070c46f7ec3badce4119aa59e9c3cca683ce4fc937e89d0d8bb3cf5fa73faeca0c59f4b877531432",
     "dest": "node_modules/@fortawesome/fontawesome-free"
@@ -1710,6 +1718,14 @@
     "url": "https://registry.npmjs.org/estree-walker/-/estree-walker-2.0.2.tgz",
     "sha512": "45f924fcca7f0cbec95637b7bb5f05c45ba34254cd476aba41f312301ec0bc2071f753468ff6dade409fcdad1fe9d5436f0ed89517ff9c3ae7ee942b082c90ff",
     "dest": "node_modules/@vue/compiler-sfc/node_modules/estree-walker"
+  },
+  {
+    "type": "archive",
+    "archive-type": "tar-gzip",
+    "strip-components": 1,
+    "url": "https://registry.npmjs.org/postcss/-/postcss-8.5.32.tgz",
+    "sha512": "2c994a08201414a3ae6718a951d630d4dcc821312c3dc832386f4b92f449bee2a3fdb4736ee458d00457bcbd29586a6c66f9fc8e4bbe2cc7a9d9e534b1e1e9f2",
+    "dest": "node_modules/@vue/compiler-sfc/node_modules/postcss"
   },
   {
     "type": "archive",
@@ -3807,8 +3823,8 @@
     "type": "archive",
     "archive-type": "tar-gzip",
     "strip-components": 1,
-    "url": "https://registry.npmjs.org/postcss/-/postcss-8.5.32.tgz",
-    "sha512": "2c994a08201414a3ae6718a951d630d4dcc821312c3dc832386f4b92f449bee2a3fdb4736ee458d00457bcbd29586a6c66f9fc8e4bbe2cc7a9d9e534b1e1e9f2",
+    "url": "https://registry.npmjs.org/postcss/-/postcss-8.5.35.tgz",
+    "sha512": "05c3b60084eb99c2cc4fd13a78f31e3c5d9bf3320eddb0d0af07288e7099167709d15e5c7484d2d3d4ce493ee68f5c26fe508230f9b0918517de4639cdd2e27c",
     "dest": "node_modules/postcss"
   },
   {
@@ -4702,14 +4718,6 @@
     "url": "https://registry.npmjs.org/readdirp/-/readdirp-4.1.2.tgz",
     "sha512": "18387090b7f2c162f6b3abc48f286b8be79799f1fa8f52fb244dbb5a1a8b798ce887f0370c16981848f61ff1c56429ff90c7e29bbdc55f11094f0d3a5adc50c2",
     "dest": "node_modules/vite-plugin-checker/node_modules/chokidar/node_modules/readdirp"
-  },
-  {
-    "type": "archive",
-    "archive-type": "tar-gzip",
-    "strip-components": 1,
-    "url": "https://registry.npmjs.org/postcss/-/postcss-8.5.35.tgz",
-    "sha512": "05c3b60084eb99c2cc4fd13a78f31e3c5d9bf3320eddb0d0af07288e7099167709d15e5c7484d2d3d4ce493ee68f5c26fe508230f9b0918517de4639cdd2e27c",
-    "dest": "node_modules/vite/node_modules/postcss"
   },
   {
     "type": "archive",

@@ -188,7 +188,7 @@ onBeforeUnmount(() => {
   line-height: 1.55;
   font-size: 0.83rem;
   letter-spacing: 0.02em;
-  font-family: 'Courier New', 'Consolas', monospace;
+  font-family: var(--font-mono);
   color: var(--dash-text);
 }
 

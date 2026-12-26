@@ -1,135 +1,101 @@
 <template>
   <q-dialog :model-value="modelValue" @update:model-value="onModel" @show="onShow">
-    <q-card dark class="social-icon-dialog">
-      <q-card-section>
-        <div class="dash-section-title">icon · {{ platformLabel }}</div>
-        <p class="text-muted text-xs">
-          give this platform its own icon in the classic row. uploaded images, catalogue icons and
-          emoji all work, exactly like the link list.
-        </p>
+    <DialogCard :title="`${platformLabel} icon`" size="md" @close="onModel(false)">
+      <div class="m-media">
+        <span class="m-thumb" aria-hidden="true">
+          <img v-if="draft?.kind === 'image'" :src="draft.value" alt="" />
+          <span v-else-if="draft?.kind === 'emoji'">{{ draft.value }}</span>
+          <q-icon v-else :name="previewGlyph" />
+        </span>
+        <span class="m-hint">{{ draftLabel }}</span>
+      </div>
 
-        <div class="social-icon-current">
-          <span class="social-icon-preview" aria-hidden="true">
-            <img v-if="draft?.kind === 'image'" :src="draft.value" alt="" />
-            <span v-else-if="draft?.kind === 'emoji'">{{ draft.value }}</span>
-            <q-icon v-else :name="previewGlyph" />
-          </span>
-          <span class="text-xs text-muted">{{ draftLabel }}</span>
-        </div>
+      <q-tabs v-model="tab" dense no-caps align="left">
+        <q-tab name="icon" label="icon" />
+        <q-tab name="emoji" label="emoji" />
+        <q-tab name="upload" label="upload" />
+      </q-tabs>
 
-        <q-tabs v-model="tab" dense no-caps align="left" class="social-icon-tabs">
-          <q-tab name="icon" label="icon" />
-          <q-tab name="emoji" label="emoji" />
-          <q-tab name="upload" label="upload" />
-        </q-tabs>
-
-        <q-tab-panels v-model="tab" animated class="bg-transparent social-icon-panels">
-          <q-tab-panel name="icon" class="social-icon-panel">
-            <q-input
-              v-model="filter"
-              dark
-              filled
-              square
-              dense
-              clearable
-              placeholder="search icons"
-              class="mb-3"
-            >
-              <template #prepend>
-                <q-icon name="mdi-magnify" />
-              </template>
-            </q-input>
-            <div class="social-icon-scroll">
-              <div v-for="group in visibleGroups" :key="group.id" class="social-icon-group">
-                <div class="text-xs text-muted">{{ group.label }}</div>
-                <div class="social-icon-grid">
-                  <button
-                    v-for="option in group.options"
-                    :key="`${group.id}-${option.value}`"
-                    type="button"
-                    class="social-icon-cell"
-                    :class="{
-                      'is-active': draft?.kind === 'icon' && draft.value === option.value,
-                    }"
-                    :title="option.label"
-                    :aria-label="option.label"
-                    :aria-pressed="draft?.kind === 'icon' && draft.value === option.value"
-                    @click="pickIcon(option.value)"
-                  >
-                    <q-icon :name="option.value" />
-                  </button>
-                </div>
-              </div>
-              <p v-if="!visibleGroups.length" class="text-muted text-xs">
-                no icon matches “{{ filter }}”
-              </p>
-            </div>
-          </q-tab-panel>
-
-          <q-tab-panel name="emoji" class="social-icon-panel">
-            <div class="social-icon-grid">
+      <template v-if="tab === 'icon'">
+        <q-input
+          v-model="filter"
+          outlined
+          square
+          dense
+          clearable
+          placeholder="search icons"
+          aria-label="search icons"
+        >
+          <template #prepend><q-icon name="mdi-magnify" size="18px" /></template>
+        </q-input>
+        <div class="m-stack m-scroll">
+          <div v-for="group in visibleGroups" :key="group.id" class="m-field">
+            <span class="m-hint">{{ group.label }}</span>
+            <div class="m-icon-grid">
               <button
-                v-for="emoji in EMOJI_PRESETS"
-                :key="emoji"
+                v-for="option in group.options"
+                :key="`${group.id}-${option.value}`"
+                :title="option.label"
+                :aria-label="option.label"
                 type="button"
-                class="social-icon-cell social-icon-cell-emoji"
-                :class="{ 'is-active': draft?.kind === 'emoji' && draft.value === emoji }"
-                :aria-label="`use ${emoji}`"
-                :aria-pressed="draft?.kind === 'emoji' && draft.value === emoji"
-                @click="pickEmoji(emoji)"
+                class="m-icon-cell"
+                :class="{ 'is-active': draft?.kind === 'icon' && draft.value === option.value }"
+                :aria-pressed="draft?.kind === 'icon' && draft.value === option.value"
+                @click="pickIcon(option.value)"
               >
-                {{ emoji }}
+                <q-icon :name="option.value" />
               </button>
             </div>
-          </q-tab-panel>
+          </div>
+          <p v-if="!visibleGroups.length" class="m-empty">no match</p>
+        </div>
+      </template>
 
-          <q-tab-panel name="upload" class="social-icon-panel">
-            <div class="flex items-center gap-3">
-              <div class="social-icon-preview social-icon-preview-large" aria-hidden="true">
-                <img v-if="draft?.kind === 'image'" :src="draft.value" alt="" />
-                <q-icon v-else name="mdi-image-outline" />
-              </div>
-              <div class="flex-1">
-                <q-file
-                  v-model="uploadFile"
-                  dark
-                  filled
-                  square
-                  dense
-                  accept="image/png,image/jpeg,image/webp,image/gif"
-                  label="pick an image"
-                  :disable="uploading"
-                  :loading="uploading"
-                  @update:model-value="onUpload"
-                />
-                <p class="text-muted text-xs mt-1 mb-0">
-                  png, jpg, webp or gif. square images look best; it replaces the platform icon on
-                  your page.
-                </p>
-              </div>
-            </div>
-            <p v-if="uploadError" class="text-negative text-xs">{{ uploadError }}</p>
-          </q-tab-panel>
-        </q-tab-panels>
-      </q-card-section>
+      <div v-else-if="tab === 'emoji'" class="m-icon-grid m-scroll">
+        <button
+          v-for="emoji in EMOJI_PRESETS"
+          :key="emoji"
+          :aria-label="`use ${emoji}`"
+          type="button"
+          class="m-icon-cell"
+          :class="{ 'is-active': draft?.kind === 'emoji' && draft.value === emoji }"
+          :aria-pressed="draft?.kind === 'emoji' && draft.value === emoji"
+          @click="pickEmoji(emoji)"
+        >
+          {{ emoji }}
+        </button>
+      </div>
 
-      <q-card-actions align="right" class="q-px-md q-pb-md">
-        <q-btn flat no-caps label="use platform icon" class="text-muted" @click="save(null)" />
-        <q-btn flat no-caps label="cancel" v-close-popup />
-        <q-btn
-          unelevated
-          no-caps
-          color="primary"
-          label="save"
-          :disable="!draft"
-          @click="save(draft)"
+      <template v-else>
+        <q-file
+          v-model="uploadFile"
+          outlined
+          square
+          dense
+          accept="image/png,image/jpeg,image/webp,image/gif"
+          label="png, jpeg, webp or gif"
+          :disable="uploading"
+          :loading="uploading"
+          @update:model-value="onUpload"
         />
-      </q-card-actions>
-    </q-card>
+        <p v-if="uploadError" class="m-error" role="alert">{{ uploadError }}</p>
+      </template>
+
+      <template #actions>
+        <button type="button" class="m-btn social-icon-reset" @click="save(null)">
+          use platform icon
+        </button>
+        <button type="button" class="m-btn" @click="onModel(false)">cancel</button>
+        <button type="button" class="m-btn m-btn--primary" :disabled="!draft" @click="save(draft)">
+          save
+        </button>
+      </template>
+    </DialogCard>
   </q-dialog>
 </template>
 
 <script setup lang="ts">
+import DialogCard from 'src/components/DialogCard.vue';
 import { computed, ref } from 'vue';
 import { EMOJI_PRESETS, ICON_LIBRARY } from 'src/constants/linkIcons';
 import { PLATFORM_ICONS, socialIconDisplay } from 'src/utils/socialLinks';
@@ -228,105 +194,7 @@ function save(icon: ProfileLinkIcon | null) {
 </script>
 
 <style scoped>
-.social-icon-dialog {
-  width: 520px;
-  max-width: 94vw;
-  background: #0f0f12;
-  border: 1px solid #26262c;
-}
-
-.social-icon-current {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-  margin: 0.75rem 0;
-}
-
-.social-icon-preview {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 40px;
-  height: 40px;
-  border: 1px solid #2a2a30;
-  background: #141418;
-  font-size: 1.3rem;
-  overflow: hidden;
-}
-
-.social-icon-preview-large {
-  width: 64px;
-  height: 64px;
-  font-size: 1.9rem;
-}
-
-.social-icon-preview img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-}
-
-.social-icon-tabs {
-  border-bottom: 1px solid #222228;
-  color: #8a8a92;
-}
-
-.social-icon-panels {
-  margin-top: 0.5rem;
-}
-
-.social-icon-panel {
-  padding: 0;
-}
-
-.social-icon-scroll {
-  max-height: 320px;
-  overflow-y: auto;
-  padding-right: 0.25rem;
-}
-
-.social-icon-group + .social-icon-group {
-  margin-top: 0.75rem;
-}
-
-.social-icon-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(38px, 1fr));
-  gap: 6px;
-  margin-top: 0.35rem;
-}
-
-.social-icon-cell {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  height: 38px;
-  border: 1px solid #26262c;
-  background: #141418;
-  color: #d7d7dd;
-  font-size: 1.1rem;
-  cursor: pointer;
-  transition:
-    border-color 120ms ease,
-    background 120ms ease;
-}
-
-.social-icon-cell:hover {
-  border-color: rgba(255, 0, 0, 0.45);
-}
-
-.social-icon-cell:focus-visible {
-  outline: 2px solid rgba(255, 0, 0, 0.6);
-  outline-offset: 1px;
-}
-
-.social-icon-cell.is-active {
-  border-color: rgba(255, 0, 0, 0.75);
-  background: rgba(255, 0, 0, 0.12);
-  color: #fff;
-}
-
-.social-icon-cell-emoji {
-  font-size: 1.15rem;
+.social-icon-reset {
+  margin-right: auto;
 }
 </style>

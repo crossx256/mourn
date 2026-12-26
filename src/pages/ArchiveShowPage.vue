@@ -1,139 +1,48 @@
 <template>
   <q-page class="arc-page">
     <!-- Reading progress bar -->
-    <div
-      class="fixed top-0 left-0 h-px bg-[#ff0000] z-[100] transition-all duration-100"
-      :style="{ width: `${scrollProgress}%` }"
-    />
+    <div class="arc-progress" :style="{ width: `${scrollProgress}%` }" />
 
-    <!-- Back arrow: fixed left edge on desktop, inline with text on mobile -->
-    <router-link to="/archives" class="arc-back-arrow" aria-label="Back to archives">
-      <svg
-        xmlns="http://www.w3.org/2000/svg"
-        width="20"
-        height="20"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="1.5"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-      >
-        <path d="M19 12H5" />
-        <path d="M12 19l-7-7 7-7" />
-      </svg>
-      <span class="arc-back-text">back to the archives</span>
-    </router-link>
+    <div class="m-page m-page--narrow">
+      <PageHeader :title="pageTitle" back="/archives" back-label="back to archives" />
 
-    <!-- Loading -->
-    <div v-if="archivesStore.archiveLoading" class="flex items-center justify-center min-h-[60vh]">
-      <span class="text-xs tracking-[0.3em] uppercase font-light text-[#555] font-mono">
-        decrypting record...
-      </span>
+      <p v-if="archivesStore.archiveLoading" class="m-empty" role="status">decrypting…</p>
+      <p v-else-if="forbidden" class="m-empty" role="alert">{{ errorMsg }}</p>
+      <p v-else-if="notFound" class="m-empty">this record does not exist, or has been erased</p>
+
+      <article v-else-if="archivesStore.currentArchive" ref="articleRef">
+        <header class="arc-meta">
+          <time :datetime="archivesStore.currentArchive.createdAt">
+            {{ formatDate(archivesStore.currentArchive.createdAt) }}
+          </time>
+          <p v-if="archivesStore.currentArchive.description">
+            {{ archivesStore.currentArchive.description }}
+          </p>
+        </header>
+
+        <div class="archive-content" v-html="renderedContent" />
+
+        <footer class="arc-footer">
+          <span>updated {{ formatDate(archivesStore.currentArchive.updatedAt) }}</span>
+          <template v-if="offlineSurfaceVisible">
+            <span v-if="archivesStore.currentFromOffline">offline copy</span>
+            <button
+              v-else-if="!isOfflineAvailableNow"
+              type="button"
+              class="m-btn"
+              :disabled="archivesStore.saving"
+              @click="saveOffline"
+            >
+              <q-icon name="mdi-download" size="16px" />
+              {{ archivesStore.saving ? 'encrypting…' : 'save offline' }}
+            </button>
+            <button v-else type="button" class="m-btn" @click="discardOffline">
+              remove offline copy
+            </button>
+          </template>
+        </footer>
+      </article>
     </div>
-
-    <!-- Forbidden -->
-    <div
-      v-else-if="forbidden"
-      class="flex flex-col items-center justify-center min-h-[60vh] gap-4 text-center px-6"
-    >
-      <span class="text-[#ff3333] text-[10px] font-mono tracking-[0.3em] uppercase">
-        403 — ACCESS DENIED
-      </span>
-      <p class="font-mono text-xs text-[#555] max-w-[400px]">
-        {{ errorMsg }}
-      </p>
-      <router-link
-        to="/archives"
-        class="text-[10px] font-mono tracking-[0.2em] uppercase text-[#555] hover:text-[#ff0000] transition-colors decoration-none mt-6"
-      >
-        return
-      </router-link>
-    </div>
-
-    <!-- Not found -->
-    <div
-      v-else-if="notFound"
-      class="flex flex-col items-center justify-center min-h-[60vh] gap-4 text-center px-6"
-    >
-      <span class="text-[#555] text-[10px] font-mono tracking-[0.3em] uppercase">
-        404 — NOT FOUND
-      </span>
-      <p class="font-mono text-xs text-[#555]">this record does not exist, or has been erased.</p>
-      <router-link
-        to="/archives"
-        class="text-[10px] font-mono tracking-[0.2em] uppercase text-[#555] hover:text-[#ff0000] transition-colors decoration-none mt-6"
-      >
-        return
-      </router-link>
-    </div>
-
-    <!-- Archive content -->
-    <article
-      v-else-if="archivesStore.currentArchive"
-      ref="articleRef"
-      class="w-full max-w-[720px] mx-auto px-6 py-20"
-    >
-      <!-- Archive header -->
-      <header class="mb-14">
-        <time class="text-[10px] font-mono text-[#555] tracking-[0.15em] block mb-4">
-          {{ formatDate(archivesStore.currentArchive.createdAt) }}
-        </time>
-        <h1 class="text-2xl md:text-3xl font-thin tracking-tighter uppercase m-0 text-[#E0E0E0]">
-          {{ archivesStore.currentArchive.title }}
-        </h1>
-        <hr class="border-none h-px bg-[rgba(255,255,255,0.1)] mt-4 mb-4" />
-        <p
-          v-if="archivesStore.currentArchive.description"
-          class="font-mono text-xs text-[#555] tracking-[0.1em] m-0"
-        >
-          {{ archivesStore.currentArchive.description }}
-        </p>
-      </header>
-
-      <!-- Rendered markdown content -->
-      <div class="archive-content" v-html="renderedContent" />
-
-      <!-- Footer -->
-      <footer class="mt-20 pt-6">
-        <span class="text-[10px] font-mono text-[#555] tracking-[0.15em]">
-          last updated {{ formatDate(archivesStore.currentArchive.updatedAt) }}
-        </span>
-
-        <!-- Offline indicator + save/remove (desktop only + authorized) -->
-        <div v-if="offlineSurfaceVisible" class="mt-6 flex items-center gap-4">
-          <span
-            v-if="archivesStore.currentFromOffline"
-            class="text-[10px] font-mono tracking-[0.2em] uppercase text-[#ff0000]"
-          >
-            [ OFFLINE COPY — no connection ]
-          </span>
-          <button
-            v-else-if="!isOfflineAvailableNow"
-            type="button"
-            class="text-[10px] font-mono tracking-[0.2em] uppercase text-[#555] hover:text-[#ff0000] transition-colors bg-transparent border-none cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed"
-            :disabled="archivesStore.saving"
-            @click="saveOffline"
-          >
-            {{ archivesStore.saving ? 'encrypting...' : '↓ save for offline reading' }}
-          </button>
-          <button
-            v-else
-            type="button"
-            class="text-[10px] font-mono tracking-[0.2em] uppercase text-[#ff3333] hover:text-[#ff0000] transition-colors bg-transparent border-none cursor-pointer"
-            @click="discardOffline"
-          >
-            ✕ remove offline copy from this device
-          </button>
-        </div>
-        <span
-          v-else-if="!isDesktopVault"
-          class="block mt-6 text-[10px] font-mono text-[#333] tracking-[0.15em]"
-        >
-          offline reading is desktop-only.
-        </span>
-      </footer>
-    </article>
   </q-page>
 </template>
 
@@ -141,6 +50,7 @@
 import { ref, computed, onMounted, onUnmounted, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import { useQuasar } from 'quasar';
+import PageHeader from 'src/components/PageHeader.vue';
 import { useArchivesStore } from 'src/stores/archives';
 import { isOfflineVaultEnabled } from 'src/crypto/offlineVault';
 import { renderArchiveMarkdown } from 'src/utils/archiveMarkdown';
@@ -166,14 +76,22 @@ const isDesktopVault = computed(() => isOfflineVaultEnabled());
 const offlineAuthorized = ref(false);
 function resolveOfflineAuthorized() {
   // L18: keychain/probe failures are a denial, never an unhandled rejection.
-  return resolveOfflineAuthorizedSafely(async () => {
-    const m = await import('src/crypto/offlineVault');
-    return m.isOfflineModeAuthorized();
-  }, (authorized) => {
-    offlineAuthorized.value = authorized;
-  });
+  return resolveOfflineAuthorizedSafely(
+    async () => {
+      const m = await import('src/crypto/offlineVault');
+      return m.isOfflineModeAuthorized();
+    },
+    (authorized) => {
+      offlineAuthorized.value = authorized;
+    },
+  );
 }
 /** All offline archive controls gate here. */
+const pageTitle = computed(() => {
+  if (forbidden.value) return 'access denied';
+  if (notFound.value) return 'not found';
+  return archivesStore.currentArchive?.title || 'archive';
+});
 const offlineSurfaceVisible = computed(() => isDesktopVault.value && offlineAuthorized.value);
 
 /**
@@ -235,14 +153,12 @@ async function saveOffline() {
     $q.notify({
       type: 'positive',
       message: 'saved. readable offline via the encrypted vault.',
-      position: 'bottom',
       timeout: 2500,
     });
   } else if (!(result as { disabled?: boolean }).disabled) {
     $q.notify({
       type: 'negative',
-      message: result.error || 'failed to save offline copy.',
-      position: 'bottom',
+      message: result.error || 'failed to save offline copy',
       timeout: 4000,
     });
   }
@@ -256,15 +172,13 @@ async function discardOffline() {
     isOfflineAvailableNow.value = false;
     $q.notify({
       type: 'info',
-      message: 'offline copy erased from this device.',
-      position: 'bottom',
+      message: 'offline copy erased from this device',
       timeout: 2500,
     });
   } else if (!(result as { disabled?: boolean }).disabled) {
     $q.notify({
       type: 'negative',
-      message: result.error || 'failed to remove offline copy.',
-      position: 'bottom',
+      message: result.error || 'failed to remove offline copy',
       timeout: 4000,
     });
   }
@@ -290,62 +204,57 @@ watch(
 </script>
 
 <style>
-/* Back arrow — fixed left edge on desktop, inline on mobile */
-.arc-back-arrow {
+.arc-progress {
   position: fixed;
-  top: 50%;
-  left: 24px;
-  transform: translateY(-50%);
-  z-index: 50;
-  display: inline-flex;
+  top: 0;
+  left: 0;
+  z-index: 100;
+  height: 1px;
+  background: rgb(var(--m-accent-rgb));
+}
+
+.arc-meta {
+  margin-bottom: var(--sp-6);
+  color: rgb(var(--m-textMuted-rgb));
+  font-size: var(--fs-md);
+}
+
+.arc-meta p {
+  margin: var(--sp-2) 0 0;
+}
+
+.arc-footer {
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
-  color: rgb(var(--m-accent-rgb));
-  text-decoration: none;
-  transition: opacity 0.2s;
-}
-
-.arc-back-arrow:hover {
-  opacity: 0.7;
-}
-
-.arc-back-text {
-  display: none;
-}
-
-@media (max-width: 767px) {
-  .arc-back-arrow {
-    position: relative;
-    top: auto;
-    left: auto;
-    transform: none;
-    margin: 16px 0 0 24px;
-  }
-
-  .arc-back-text {
-    display: inline;
-    font-family: 'SF Mono', 'Fira Code', monospace;
-    font-size: 10px;
-    letter-spacing: 0.15em;
-    text-transform: uppercase;
-  }
+  justify-content: space-between;
+  gap: var(--sp-3);
+  min-height: var(--ctl-h);
+  margin-top: var(--sp-7);
+  padding-top: var(--sp-4);
+  border-top: 1px solid var(--dash-border);
+  color: rgb(var(--m-textMuted-rgb));
+  font-size: var(--fs-sm);
 }
 
 /* Archive markdown content — monospace-first, terminal aesthetic */
 .archive-content {
-  font-family: 'SF Mono', 'Fira Code', 'Fira Mono', 'Roboto Mono', 'Courier New', monospace;
-  font-size: 13px;
-  line-height: 1.85;
-  color: #999;
+  font-family: var(--font-mono);
+  font-size: var(--fs-lg);
+  line-height: 1.8;
+  color: rgb(var(--m-text-rgb) / 0.86);
 }
 
 .archive-content .archive-h {
-  font-family: 'SF Mono', 'Fira Code', monospace;
+  font-family: var(--font-mono);
   color: rgb(var(--m-arcText-rgb));
-  letter-spacing: 0.15em;
-  text-transform: uppercase;
-  font-weight: 200;
-  margin: 2.5em 0 1em;
+  letter-spacing: 0;
+  font-weight: 600;
+  margin: 1.8em 0 0.5em;
+}
+
+.archive-content > :first-child {
+  margin-top: 0;
 }
 
 .archive-content h1.archive-h {
@@ -361,22 +270,22 @@ watch(
 .archive-content h5.archive-h,
 .archive-content h6.archive-h {
   font-size: 0.9em;
-  color: #999;
+  color: rgb(var(--m-textMuted-rgb));
 }
 
 .archive-content .archive-p {
-  margin: 1.5em 0;
+  margin: 0.9em 0;
 }
 
 .archive-content .archive-blockquote {
   border-left: 1px solid rgba(255, 255, 255, 0.1);
-  margin: 2em 0;
-  padding: 0.8em 1.2em;
+  margin: 1.5em 0;
+  padding: 0.2em 1.2em;
   background: transparent;
   color: rgb(var(--m-arcMuted-rgb));
   font-style: italic;
-  font-size: 13px;
-  letter-spacing: 0.03em;
+  font-size: var(--fs-md);
+  letter-spacing: var(--ls-tight);
   line-height: 1.7;
 }
 
@@ -387,10 +296,10 @@ watch(
   padding: 1.25em 1.5em;
   margin: 2em 0;
   overflow-x: auto;
-  font-size: 12px;
+  font-size: var(--fs-sm);
   line-height: 1.6;
   color: #00ff41;
-  font-family: 'SF Mono', 'Fira Code', monospace;
+  font-family: var(--font-mono);
   position: relative;
 }
 
@@ -399,7 +308,7 @@ watch(
   position: absolute;
   top: 8px;
   right: 12px;
-  font-size: 10px;
+  font-size: var(--fs-xs);
   color: rgba(0, 255, 65, 0.25);
 }
 
@@ -420,7 +329,7 @@ watch(
 }
 
 .archive-content .archive-link {
-  color: #999;
+  color: rgb(var(--m-textMuted-rgb));
   text-decoration: none;
   border-bottom: 1px solid rgba(255, 255, 255, 0.15);
   transition:
@@ -472,6 +381,6 @@ watch(
   content: '—';
   position: absolute;
   left: 0;
-  color: rgba(255, 255, 255, 0.15);
+  color: rgb(var(--m-textFaint-rgb));
 }
 </style>

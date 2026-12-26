@@ -364,7 +364,7 @@ function handleSubmit() {
     0 0 2px rgba(0, 255, 255, 0.15),
     inset 0 0 60px rgba(0, 0, 0, 0.5);
   overflow: hidden;
-  font-family: 'Courier New', 'Consolas', monospace;
+  font-family: var(--font-mono);
 }
 
 .scanlines {
@@ -491,13 +491,13 @@ function handleSubmit() {
 }
 .terminal-prompt {
   color: var(--primary);
-  font-size: 12px;
+  font-size: var(--fs-sm);
   font-weight: bold;
 }
 .terminal-label {
   color: var(--dash-text);
-  font-size: 11px;
-  letter-spacing: 0.15em;
+  font-size: var(--fs-xs);
+  letter-spacing: var(--ls-wide);
   text-transform: uppercase;
 }
 
@@ -505,8 +505,8 @@ function handleSubmit() {
   background: transparent;
   border: 1px solid var(--dash-border);
   color: var(--dash-muted);
-  font-family: 'Courier New', monospace;
-  font-size: 12px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
   cursor: pointer;
   padding: 8px 16px;
   transition: all 0.2s;
@@ -533,19 +533,19 @@ function handleSubmit() {
 }
 .terminal-body::-webkit-scrollbar-thumb {
   background: var(--dash-border);
-  border-radius: 3px;
+  border-radius: 0;
 }
 
 .terminal-section-header {
   color: var(--dash-muted);
-  font-size: 10px;
-  letter-spacing: 0.25em;
+  font-size: var(--fs-xs);
+  letter-spacing: var(--ls-wide);
   margin-bottom: 12px;
 }
 
 .covenant-rule {
   margin-bottom: 10px;
-  font-size: 12px;
+  font-size: var(--fs-sm);
   line-height: 1.5;
 }
 .rule-index {
@@ -557,18 +557,18 @@ function handleSubmit() {
   color: var(--dash-text);
   font-weight: 600;
   text-transform: uppercase;
-  letter-spacing: 0.1em;
+  letter-spacing: var(--ls-label);
 }
 .rule-body {
   color: var(--dash-muted);
   margin-top: 2px;
   padding-left: 28px;
-  font-size: 11px;
+  font-size: var(--fs-xs);
 }
 
 .terminal-divider {
   color: var(--dash-border);
-  font-size: 10px;
+  font-size: var(--fs-xs);
   margin: 16px 0;
   overflow: hidden;
   user-select: none;
@@ -580,30 +580,30 @@ function handleSubmit() {
 }
 .cooldown-label {
   color: var(--primary);
-  font-size: 12px;
-  letter-spacing: 0.15em;
+  font-size: var(--fs-sm);
+  letter-spacing: var(--ls-wide);
   margin-bottom: 8px;
 }
 .cooldown-info {
   color: var(--dash-muted);
-  font-size: 12px;
+  font-size: var(--fs-sm);
 }
 .cooldown-info strong {
   color: var(--dash-text);
 }
 .cooldown-trust {
   color: var(--dash-muted);
-  font-size: 10px;
+  font-size: var(--fs-xs);
   margin-top: 12px;
 }
 
 .terminal-field-label {
   display: block;
   color: var(--primary);
-  font-size: 11px;
-  letter-spacing: 0.2em;
+  font-size: var(--fs-xs);
+  letter-spacing: var(--ls-wide);
   margin-bottom: 6px;
-  font-family: 'Courier New', monospace;
+  font-family: var(--font-mono);
 }
 
 .optional-tag {
@@ -614,10 +614,10 @@ function handleSubmit() {
 
 .char-count {
   text-align: right;
-  font-size: 11px;
+  font-size: var(--fs-xs);
   color: var(--dash-muted);
   margin-bottom: 16px;
-  font-family: 'Courier New', monospace;
+  font-family: var(--font-mono);
 }
 
 /* ── Mention previews ── */
@@ -635,7 +635,7 @@ function handleSubmit() {
   margin-bottom: 16px;
   border: 1px solid var(--dash-border);
   background: var(--dash-panel);
-  font-size: 12px;
+  font-size: var(--fs-sm);
 }
 
 .mention-block--compact {
@@ -643,7 +643,7 @@ function handleSubmit() {
   margin: 0;
   border: 1px solid var(--dash-border);
   background: var(--dash-panel);
-  font-size: 11px;
+  font-size: var(--fs-xs);
 }
 
 .mention-block-header {
@@ -657,8 +657,8 @@ function handleSubmit() {
   background: transparent;
   border: none;
   color: var(--dash-muted);
-  font-family: 'Courier New', monospace;
-  font-size: 11px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
   cursor: pointer;
   padding: 2px 6px;
   transition: color 0.2s;
@@ -671,8 +671,8 @@ function handleSubmit() {
 .mention-label {
   display: block;
   color: var(--primary);
-  letter-spacing: 0.1em;
-  font-size: 10px;
+  letter-spacing: var(--ls-label);
+  font-size: var(--fs-xs);
   margin-bottom: 0;
 }
 
@@ -687,16 +687,16 @@ function handleSubmit() {
   line-height: 0.6;
   vertical-align: top;
   margin-right: 2px;
-  font-family: Georgia, serif;
+  font-family: var(--font-mono);
 }
 
 .quote-close {
   color: var(--primary);
-  font-size: 20px;
+  font-size: var(--fs-2xl);
   line-height: 0.6;
   vertical-align: bottom;
   margin-left: 2px;
-  font-family: Georgia, serif;
+  font-family: var(--font-mono);
 }
 
 .mention-content {
@@ -711,9 +711,9 @@ function handleSubmit() {
 }
 
 .mention-hint {
-  font-size: 10px;
+  font-size: var(--fs-xs);
   color: var(--dash-muted);
-  font-family: 'Courier New', monospace;
+  font-family: var(--font-mono);
   margin-top: 2px;
   margin-bottom: 16px;
   opacity: 0.6;
@@ -737,9 +737,9 @@ function handleSubmit() {
   background: transparent;
   border: 1px solid var(--primary);
   color: var(--primary);
-  font-family: 'Courier New', monospace;
-  font-size: 12px;
-  letter-spacing: 0.25em;
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  letter-spacing: var(--ls-wide);
   text-transform: uppercase;
   cursor: pointer;
   transition: all 0.2s;
@@ -792,7 +792,7 @@ function handleSubmit() {
 .letter-drawer-form .q-field__native,
 .letter-drawer-form .q-field__input {
   color: var(--dash-text) !important;
-  font-family: 'Courier New', monospace;
+  font-family: var(--font-mono);
 }
 .letter-drawer-form .q-field__native::placeholder,
 .letter-drawer-form .q-field__input::placeholder {

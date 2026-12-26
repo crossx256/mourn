@@ -16,7 +16,7 @@
 .dashboard-page {
   background: var(--dash-bg);
   color: var(--dash-text);
-  font-family: 'Courier New', monospace;
+  font-family: var(--font-mono);
   height: 100%;
   overflow: hidden !important; // Override q-page's overflow-y: auto
 }
@@ -156,10 +156,10 @@
 }
 
 .user-meta h2 {
-  font-size: 0.9rem;
+  font-size: var(--fs-lg);
   margin: 0 0 4px 0;
   color: var(--dash-text);
-  letter-spacing: 0.5px;
+  letter-spacing: var(--ls-tight);
   line-height: 1.2;
   white-space: nowrap;
   overflow: hidden;
@@ -172,10 +172,10 @@
   align-items: center;
   gap: 4px;
   padding: 2px 6px;
-  font-size: 0.65rem;
+  font-size: var(--fs-xs);
   font-weight: 600;
   text-transform: uppercase;
-  letter-spacing: 0.5px;
+  letter-spacing: var(--ls-tight);
   border: 1px solid;
 }
 .premium-badge {
@@ -223,8 +223,8 @@
     background: none;
     border: none;
     color: var(--dash-text);
-    font-size: 0.8rem;
-    font-family: 'Courier New', monospace;
+    font-size: var(--fs-md);
+    font-family: var(--font-mono);
     padding: 0;
     min-width: 0;
 
@@ -240,12 +240,12 @@
 }
 
 .search-shortcut {
-  font-size: 0.6rem;
+  font-size: var(--fs-xs);
   padding: 2px 5px;
   background: var(--dash-panel);
   border: 1px solid var(--dash-border);
   color: var(--dash-muted);
-  border-radius: 3px;
+  border-radius: 0;
   font-family: inherit;
 }
 
@@ -281,13 +281,13 @@
   }
 
   .result-label {
-    font-size: 0.8rem;
+    font-size: var(--fs-md);
     color: var(--dash-text);
     margin-bottom: 2px;
     display: block;
   }
   .result-section {
-    font-size: 0.65rem;
+    font-size: var(--fs-xs);
     color: var(--dash-muted);
     text-transform: uppercase;
   }
@@ -311,7 +311,7 @@
   left: 0;
   width: 3px;
   background-color: var(--primary);
-  border-radius: 0 4px 4px 0;
+  border-radius: 0;
   filter: drop-shadow(2px 0 6px var(--primary));
   transition:
     top 0.35s cubic-bezier(0.4, 0, 0.2, 1),
@@ -326,10 +326,10 @@
 }
 
 .nav-section-title {
-  font-size: 0.6rem;
+  font-size: var(--fs-xs);
   color: var(--dash-muted);
-  text-transform: uppercase;
-  letter-spacing: 1px;
+  text-transform: lowercase;
+  letter-spacing: var(--ls-label);
   padding: 6px 10px;
   margin-bottom: 2px;
 }
@@ -341,7 +341,7 @@
   padding: 8px 10px;
   color: var(--dash-muted);
   text-decoration: none;
-  font-size: 0.85rem;
+  font-size: var(--fs-md);
   line-height: 1;
   border-left: 2px solid transparent;
   position: relative;
@@ -364,10 +364,7 @@
   }
 
   span {
-    display: inline-flex;
-    align-items: center;
-    transform: translateY(2px);
-    transition: color 0.3s ease;
+    transition: color 0.15s ease;
   }
 
   &:hover:not(.nav-stat) {
@@ -401,6 +398,11 @@
 .nav-stat {
   cursor: default;
 }
+.nav-stat__value {
+  margin-left: auto;
+  color: var(--dash-text);
+  font-weight: 500;
+}
 
 /* Sidebar footer */
 .sidebar-footer {
@@ -419,11 +421,11 @@
   justify-content: center;
   gap: 8px;
   padding: 8px 12px;
-  font-size: 0.8rem;
+  font-size: var(--fs-md);
   font-weight: 600;
   text-decoration: none;
   text-transform: lowercase;
-  letter-spacing: 0.5px;
+  letter-spacing: var(--ls-tight);
   transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
   border: 1px solid var(--dash-border);
   color: var(--dash-text);
@@ -741,7 +743,16 @@
 /* --- 2. RAINBOW (Keep your existing working code) --- */
 .preview-displayname.effect-rainbow,
 .preview-displayname .effect-rainbow {
-  background: linear-gradient(90deg, rgb(var(--m-accent-rgb)), #ff7f00, #ffff00, #00ff00, #0000ff, #4b0082, #9400d3);
+  background: linear-gradient(
+    90deg,
+    rgb(var(--m-accent-rgb)),
+    #ff7f00,
+    #ffff00,
+    #00ff00,
+    #0000ff,
+    #4b0082,
+    #9400d3
+  );
   background-size: 200% 100%;
   -webkit-background-clip: text;
   background-clip: text;
@@ -1048,360 +1059,136 @@
 }
 
 /* ==========================================================================
-   6. QUASAR DEEP OVERRIDES — scoped to .dashboard-page
-   Terminal-style: no border-radius, monospace, --dash-* palette.
-   Matches reference dashboard.css 1:1 for all form elements.
+   6. CONTROLS. Fields, buttons and popups are styled in system.scss; only what is
+   specific to the settings page lives here.
    ========================================================================== */
 
 .dashboard-page {
-  /* ── q-input / q-select / q-file: control wrapper ── */
-  .q-field__control {
-    background: var(--dash-bg) !important;
-    border: 1px solid var(--dash-border) !important;
-    border-radius: 0 !important;
-    min-height: 36px !important;
-    transition:
-      border-color 0.3s ease,
-      box-shadow 0.3s ease,
-      background 0.3s ease;
-
-    &:hover {
-      border-color: var(--dash-border-hover) !important;
-    }
-
-    &:focus-within {
-      border-color: var(--primary) !important;
-      box-shadow:
-        0 0 0 2px var(--dash-accent-dim),
-        0 0 10px rgba(255, 0, 0, 0.1) !important;
-    }
-
-    /* Kill Quasar's filled-variant underline indicator */
-    &::before,
-    &::after {
-      border: none !important;
-      display: none !important;
-    }
+  .m-label::before {
+    content: none;
   }
 
-  .dashboard-no-label-field .q-field__control-container {
-    padding-top: 0 !important;
-  }
-
-  /* Native input / textarea inside Quasar wrapper */
-  .q-field__native,
-  .q-field__input {
-    color: var(--dash-text) !important;
-    font-size: 0.85rem !important;
-    font-family: 'Courier New', monospace !important;
-    padding: 8px 10px !important;
-    font-weight: 400;
-    line-height: 1.4;
-    min-width: 0 !important;
-  }
-
-  .dashboard-no-label-field .q-field__native,
-  .dashboard-no-label-field .q-field__input {
-    display: flex;
-    align-items: center;
-    min-height: 36px;
-    padding-top: 0 !important;
-    padding-bottom: 0 !important;
-  }
-
-  .q-field__native::placeholder,
-  .q-field__input::placeholder {
-    color: var(--dash-muted) !important;
-    opacity: 0.5;
-  }
-
-  /* Floating label */
-  .q-field__label {
-    color: var(--dash-muted) !important;
-    font-family: 'Courier New', monospace !important;
-    font-size: 0.8rem !important;
-    top: 0 !important;
-    transform: translateY(-0.8rem) scale(0.75) !important;
-    transform-origin: left bottom !important;
-    opacity: 1 !important;
-  }
-
-  .q-field--focused .q-field__label {
-    color: var(--primary) !important;
-  }
-
-  .q-field--float .q-field__label,
-  .q-field--focused .q-field__label {
-    transform: translateY(-0.8rem) scale(0.75) !important;
-  }
-
-  /* Hint / error text */
-  .q-field__bottom {
-    padding: 4px 0 0 !important;
-  }
-
-  .q-field__messages {
-    color: var(--dash-muted) !important;
-    font-size: 0.7rem !important;
-    font-family: 'Courier New', monospace !important;
-  }
-
-  /* Append / prepend icons */
-  .q-field__append,
-  .q-field__prepend {
-    color: var(--dash-muted) !important;
-    padding: 0 4px !important;
-    min-width: unset !important;
-  }
-
-  .q-field--focused .q-field__append,
-  .q-field--focused .q-field__prepend {
-    color: var(--primary) !important;
-  }
-
-  /* q-select native option list */
-  .q-field__native option {
-    background: var(--dash-bg);
-    color: var(--dash-text);
-  }
-
-  /* Disabled state */
-  .q-field--disabled {
-    .q-field__control {
-      opacity: 0.5 !important;
-    }
-  }
-
-  /* Number inputs — narrower, center-aligned */
-  input[type='number'] {
-    text-align: center;
-  }
-
-  /* Textarea — proper monospace feel */
   textarea.q-field__native {
-    min-height: 60px;
+    min-height: 72px !important;
+    padding: var(--sp-2) 0;
     resize: vertical;
   }
 
-  /* ── q-slider overrides ── */
-  .q-slider {
-    color: var(--primary) !important;
-  }
-
-  .q-slider__track-container {
-    background: transparent !important;
-  }
-
-  .q-slider__track {
-    background: var(--dash-border) !important;
-    border-radius: 0 !important;
-  }
-
-  .q-slider__inner {
-    background: transparent !important;
-    border-radius: 0 !important;
-  }
-
-  .q-slider__selection {
-    border-radius: 0 !important;
-  }
-
-  .q-slider__thumb {
-    color: var(--primary) !important;
-  }
-
-  .q-slider__thumb-shape {
-    top: 0 !important;
-    left: 0 !important;
-  }
-
-  .q-slider__thumb-shape path {
-    stroke: currentColor !important;
-    fill: currentColor !important;
-  }
-
-  .q-slider:focus-visible {
-    outline: 2px solid var(--dash-text);
-    outline-offset: 3px;
-  }
-
-  /* ── q-expansion-item overrides ── */
   .q-expansion-item {
+    border: 1px solid var(--dash-border);
+
     .q-item {
-      color: var(--dash-text) !important;
-      min-height: 36px !important;
-      padding: 4px 0 !important;
+      min-height: var(--ctl-h);
+      padding: 0 var(--sp-3);
+      color: var(--dash-text);
+      font-size: var(--fs-md);
     }
-
-    .q-item__label {
-      font-family: 'Courier New', monospace !important;
-      font-size: 0.8rem !important;
-    }
-
     .q-item__section--side {
-      color: var(--dash-muted) !important;
+      color: var(--dash-muted);
     }
-
-    /* Expansion content area */
     .q-expansion-item__content {
+      padding: var(--sp-4) var(--sp-3);
       border-top: 1px solid var(--dash-border);
     }
-  }
-
-  /* ── q-file specific ── */
-  .q-file {
-    .q-field__label {
-      font-size: 0.75rem !important;
-    }
-
-    .q-field__native {
-      font-size: 0.75rem !important;
+    .q-card__section {
+      padding: 0;
     }
   }
-
-  /* ── q-banner (premium notice) ── */
-  .q-banner {
-    border: 1px solid var(--dash-border) !important;
-    border-radius: 0 !important;
-    font-family: 'Courier New', monospace !important;
-    font-size: 0.8rem !important;
-  }
-
-  /* ── q-badge ── */
-  .q-badge {
-    border-radius: 0 !important;
-    font-family: 'Courier New', monospace !important;
-    font-size: 0.6rem !important;
-    text-transform: lowercase !important;
-    letter-spacing: 0.5px;
-  }
-
-  /* ── q-btn within dashboard (non-specific) ── */
-  .q-btn {
-    border-radius: 0 !important;
-    font-family: 'Courier New', monospace !important;
-    text-transform: lowercase !important;
-    letter-spacing: 0.5px;
-  }
-
-  /* ── Autofill overrides (webkit) ── */
-  input:-webkit-autofill,
-  input:-webkit-autofill:hover,
-  input:-webkit-autofill:focus,
-  input:-webkit-autofill:active {
-    -webkit-box-shadow: 0 0 0 1000px var(--dash-bg) inset !important;
-    -webkit-text-fill-color: var(--dash-text) !important;
-    caret-color: var(--dash-text);
-  }
-
-  /* ── q-card overrides ── */
-  .q-card {
-    border-radius: 0 !important;
-    box-shadow: none !important;
-  }
-
-  /* ── q-dialog card overrides (modals) ── */
-  .q-dialog .q-card {
-    background: var(--dash-panel) !important;
-    border: 1px solid var(--dash-border) !important;
-    border-radius: 0 !important;
-  }
-
-  /* ── q-color picker popup ── */
-  .q-color-picker {
-    background: var(--dash-panel) !important;
-    border: 1px solid var(--dash-border) !important;
-    border-radius: 0 !important;
-  }
-
-  /* ── q-popup-proxy ── */
-  .q-popup-proxy .q-card {
-    border-radius: 0 !important;
-  }
-} // end .dashboard-page
-
-/* ── q-select / q-menu dropdown (portalled outside .dashboard-page) ── */
-.q-menu.q-position-engine {
-  background: var(--dash-panel) !important;
-  border: 1px solid var(--dash-border) !important;
-  border-radius: 0 !important;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5) !important;
 }
 
-.q-menu .q-item {
-  color: var(--dash-text) !important;
-  font-family: 'Courier New', monospace !important;
-  font-size: 0.8rem !important;
-  min-height: 32px !important;
-  transition: background 0.15s;
+.dash-card {
+  .m-setting {
+    padding: 0;
+  }
+  .m-empty {
+    padding: var(--sp-5) var(--sp-4);
+  }
+  .q-card__section > :last-child {
+    margin-bottom: 0;
+  }
 }
 
-.q-menu .q-item--active,
-.q-menu .q-item:hover {
-  background: var(--dash-accent-dim) !important;
-  color: var(--primary) !important;
+.dash-inline-form {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-2);
+
+  .q-field {
+    flex: 1;
+    min-width: 0;
+  }
 }
 
-.q-menu .q-item__label {
-  font-family: 'Courier New', monospace !important;
+/* Name on the left, current value on the right, slider underneath. */
+.m-label--value {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--sp-3);
+
+  span {
+    color: var(--dash-muted);
+    font-weight: 400;
+  }
 }
 
-/* Shape toggle (q-btn-toggle) — match reference .btn-option */
 .shape-toggle {
-  background: transparent !important;
-  border: none;
-  gap: 4px;
-}
-.shape-toggle .q-btn {
-  width: 32px !important;
-  height: 32px !important;
-  min-width: 32px !important;
-  min-height: 32px !important;
-  padding: 0 !important;
-  background: var(--dash-bg) !important;
-  color: var(--dash-muted) !important;
-  border-radius: 0 !important;
-  border: 1px solid var(--dash-border) !important;
-  transition: all 0.2s;
+  gap: var(--sp-1);
+  background: transparent;
 
-  .q-icon {
-    font-size: 16px !important;
+  .q-btn {
+    width: var(--ctl-h);
+    min-width: var(--ctl-h);
+    min-height: var(--ctl-h);
+    padding: 0;
+    border: 1px solid var(--dash-border-hover);
+    background: transparent !important;
+    color: var(--dash-muted) !important;
+  }
+  .q-btn[aria-pressed='true'] {
+    border-color: var(--primary);
+    color: var(--primary) !important;
   }
 }
-.shape-toggle .q-btn:hover {
-  border-color: var(--dash-text) !important;
-}
-.shape-toggle .q-btn--active {
-  background: var(--dash-accent-dim) !important;
-  color: var(--primary) !important;
-  border-color: var(--primary) !important;
-}
 
-/* Toggle Switches */
-.toggle-grid {
+/* Switches: text left, switch right, everywhere. */
+.toggle-grid,
+.toggle-list {
   display: grid;
+  gap: var(--sp-2);
+}
+.toggle-grid {
   grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-  gap: 10px;
 }
 
 .toggle-item {
+  position: relative;
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 10px;
-  background: var(--dash-bg);
+  gap: var(--sp-4);
+  min-height: 48px;
+  padding: var(--sp-2) var(--sp-3);
   border: 1px solid var(--dash-border);
   cursor: pointer;
-  transition: border-color 0.2s;
-}
+  transition: border-color 0.15s;
 
-.toggle-item:hover {
-  border-color: var(--dash-border-hover);
-}
+  &:hover {
+    border-color: var(--dash-border-hover);
+  }
+  &.compact {
+    margin-bottom: var(--sp-3);
 
-.toggle-item.compact {
-  padding: 8px;
-  margin-bottom: 10px;
+    &:last-child {
+      margin-bottom: 0;
+    }
+  }
+  > .toggle-switch {
+    order: 1;
+  }
+  > .toggle-info,
+  > .toggle-label {
+    flex: 1;
+    min-width: 0;
+  }
 }
 
 .toggle-item input[type='checkbox'],
@@ -1431,54 +1218,46 @@
 }
 
 .toggle-switch {
+  position: relative;
+  flex: none;
   width: 32px;
   height: 18px;
-  background: var(--dash-border);
-  border-radius: 9px;
-  position: relative;
-  flex-shrink: 0;
-  transition:
-    background 0.4s cubic-bezier(0.4, 0, 0.2, 1),
-    box-shadow 0.4s ease;
-}
+  background: var(--dash-border-hover);
+  transition: background 0.15s ease;
 
-.toggle-switch::after {
-  content: '';
-  position: absolute;
-  top: 2px;
-  left: 2px;
-  width: 14px;
-  height: 14px;
-  background: var(--dash-text-muted);
-  border-radius: 50%;
-  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  &::after {
+    content: '';
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 14px;
+    height: 14px;
+    background: var(--dash-muted);
+    transition: left 0.15s ease;
+  }
 }
 
 .toggle-item input:checked + .toggle-switch {
-  background: var(--dash-accent);
-  box-shadow: 0 0 10px var(--dash-accent);
-}
+  background: var(--primary);
 
-.toggle-item input:checked + .toggle-switch::after {
-  left: 16px;
-  background: var(--dash-bg);
-  box-shadow: 0 0 4px rgba(0, 0, 0, 0.3);
-}
-
-.toggle-info {
-  flex: 1;
+  &::after {
+    left: 16px;
+    background: rgb(var(--m-bg-rgb));
+  }
 }
 
 .toggle-label {
   display: block;
-  font-size: 0.8rem;
   color: var(--dash-text);
-  margin-bottom: 1px;
+  font-size: var(--fs-md);
+  line-height: 1.5;
 }
 
 .toggle-desc {
-  font-size: 0.7rem;
-  color: var(--dash-text-muted);
+  display: block;
+  color: var(--dash-muted);
+  font-size: var(--fs-sm);
+  line-height: 1.5;
 }
 
 /* ==========================================================================
@@ -1486,150 +1265,30 @@
    Adapted class names to match real Vue template structure.
    ========================================================================== */
 
-/* Section title — used in some tabs directly */
-.section-title {
-  font-size: 0.75rem;
-  color: var(--dash-muted);
-  margin: 0 0 16px 0;
-  padding-bottom: 10px;
-  border-bottom: 1px solid var(--dash-border);
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  text-transform: lowercase;
-  letter-spacing: 0.5px;
-}
-
-/* dash-section-title — used inside q-card sections in most tabs */
 .dash-section-title {
-  font-size: 0.75rem;
-  color: var(--dash-muted);
-  margin: 0 0 16px 0;
-  padding-bottom: 10px;
-  border-bottom: 1px solid var(--dash-border);
   display: flex;
   align-items: center;
-  gap: 8px;
-  text-transform: lowercase;
-  letter-spacing: 0.5px;
-}
-
-.tab-title {
-  font-size: 1.4rem;
-  color: var(--primary);
-  margin: 0 0 4px 0;
-  letter-spacing: 1px;
-  text-transform: lowercase;
-}
-
-.dash-back-inline {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-// Nudge the icon down slightly to align with text baseline on mobile
-.dash-back-btn {
-  transform: translateY(-4px);
-}
-
-.tab-subtitle {
-  color: var(--dash-muted);
-  font-size: 0.8rem;
-  margin: 0;
-}
-
-/* Panel sections (used in some tabs) */
-.panel-section {
-  background: var(--dash-panel);
-  border: 1px solid var(--dash-border);
-  padding: 20px;
-  margin-bottom: 20px;
-  width: 100%;
-  transition:
-    border-color 0.3s ease,
-    box-shadow 0.3s ease;
-
-  &:hover {
-    border-color: var(--dash-border-hover);
-  }
-  &:focus-within {
-    border-color: var(--primary);
-    box-shadow: 0 0 0 1px var(--dash-accent-dim);
-  }
-}
-
-/* Setting items */
-.setting-item {
-  margin-bottom: 14px;
-
-  &.full-width {
-    width: 100%;
-  }
-
-  label {
-    font-size: 0.8rem;
-  }
-}
-
-.setting-info {
-  margin-bottom: 6px;
-
-  label {
-    display: block;
-    color: var(--dash-text);
-    font-size: 0.8rem;
-    margin-bottom: 3px;
-  }
-}
-
-.setting-desc {
-  font-size: 0.7rem;
-  color: var(--dash-muted);
-  margin: 0;
-}
-
-/* Field label / hint — used extensively in ProfileTab, AppearanceTab etc. */
-.field-label {
-  font-size: 0.8rem;
+  gap: var(--sp-2);
+  min-height: 24px;
+  margin: 0 0 var(--sp-4);
   color: var(--dash-text);
-  display: block;
-  margin-bottom: 3px;
+  font-size: var(--fs-lg);
+  font-weight: 600;
+  line-height: 1.4;
+  text-transform: lowercase;
+}
+.dash-section-title--bar {
+  justify-content: space-between;
 }
 
-.field-hint {
-  font-size: 0.7rem;
-  color: var(--dash-muted);
-  margin: 0 0 8px 0;
-}
-
-/* Field group — wraps label + hint + input in ProfileTab */
-.field-group {
-  margin-bottom: 14px;
-}
-
-/* Card section — inner padding for q-card-section */
-.card-section {
-  padding: 20px;
-}
-
-/* dash-card — q-card override for terminal style panels */
 .dash-card {
-  background: var(--dash-panel) !important;
-  border: 1px solid var(--dash-border) !important;
-  border-radius: 0 !important;
-  box-shadow: none !important;
-  transition:
-    border-color 0.3s ease,
-    box-shadow 0.3s ease;
+  border: 1px solid var(--dash-border);
+  border-radius: 0;
+  background: var(--dash-panel);
+  box-shadow: none;
 
-  &:hover {
-    border-color: var(--dash-border-hover) !important;
-  }
-
-  &:focus-within {
-    border-color: var(--primary) !important;
-    box-shadow: 0 0 0 1px var(--dash-accent-dim) !important;
+  > .q-card__section {
+    padding: var(--sp-5);
   }
 }
 
@@ -1730,7 +1389,7 @@
   gap: 5px;
 
   label {
-    font-size: 0.7rem;
+    font-size: var(--fs-xs);
     color: var(--dash-muted);
   }
 }
@@ -1799,7 +1458,7 @@
   background: var(--dash-accent-dim);
   border: 1px solid var(--primary);
   color: var(--primary);
-  font-size: 0.8rem;
+  font-size: var(--fs-md);
 }
 
 /* (Native input overrides removed — all inputs go through Quasar q-input
@@ -1812,7 +1471,7 @@
   gap: 4px;
 
   label {
-    font-size: 0.7rem;
+    font-size: var(--fs-xs);
     color: var(--dash-muted);
   }
   input,
@@ -1824,57 +1483,13 @@
 
 /* Setting note */
 .setting-note {
-  font-size: 0.7rem;
+  font-size: var(--fs-xs);
   color: var(--dash-muted);
   margin-top: 6px;
 
   i {
     margin-right: 4px;
   }
-}
-
-/* ==========================================================================
-   12. CUSTOM TOGGLE SWITCH — checkbox replacement
-   Matches reference exactly (32×18 track, 14×14 thumb)
-   ========================================================================== */
-
-.toggle-switch {
-  width: 32px;
-  height: 18px;
-  background: var(--dash-border);
-  border-radius: 9px;
-  position: relative;
-  flex-shrink: 0;
-  transition:
-    background 0.4s cubic-bezier(0.4, 0, 0.2, 1),
-    box-shadow 0.4s ease;
-
-  &::after {
-    content: '';
-    position: absolute;
-    top: 2px;
-    left: 2px;
-    width: 14px;
-    height: 14px;
-    background: var(--dash-muted);
-    border-radius: 50%;
-    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-  }
-}
-
-.toggle-item input:checked + .toggle-switch {
-  background: var(--primary);
-  box-shadow: 0 0 10px var(--primary);
-
-  &::after {
-    left: 16px;
-    background: var(--dash-bg);
-    box-shadow: 0 0 4px rgba(0, 0, 0, 0.3);
-  }
-}
-
-.toggle-info {
-  flex: 1;
 }
 
 /* ==========================================================================
@@ -1908,16 +1523,16 @@
 }
 
 .color-value {
-  font-family: 'Courier New', monospace;
-  font-size: 0.8rem;
+  font-family: var(--font-mono);
+  font-size: var(--fs-md);
   color: var(--dash-text);
   min-width: 70px;
 }
 
 .color-hex {
   width: 85px !important;
-  font-family: 'Courier New', monospace;
-  font-size: 0.8rem !important;
+  font-family: var(--font-mono);
+  font-size: var(--fs-md) !important;
 }
 
 .color-input-wrap {
@@ -1962,14 +1577,14 @@
   gap: 8px;
 
   label {
-    font-size: 0.7rem;
+    font-size: var(--fs-xs);
     color: var(--dash-muted);
     width: 30px;
   }
   input {
     flex: 1;
     padding: 6px 8px;
-    font-size: 0.8rem;
+    font-size: var(--fs-md);
   }
   input[type='number'] {
     width: 50px;
@@ -1986,7 +1601,7 @@
   gap: 6px;
 
   label {
-    font-size: 0.75rem;
+    font-size: var(--fs-sm);
     color: var(--dash-muted);
   }
 }
@@ -2010,14 +1625,14 @@
       width: 12px;
       height: 12px;
       background: var(--primary);
-      border-radius: 50%;
+      border-radius: 0;
       cursor: pointer;
     }
     &::-moz-range-thumb {
       width: 12px;
       height: 12px;
       background: var(--primary);
-      border-radius: 50%;
+      border-radius: 0;
       cursor: pointer;
       border: none;
     }
@@ -2025,11 +1640,11 @@
 }
 
 .slider-value {
-  font-size: 0.75rem;
+  font-size: var(--fs-sm);
   color: var(--dash-text);
   min-width: 45px;
   text-align: right;
-  font-family: 'Courier New', monospace;
+  font-family: var(--font-mono);
 }
 
 /* ==========================================================================
@@ -2068,7 +1683,7 @@
 }
 
 .upload-status {
-  font-size: 0.75rem;
+  font-size: var(--fs-sm);
   color: var(--dash-muted);
   margin-top: 4px;
 }
@@ -2125,7 +1740,7 @@
   font-size: 0.7rem;
 
   i {
-    font-size: 1.2rem;
+    font-size: var(--fs-2xl);
   }
 }
 
@@ -2142,7 +1757,7 @@
   gap: 10px;
 
   label {
-    font-size: 0.75rem;
+    font-size: var(--fs-sm);
     color: var(--dash-muted);
   }
 }
@@ -2206,10 +1821,10 @@
   justify-content: center;
   gap: 6px;
   color: var(--dash-muted);
-  font-size: 0.8rem;
+  font-size: var(--fs-md);
 
   i {
-    font-size: 1.5rem;
+    font-size: var(--fs-3xl);
   }
 }
 
@@ -2225,13 +1840,13 @@
   background: none;
   border: none;
   color: var(--primary);
-  font-size: 0.75rem;
+  font-size: var(--fs-sm);
   cursor: pointer;
   padding: 0;
   display: flex;
   align-items: center;
   gap: 6px;
-  font-family: 'Courier New', monospace;
+  font-family: var(--font-mono);
 
   i {
     transition: transform 0.2s;
@@ -2274,7 +1889,7 @@
   span {
     color: var(--dash-text);
     font-weight: 700;
-    font-size: 1rem;
+    font-size: var(--fs-xl);
   }
 }
 
@@ -2306,7 +1921,7 @@
 
   label {
     display: block;
-    font-size: 0.7rem;
+    font-size: var(--fs-xs);
     color: var(--dash-muted);
     margin-bottom: 3px;
   }
@@ -2335,11 +1950,11 @@
 }
 
 .account-stats .stat-label {
-  font-size: 0.7rem;
+  font-size: var(--fs-xs);
   color: var(--dash-muted);
 }
 .account-stats .stat-value {
-  font-size: 0.9rem;
+  font-size: var(--fs-lg);
   color: var(--dash-text);
   font-weight: 600;
 }
@@ -2365,12 +1980,12 @@
 
 .info-label {
   color: var(--dash-muted);
-  font-size: 0.8rem;
+  font-size: var(--fs-md);
 }
 
 .info-value {
   color: var(--dash-text);
-  font-size: 0.85rem;
+  font-size: var(--fs-md);
   display: flex;
   align-items: center;
   gap: 6px;
@@ -2392,13 +2007,13 @@
   align-items: center;
   gap: 6px;
   padding: 8px 16px;
-  font-size: 0.8rem;
+  font-size: var(--fs-md);
   font-weight: 600;
   cursor: pointer;
   transition: all 0.2s;
-  font-family: 'Courier New', monospace;
+  font-family: var(--font-mono);
   text-transform: lowercase;
-  letter-spacing: 0.5px;
+  letter-spacing: var(--ls-tight);
 }
 
 .btn-danger {
@@ -2442,7 +2057,7 @@
     display: none;
   }
   span {
-    font-size: 0.7rem;
+    font-size: var(--fs-xs);
     color: var(--dash-muted);
   }
 }
@@ -2510,12 +2125,12 @@
   padding: 20px;
   text-align: center;
   color: var(--dash-muted);
-  font-size: 0.85rem;
+  font-size: var(--fs-md);
 }
 
 /* Premium label (inline) */
 .premium-label {
-  font-size: 0.6rem;
+  font-size: var(--fs-xs);
   padding: 2px 5px;
   background: var(--dash-accent-dim);
   color: var(--primary);
@@ -2552,17 +2167,17 @@
   appearance: none;
   -webkit-appearance: none;
   -moz-appearance: none;
-  background: var(--dash-bg);
+  background-color: rgb(var(--m-bg-rgb));
   color: var(--dash-text);
-  border: 1px solid var(--dash-border);
-  padding: 8px 32px 8px 10px;
-  font-family: 'Courier New', monospace;
-  font-size: 0.8rem;
-  letter-spacing: 0.5px;
+  border: 1px solid var(--dash-border-hover);
+  height: var(--ctl-h);
+  padding: 0 32px 0 var(--sp-3);
+  font-family: var(--font-mono);
+  font-size: var(--fs-md);
   cursor: pointer;
   transition: border-color 0.2s;
   outline: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' fill='none'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%23555' stroke-width='1.5'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' fill='none'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%23a3a3a3' stroke-width='1.5'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: right 10px center;
 
@@ -2594,23 +2209,6 @@
   padding: 10px 12px;
   background: var(--dash-accent-dim);
   border: 1px solid var(--primary);
-}
-
-/* ==========================================================================
-   29. LAYOUT OPTION CARDS (legacy port)
-   ========================================================================== */
-
-.layout-option {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
-  cursor: pointer;
-
-
-  input[type='radio']:checked + .layout-preview {
-    border-color: var(--primary);
-  }
 }
 
 /* ==========================================================================
@@ -2743,11 +2341,11 @@
 
 .form-label {
   display: block;
-  font-size: 0.8rem;
+  font-size: var(--fs-md);
   font-weight: 500;
   color: var(--dash-muted);
   margin-bottom: 8px;
-  font-family: 'Courier New', monospace;
+  font-family: var(--font-mono);
 }
 
 .password-input-wrapper {
@@ -2762,8 +2360,8 @@
   border-radius: 0;
   padding: 8px 12px;
   color: var(--dash-text);
-  font-size: 0.85rem;
-  font-family: 'Courier New', monospace;
+  font-size: var(--fs-md);
+  font-family: var(--font-mono);
   transition:
     border-color 0.3s ease,
     box-shadow 0.3s ease;
@@ -2796,7 +2394,7 @@
   background: var(--dash-panel, var(--dash-card));
   border: 1px solid var(--dash-border);
   color: var(--dash-text);
-  font-family: 'Courier New', monospace;
+  font-family: var(--font-mono);
 }
 
 .modal-header {
@@ -2807,63 +2405,16 @@
   padding: 20px 24px;
 
   h3 {
-    font-size: 1.1rem;
+    font-size: var(--fs-xl);
     font-weight: 600;
     color: var(--dash-text);
     margin: 0;
     text-transform: lowercase;
-    letter-spacing: 0.5px;
-    font-family: 'Courier New', monospace;
+    letter-spacing: var(--ls-tight);
+    font-family: var(--font-mono);
   }
 }
 
 .modal-body {
   padding: 24px;
-}
-
-/* ==========================================================================
-   CENTRALIZED SQUARE Q-FIELD (all inputs/selects/files across the app)
-   Matches the dashboard customization fields: square corners, monospace,
-   dash-token colors. Applies globally so teleported dialogs are covered too.
-   ========================================================================== */
-.q-field__control {
-  background: var(--dash-bg) !important;
-  border: 1px solid var(--dash-border) !important;
-  border-radius: 0 !important;
-  transition:
-    border-color 0.3s ease,
-    box-shadow 0.3s ease,
-    background 0.3s ease;
-
-  &:hover {
-    border-color: var(--dash-border-hover) !important;
-  }
-
-  &:focus-within {
-    border-color: var(--primary) !important;
-    box-shadow:
-      0 0 0 2px var(--dash-accent-dim),
-      0 0 10px rgba(255, 0, 0, 0.1) !important;
-  }
-
-  &::before,
-  &::after {
-    border: none !important;
-    display: none !important;
-  }
-}
-
-.q-field__native,
-.q-field__input {
-  color: var(--dash-text) !important;
-  font-size: 0.85rem !important;
-  font-family: 'Courier New', monospace !important;
-  font-weight: 400;
-  min-width: 0 !important;
-}
-
-.q-field__native::placeholder,
-.q-field__input::placeholder {
-  color: var(--dash-muted) !important;
-  opacity: 0.5;
 }

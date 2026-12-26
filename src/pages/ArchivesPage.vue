@@ -1,13 +1,35 @@
 <template>
   <q-page class="archives-index">
     <Transition name="archive-loader">
-      <div v-if="showArchiveLoader" class="archive-loading" role="status" aria-label="Loading archives">
+      <div
+        v-if="showArchiveLoader"
+        class="archive-loading"
+        role="status"
+        aria-label="Loading archives"
+      >
         <div class="archive-loading__scanlines" aria-hidden="true" />
-        <div v-if="archiveEffectsEnabled" class="archive-loading__chromatic archive-loading__chromatic--red" aria-hidden="true" />
-        <div v-if="archiveEffectsEnabled" class="archive-loading__chromatic archive-loading__chromatic--cyan" aria-hidden="true" />
+        <div
+          v-if="archiveEffectsEnabled"
+          class="archive-loading__chromatic archive-loading__chromatic--red"
+          aria-hidden="true"
+        />
+        <div
+          v-if="archiveEffectsEnabled"
+          class="archive-loading__chromatic archive-loading__chromatic--cyan"
+          aria-hidden="true"
+        />
         <div v-if="archiveGlitchFlash" class="archive-loading__glitch" aria-hidden="true" />
-        <div v-if="archiveEffectsEnabled" class="archive-loading__noise archive-loading__noise--top" aria-hidden="true">
-          <span v-for="(chunk, index) in archiveHexTop" :key="index" :style="{ opacity: 0.15 + (index % 4) * 0.07 }">{{ chunk }}</span>
+        <div
+          v-if="archiveEffectsEnabled"
+          class="archive-loading__noise archive-loading__noise--top"
+          aria-hidden="true"
+        >
+          <span
+            v-for="(chunk, index) in archiveHexTop"
+            :key="index"
+            :style="{ opacity: 0.15 + (index % 4) * 0.07 }"
+            >{{ chunk }}</span
+          >
         </div>
         <div class="archive-loading__content">
           <div class="archive-loading__signal">
@@ -15,7 +37,8 @@
           </div>
           <p class="archive-loading__message" aria-hidden="true">
             <span class="archive-loading__prompt">&gt;_</span>
-            <span>{{ archiveLoaderText }}</span><span class="archive-loading__cursor">█</span>
+            <span>{{ archiveLoaderText }}</span
+            ><span class="archive-loading__cursor">█</span>
           </p>
           <div class="archive-loading__progress">
             <div class="archive-loading__progress-head">
@@ -40,8 +63,17 @@
             </div>
           </div>
         </div>
-        <div v-if="archiveEffectsEnabled" class="archive-loading__noise archive-loading__noise--bottom" aria-hidden="true">
-          <span v-for="(chunk, index) in archiveHexBottom" :key="index" :style="{ opacity: 0.1 + (index % 4) * 0.07 }">{{ chunk }}</span>
+        <div
+          v-if="archiveEffectsEnabled"
+          class="archive-loading__noise archive-loading__noise--bottom"
+          aria-hidden="true"
+        >
+          <span
+            v-for="(chunk, index) in archiveHexBottom"
+            :key="index"
+            :style="{ opacity: 0.1 + (index % 4) * 0.07 }"
+            >{{ chunk }}</span
+          >
         </div>
         <div class="archive-loading__tip" aria-hidden="true">
           NOTHING DELETED // NOTHING FORGOTTEN // EVERYTHING LEAVES A TRACE
@@ -49,36 +81,21 @@
       </div>
     </Transition>
 
-    <nav class="archive-nav" aria-label="Archive navigation">
-      <router-link to="/" class="archive-nav__back" aria-label="Back to home">
-        <q-icon name="mdi-arrow-left" size="18px" />
-        <span>mourn.live</span>
-      </router-link>
-    </nav>
-
     <main class="archive-shell">
-      <header class="archive-masthead">
-        <div class="archive-masthead__copy">
-          <h1>Archives</h1>
-          <p>Essays, guides, and research published by Mourn.</p>
-        </div>
-
-        <div class="archive-masthead__meta">
-          <div class="archive-record-count">
-            <strong>{{ archiveCount }}</strong>
-            <span>{{ archiveCount === 1 ? 'record indexed' : 'records indexed' }}</span>
-          </div>
-          <button
-            v-if="offlineSurfaceVisible"
-            type="button"
-            class="archive-manage"
-            @click="showDownloads = true"
-          >
-            <q-icon name="mdi-download" size="16px" />
-            manage downloads
-          </button>
-        </div>
-      </header>
+      <PageHeader title="archives">
+        <span class="archive-count">
+          {{ archiveCount }} {{ archiveCount === 1 ? 'record' : 'records' }}
+        </span>
+        <button
+          v-if="offlineSurfaceVisible"
+          type="button"
+          class="m-btn"
+          @click="showDownloads = true"
+        >
+          <q-icon name="mdi-download" size="16px" />
+          downloads
+        </button>
+      </PageHeader>
 
       <section v-if="featuredArchive" class="archive-feature" aria-labelledby="featured-heading">
         <button
@@ -87,13 +104,17 @@
           :class="{ 'is-encrypted': featuredArchive.encrypted }"
           :style="archiveCoverStyle(featuredArchive, 0)"
           :disabled="featuredArchive.encrypted"
-          :aria-label="featuredArchive.encrypted ? 'Featured archive is restricted' : `Read ${featuredArchive.title}`"
+          :aria-label="
+            featuredArchive.encrypted
+              ? 'Featured archive is restricted'
+              : `Read ${featuredArchive.title}`
+          "
           @click="openArchive(featuredArchive)"
         >
           <span class="archive-cover__diagonals" aria-hidden="true" />
-          <span class="archive-cover__brand">Mourn Archives</span>
+          <span class="archive-cover__brand">mourn archives</span>
           <span class="archive-cover__title">
-            {{ featuredArchive.encrypted ? 'Restricted archive' : featuredArchive.title }}
+            {{ featuredArchive.encrypted ? 'restricted archive' : featuredArchive.title }}
           </span>
           <span class="archive-cover__footer">
             <span>{{ formatYear(featuredArchive.createdAt) }}</span>
@@ -104,29 +125,31 @@
         <div class="archive-feature__content">
           <p class="archive-feature__date">{{ formatDate(featuredArchive.createdAt) }}</p>
           <h2 id="featured-heading">
-            {{ featuredArchive.encrypted ? 'Restricted archive' : featuredArchive.title }}
+            {{ featuredArchive.encrypted ? 'restricted archive' : featuredArchive.title }}
           </h2>
           <p class="archive-feature__description">
             {{ archiveDescription(featuredArchive) }}
           </p>
-          <div class="archive-feature__meta">
-            <span>{{ featuredArchive.isPublic ? 'Public' : 'Restricted' }}</span>
-            <span v-if="isOfflineSlug(featuredArchive.slug)">Available offline</span>
-          </div>
+          <p v-if="isOfflineSlug(featuredArchive.slug)" class="archive-feature__date">
+            available offline
+          </p>
           <button
             type="button"
-            class="archive-open"
+            class="archive-open m-btn m-btn--primary"
             :disabled="featuredArchive.encrypted"
             @click="openArchive(featuredArchive)"
           >
-            <span>{{ featuredArchive.encrypted ? 'Access required' : 'Read archive' }}</span>
-            <q-icon :name="featuredArchive.encrypted ? 'mdi-lock-outline' : 'mdi-arrow-right'" size="17px" />
+            <span>{{ featuredArchive.encrypted ? 'restricted' : 'read' }}</span>
+            <q-icon
+              :name="featuredArchive.encrypted ? 'mdi-lock-outline' : 'mdi-arrow-right'"
+              size="17px"
+            />
           </button>
         </div>
       </section>
 
       <section class="archive-catalog" aria-labelledby="catalog-heading">
-        <h2 id="catalog-heading">All archives</h2>
+        <h2 id="catalog-heading">all archives</h2>
 
         <div class="archive-controls">
           <label class="archive-search">
@@ -136,7 +159,7 @@
               type="search"
               autocomplete="off"
               spellcheck="false"
-              placeholder="Search archives"
+              placeholder="search archives"
               aria-label="Search archives"
             />
             <button
@@ -170,14 +193,19 @@
             class="archive-card"
             :class="{ 'is-encrypted': archive.encrypted }"
             :disabled="archive.encrypted"
-            :aria-label="archive.encrypted ? `${archive.title} is restricted` : `Read ${archive.title}`"
+            :aria-label="
+              archive.encrypted ? `${archive.title} is restricted` : `Read ${archive.title}`
+            "
             @click="openArchive(archive)"
           >
-            <div class="archive-card__poster archive-cover" :style="archiveCoverStyle(archive, index + 1)">
+            <div
+              class="archive-card__poster archive-cover"
+              :style="archiveCoverStyle(archive, index + 1)"
+            >
               <span class="archive-cover__diagonals" aria-hidden="true" />
-              <span class="archive-cover__brand">Mourn Archives</span>
+              <span class="archive-cover__brand">mourn archives</span>
               <span class="archive-cover__title">
-                {{ archive.encrypted ? 'Restricted archive' : archive.title }}
+                {{ archive.encrypted ? 'restricted archive' : archive.title }}
               </span>
               <span v-if="archive.encrypted" class="archive-card__lock">
                 <q-icon name="mdi-lock-outline" size="21px" />
@@ -196,28 +224,20 @@
                 <time :datetime="archive.createdAt">{{ formatDate(archive.createdAt) }}</time>
                 <span>{{ archive.isPublic && !archive.encrypted ? 'Public' : 'Restricted' }}</span>
               </div>
-              <h3>{{ archive.encrypted ? 'Restricted archive' : archive.title }}</h3>
+              <h3>{{ archive.encrypted ? 'restricted archive' : archive.title }}</h3>
               <p>{{ archiveDescription(archive) }}</p>
-              <div class="archive-card__action">
-                <span>{{ archive.encrypted ? 'Access required' : 'Read archive' }}</span>
-                <q-icon :name="archive.encrypted ? 'mdi-lock-outline' : 'mdi-arrow-top-right'" size="15px" />
-              </div>
             </div>
           </button>
         </div>
 
         <div v-else class="archive-empty">
-          <h3>No archives found</h3>
           <p>
-            {{
-              offlineList && !searchQuery
-                ? 'No archives are saved on this device.'
-                : 'Try a different search or filter.'
-            }}
+            {{ offlineList && !searchQuery ? 'nothing saved on this device' : 'no archives found' }}
           </p>
           <button
             v-if="searchQuery || activeFilter !== 'all'"
             type="button"
+            class="m-btn"
             @click="resetFilters"
           >
             clear filters
@@ -255,6 +275,7 @@ import { useArchivesStore } from 'src/stores/archives';
 import { useDevicePreferencesStore } from 'src/stores/devicePreferences';
 import { isOfflineVaultEnabled } from 'src/crypto/offlineVault';
 import type { ArchiveListItem } from 'src/types/archives';
+import PageHeader from 'src/components/PageHeader.vue';
 import ManageDownloadsDialog from 'src/components/archives/ManageDownloadsDialog.vue';
 import { resolveOfflineAuthorizedSafely } from 'src/utils/offlineAuthorization';
 
@@ -441,12 +462,15 @@ function resetFilters() {
 function resolveOfflineAuthorized(): Promise<boolean> {
   // L18: a probe rejection used to abort onMounted before the archive list
   // loaded. A failed probe is "not authorized"; the list still loads.
-  return resolveOfflineAuthorizedSafely(async () => {
-    const module = await import('src/crypto/offlineVault');
-    return module.isOfflineModeAuthorized();
-  }, (authorized) => {
-    offlineAuthorized.value = authorized;
-  });
+  return resolveOfflineAuthorizedSafely(
+    async () => {
+      const module = await import('src/crypto/offlineVault');
+      return module.isOfflineModeAuthorized();
+    },
+    (authorized) => {
+      offlineAuthorized.value = authorized;
+    },
+  );
 }
 
 const archiveLoaderLines = [
@@ -504,16 +528,18 @@ function startArchiveTypewriter() {
 
 function refreshArchiveHex() {
   const chars = '0123456789ABCDEF';
-  const generate = () => Array.from({ length: 40 }, () => {
-    const size = Math.random() > 0.7 ? 4 : 2;
-    return Array.from({ length: size }, () => chars[Math.floor(Math.random() * 16)]).join('');
-  });
+  const generate = () =>
+    Array.from({ length: 40 }, () => {
+      const size = Math.random() > 0.7 ? 4 : 2;
+      return Array.from({ length: size }, () => chars[Math.floor(Math.random() * 16)]).join('');
+    });
   archiveHexTop.value = generate();
   archiveHexBottom.value = generate();
 }
 
 function startArchiveEffects() {
-  archiveEffectsEnabled.value = !devicePreferencesStore.performanceMode &&
+  archiveEffectsEnabled.value =
+    !devicePreferencesStore.performanceMode &&
     !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (!archiveEffectsEnabled.value) return;
   refreshArchiveHex();
@@ -522,7 +548,9 @@ function startArchiveEffects() {
     if (Math.random() <= 0.6) return;
     archiveGlitchFlash.value = true;
     if (archiveGlitchTimeout) clearTimeout(archiveGlitchTimeout);
-    archiveGlitchTimeout = setTimeout(() => { archiveGlitchFlash.value = false; }, 120);
+    archiveGlitchTimeout = setTimeout(() => {
+      archiveGlitchFlash.value = false;
+    }, 120);
   }, 1500);
 }
 
@@ -552,7 +580,8 @@ async function withLoadingScreen(task: () => Promise<void>, minimumMs = 700) {
   } finally {
     if (generation === archiveLoadGeneration) {
       const remaining = minimumMs - (Date.now() - startedAt);
-      if (remaining > 0) await new Promise<void>((resolve) => window.setTimeout(resolve, remaining));
+      if (remaining > 0)
+        await new Promise<void>((resolve) => window.setTimeout(resolve, remaining));
       if (generation === archiveLoadGeneration) {
         archiveLoaderReady.value = true;
         await new Promise<void>((resolve) => window.setTimeout(resolve, 240));
@@ -627,7 +656,7 @@ onUnmounted(() => {
 .archives-index {
   --archive-red: #e32626;
   --archive-text: #ece9e4;
-  --archive-muted: #9c9791;
+  --archive-muted: rgb(var(--m-textMuted-rgb));
   position: relative;
   min-height: 100%;
   height: 100%;
@@ -635,23 +664,25 @@ onUnmounted(() => {
   overflow-y: auto;
   overscroll-behavior-y: contain;
   color: var(--archive-text);
-  background: #060606;
+  background: rgb(var(--m-bg-rgb));
   font-family: inherit;
 }
 
-.archive-masthead h1,
 .archive-feature h2,
 .archive-catalog > h2,
 .archive-cover__title,
-.archive-card h3,
-.archive-empty h3 {
-  font-family: Arial, Helvetica, sans-serif;
+.archive-card h3 {
+  font-family: var(--font-mono);
 }
 
-.archive-feature h2,
-.archive-cover__title,
 .archive-card h3 {
-  font-size: 14px;
+  margin: var(--sp-1) 0;
+  color: var(--archive-text);
+  font-size: var(--fs-lg);
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: 0;
+  transition: color 160ms ease;
 }
 
 .archives-index::selection,
@@ -660,131 +691,32 @@ onUnmounted(() => {
   background: rgb(var(--archive-ink-rgb, 227 38 38) / 0.7);
 }
 
-.archive-nav,
 .archive-shell {
-  width: min(1240px, calc(100% - 40px));
+  width: 100%;
+  max-width: 1240px;
   margin: 0 auto;
+  padding: var(--sp-6) var(--page-gutter) var(--sp-7);
+  box-sizing: border-box;
 }
 
-.archive-nav {
-  display: flex;
-  min-height: 64px;
-  align-items: center;
-  border-bottom: 1px solid #222;
-}
-
-.archive-nav__back {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
+.archive-count {
+  margin-right: var(--sp-2);
   color: var(--archive-muted);
-  font-family: 'Courier New', Consolas, monospace;
-  font-size: 10px;
-  letter-spacing: 0.12em;
-  text-decoration: none;
-  text-transform: uppercase;
-  transition: color 160ms ease;
-}
-
-.archive-nav__back:hover,
-.archive-nav__back:focus-visible {
-  color: var(--archive-red);
-}
-
-.archive-shell {
-  padding: 76px 0 48px;
-}
-
-.archive-masthead {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: end;
-  gap: 48px;
-  margin-bottom: 64px;
-}
-
-.archive-masthead h1 {
-  margin: 0;
-  color: #f4f1ec;
-  font-size: clamp(3.5rem, 8vw, 6rem);
-  font-weight: 800;
-  line-height: 0.9;
-  letter-spacing: -0.04em;
-}
-
-.archive-masthead__copy p {
-  max-width: 62ch;
-  margin: 24px 0 0;
-  color: var(--archive-muted);
-  font-size: 14px;
-  line-height: 1.6;
-}
-
-.archive-masthead__meta {
-  display: flex;
-  min-width: 270px;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.archive-record-count {
-  display: flex;
-  min-height: 82px;
-  align-items: center;
-  gap: 16px;
-  padding: 14px 18px;
-  border: 1px solid #292929;
-  background: rgb(var(--m-elevated-rgb));
-}
-
-.archive-record-count strong {
-  color: #f3f0eb;
-  font-size: 30px;
-  font-weight: 500;
-  line-height: 1;
+  font-size: var(--fs-md);
   font-variant-numeric: tabular-nums;
-}
-
-.archive-record-count span {
-  color: var(--archive-muted);
-  font-family: 'Courier New', Consolas, monospace;
-  font-size: 9px;
-  line-height: 1.4;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-}
-
-.archive-manage {
-  display: inline-flex;
-  align-self: flex-end;
-  align-items: center;
-  gap: 8px;
-  padding: 6px 0;
-  border: 0;
-  color: var(--archive-muted);
-  background: transparent;
-  font: 9px/1.4 'Courier New', Consolas, monospace;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  cursor: pointer;
-}
-
-.archive-manage:hover,
-.archive-manage:focus-visible {
-  color: var(--archive-red);
 }
 
 .archive-feature {
   display: grid;
   grid-template-columns: minmax(250px, 0.72fr) minmax(0, 1.6fr);
-  min-height: 470px;
-  margin-bottom: 88px;
+  min-height: 400px;
+  margin-bottom: var(--sp-7);
   border: 1px solid #292929;
   background: #090909;
 }
 
 .archive-feature__cover {
-  min-height: 470px;
+  min-height: 400px;
   border: 0;
   border-right: 1px solid #292929;
   cursor: pointer;
@@ -795,89 +727,50 @@ onUnmounted(() => {
   min-width: 0;
   flex-direction: column;
   justify-content: center;
-  padding: clamp(32px, 5vw, 72px);
+  padding: clamp(24px, 4vw, 48px);
 }
 
 .archive-feature__date,
 .archive-card__meta,
-.archive-feature__meta,
-.archive-card__action,
 .archive-cover__brand,
 .archive-cover__footer {
-  font-family: 'Courier New', Consolas, monospace;
+  font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
 }
 
 .archive-feature__description,
 .archive-card__body p {
-  font-family: Georgia, 'Times New Roman', serif;
+  font-family: var(--font-mono);
 }
 
 .archive-feature__date {
   margin: 0 0 14px;
   color: var(--archive-muted);
-  font-size: 10px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  font-size: var(--fs-sm);
 }
 
 .archive-feature h2 {
-  max-width: 720px;
+  max-width: 34ch;
   margin: 0;
-  color: #f3f0eb;
-  font-weight: 750;
-  line-height: 1.25;
-  letter-spacing: -0.035em;
-  text-transform: uppercase;
+  color: var(--archive-text);
+  font-size: var(--fs-2xl);
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: 0;
 }
 
 .archive-feature__description {
   max-width: 68ch;
   margin: 28px 0 0;
   color: #b4afa9;
-  font-size: 14px;
+  font-size: var(--fs-lg);
   line-height: 1.7;
 }
 
-.archive-feature__meta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 20px;
-  margin-top: 24px;
-  color: var(--archive-muted);
-  font-size: 9px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-}
-
 .archive-open {
-  display: inline-flex;
-  width: max-content;
-  align-items: center;
-  gap: 28px;
-  margin-top: 34px;
-  padding: 12px 15px;
-  border: 1px solid var(--archive-red);
-  color: #fff;
-  background: var(--archive-red);
-  font: 9px/1.4 'Courier New', Consolas, monospace;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  cursor: pointer;
-  transition: color 160ms ease, background 160ms ease;
-}
-
-.archive-open:hover:not(:disabled),
-.archive-open:focus-visible:not(:disabled) {
-  color: var(--archive-red);
-  background: transparent;
-}
-
-.archive-open:disabled {
-  border-color: #3b3434;
-  color: #8f8585;
-  background: #161111;
-  cursor: not-allowed;
+  gap: var(--sp-4);
+  align-self: flex-start;
+  margin-top: var(--sp-5);
 }
 
 .archive-cover {
@@ -938,11 +831,7 @@ onUnmounted(() => {
   background:
     linear-gradient(transparent 28%, rgba(255, 255, 255, 0.055) 28.2%, transparent 28.6%),
     linear-gradient(transparent 72%, rgba(0, 0, 0, 0.28) 72.2%, transparent 74%),
-    repeating-linear-gradient(
-      0deg,
-      transparent 0 3px,
-      rgba(0, 0, 0, 0.24) 3px 4px
-    );
+    repeating-linear-gradient(0deg, transparent 0 3px, rgba(0, 0, 0, 0.24) 3px 4px);
 }
 
 .archive-feature__cover:hover::after,
@@ -960,13 +849,41 @@ onUnmounted(() => {
 }
 
 @keyframes archiveRingFlicker {
-  0%, 14%, 19%, 25%, 59%, 65%, 72%, 100% { opacity: 0.34; }
-  15%, 20%, 60%, 66% { opacity: 0.5; }
+  0%,
+  14%,
+  19%,
+  25%,
+  59%,
+  65%,
+  72%,
+  100% {
+    opacity: 0.34;
+  }
+  15%,
+  20%,
+  60%,
+  66% {
+    opacity: 0.5;
+  }
 }
 
 @keyframes archiveSignalFlicker {
-  0%, 14%, 19%, 25%, 59%, 65%, 72%, 100% { opacity: 0.48; }
-  15%, 20%, 60%, 66% { opacity: 0.64; }
+  0%,
+  14%,
+  19%,
+  25%,
+  59%,
+  65%,
+  72%,
+  100% {
+    opacity: 0.48;
+  }
+  15%,
+  20%,
+  60%,
+  66% {
+    opacity: 0.64;
+  }
 }
 
 .archive-cover__brand,
@@ -980,9 +897,8 @@ onUnmounted(() => {
 
 .archive-cover__brand {
   color: rgba(255, 255, 255, 0.7);
-  font-size: 8px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  font-size: var(--fs-sm);
+  letter-spacing: 0;
 }
 
 .archive-cover__title {
@@ -992,7 +908,7 @@ onUnmounted(() => {
   font-weight: 750;
   line-height: 1.08;
   overflow-wrap: anywhere;
-  letter-spacing: -0.035em;
+  letter-spacing: 0;
   text-transform: uppercase;
 }
 
@@ -1004,8 +920,8 @@ onUnmounted(() => {
   display: flex;
   justify-content: space-between;
   color: rgba(255, 255, 255, 0.72);
-  font-size: 8px;
-  letter-spacing: 0.1em;
+  font-size: var(--fs-xs);
+  letter-spacing: var(--ls-label);
   text-transform: uppercase;
 }
 
@@ -1033,21 +949,17 @@ onUnmounted(() => {
   padding: 5px 7px;
   color: #fff;
   background: #a81717;
-  font: 8px/1 'Courier New', Consolas, monospace;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-size: var(--fs-xs);
+  line-height: 1;
 }
 
 .archive-catalog > h2 {
   margin: 0;
-  padding-bottom: 18px;
-  border-bottom: 1px solid #292929;
-  color: #efebe6;
-  font-size: clamp(2rem, 4vw, 3.2rem);
-  font-weight: 750;
-  line-height: 1;
-  letter-spacing: -0.035em;
-  text-transform: uppercase;
+  color: var(--archive-text);
+  font-size: var(--fs-xl);
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: 0;
 }
 
 .archive-controls {
@@ -1055,33 +967,38 @@ onUnmounted(() => {
   align-items: center;
   justify-content: space-between;
   gap: 28px;
-  padding: 22px 0 32px;
+  padding: var(--sp-3) 0 var(--sp-5);
 }
 
 .archive-search {
   display: flex;
-  width: min(520px, 100%);
+  width: min(420px, 100%);
+  height: var(--ctl-h);
   align-items: center;
-  gap: 11px;
-  border-bottom: 1px solid #4a4642;
+  gap: var(--sp-2);
+  padding: 0 var(--sp-3);
+  border: 1px solid var(--dash-border-hover);
   color: var(--archive-muted);
-  transition: border-color 160ms ease, color 160ms ease;
+  box-sizing: border-box;
+  transition:
+    border-color 160ms ease,
+    color 160ms ease;
 }
 
 .archive-search:focus-within {
   border-color: var(--archive-red);
-  color: var(--archive-red);
 }
 
 .archive-search input {
   min-width: 0;
   flex: 1;
-  padding: 11px 0;
+  padding: 0;
   border: 0;
   outline: 0;
   color: #e2dfda;
   background: transparent;
-  font: 12px/1.4 Arial, Helvetica, sans-serif;
+  font: inherit;
+  font-size: var(--fs-md);
 }
 
 .archive-search input::placeholder {
@@ -1094,13 +1011,9 @@ onUnmounted(() => {
 
 .archive-search button,
 .archive-filters button {
-  border: 0;
-  color: var(--archive-muted);
-  background: transparent;
-  font: 9px/1.4 'Courier New', Consolas, monospace;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  cursor: pointer;
+  height: var(--ctl-h);
+  padding: 0 var(--sp-3);
+  border: 1px solid transparent;
 }
 
 .archive-search button:hover,
@@ -1118,19 +1031,23 @@ onUnmounted(() => {
   gap: 4px;
 }
 
+.archive-search button,
 .archive-filters button {
-  padding: 8px 10px;
-  border: 1px solid transparent;
+  background: transparent;
+  color: var(--archive-text);
+  font: inherit;
+  font-size: var(--fs-sm);
+  cursor: pointer;
 }
 
 .archive-filters button.is-active {
-  border-color: #633;
+  border-color: var(--archive-red);
 }
 
 .archive-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 36px 18px;
+  gap: var(--sp-6) var(--sp-4);
 }
 
 .archive-card {
@@ -1148,7 +1065,9 @@ onUnmounted(() => {
 .archive-card__poster {
   aspect-ratio: 4 / 5;
   border: 1px solid #303030;
-  transition: border-color 180ms ease, transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  transition:
+    border-color 180ms ease,
+    transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 .archive-card:hover:not(:disabled) .archive-card__poster,
@@ -1158,12 +1077,8 @@ onUnmounted(() => {
 }
 
 .archive-card:focus-visible,
-.archive-nav__back:focus-visible,
-.archive-manage:focus-visible,
-.archive-open:focus-visible,
 .archive-search button:focus-visible,
 .archive-filters button:focus-visible,
-.archive-empty button:focus-visible,
 .archive-pagination button:focus-visible {
   outline: 1px solid var(--archive-red);
   outline-offset: 4px;
@@ -1181,16 +1096,13 @@ onUnmounted(() => {
   padding: 16px 1px 0;
 }
 
-.archive-card__meta,
-.archive-card__action {
+.archive-card__meta {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
   color: var(--archive-muted);
-  font-size: 8px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-size: var(--fs-sm);
 }
 
 .archive-card__meta span:last-child {
@@ -1204,7 +1116,7 @@ onUnmounted(() => {
   color: #e3dfda;
   font-weight: 700;
   line-height: 1.22;
-  letter-spacing: -0.02em;
+  letter-spacing: 0;
   text-transform: uppercase;
   transition: color 160ms ease;
 }
@@ -1215,57 +1127,29 @@ onUnmounted(() => {
 
 .archive-card p {
   display: -webkit-box;
-  min-height: 5.1em;
   margin: 0;
   overflow: hidden;
-  color: #aba6a0;
-  font-size: 11px;
+  color: var(--archive-muted);
+  font-size: var(--fs-sm);
   line-height: 1.55;
   -webkit-box-orient: vertical;
-  -webkit-line-clamp: 3;
-  line-clamp: 3;
-}
-
-.archive-card__action {
-  margin-top: 16px;
-  padding-top: 10px;
-  border-top: 1px solid #242424;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
 }
 
 .archive-empty {
   display: flex;
-  min-height: 300px;
   align-items: center;
-  justify-content: center;
   flex-direction: column;
-  border-top: 1px solid #292929;
-  border-bottom: 1px solid #292929;
+  gap: var(--sp-4);
+  padding: var(--sp-7) var(--sp-4);
+  border: 1px dashed var(--dash-border-hover);
+  color: var(--archive-muted);
   text-align: center;
 }
 
-.archive-empty h3 {
-  margin: 0;
-  color: #e1ddd8;
-  font-size: 22px;
-  text-transform: uppercase;
-}
-
 .archive-empty p {
-  margin: 10px 0 0;
-  color: var(--archive-muted);
-  font-size: 12px;
-}
-
-.archive-empty button {
-  margin-top: 22px;
-  padding: 9px 12px;
-  border: 1px solid #494541;
-  color: #c2bdb7;
-  background: transparent;
-  font: 9px/1.4 'Courier New', Consolas, monospace;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  cursor: pointer;
+  margin: 0;
 }
 
 .archive-pagination {
@@ -1273,11 +1157,11 @@ onUnmounted(() => {
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
   gap: 24px;
-  margin-top: 64px;
-  padding: 20px 0;
+  margin-top: var(--sp-7);
+  padding: var(--sp-4) 0;
   border-top: 1px solid #292929;
   border-bottom: 1px solid #292929;
-  font-family: 'Courier New', Consolas, monospace;
+  font-family: var(--font-mono);
 }
 
 .archive-pagination button {
@@ -1287,9 +1171,8 @@ onUnmounted(() => {
   border: 0;
   color: var(--archive-muted);
   background: transparent;
-  font: 9px/1.4 inherit;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  font: inherit;
+  font-size: var(--fs-md);
   cursor: pointer;
 }
 
@@ -1309,7 +1192,7 @@ onUnmounted(() => {
 
 .archive-pagination > span {
   color: var(--archive-muted);
-  font-size: 10px;
+  font-size: var(--fs-xs);
   font-variant-numeric: tabular-nums;
 }
 
@@ -1323,7 +1206,7 @@ onUnmounted(() => {
   overflow: hidden;
   color: #d6d2cd;
   background: #000;
-  font-family: 'Courier New', Consolas, monospace;
+  font-family: var(--font-mono);
 }
 
 .archive-loading__scanlines,
@@ -1379,8 +1262,8 @@ onUnmounted(() => {
   overflow: hidden;
   padding: 8px 16px;
   color: var(--archive-red);
-  font-size: 9px;
-  letter-spacing: 0.1em;
+  font-size: var(--fs-xs);
+  letter-spacing: var(--ls-label);
 }
 
 .archive-loading__noise--top {
@@ -1399,9 +1282,9 @@ onUnmounted(() => {
   z-index: 5;
   overflow: hidden;
   color: #77716c;
-  font-size: 10px;
+  font-size: var(--fs-xs);
   font-style: italic;
-  letter-spacing: 0.08em;
+  letter-spacing: var(--ls-label);
   text-align: center;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -1418,10 +1301,12 @@ onUnmounted(() => {
   justify-content: center;
   gap: 12px;
   color: #aaa5a0;
-  font-size: 10px;
-  letter-spacing: 0.3em;
+  font-size: var(--fs-xs);
+  letter-spacing: var(--ls-wide);
   text-align: center;
-  text-shadow: 1px 0 rgb(var(--archive-ink-rgb, 227 38 38) / 0.3), -1px 0 rgba(0, 210, 220, 0.16);
+  text-shadow:
+    1px 0 rgb(var(--archive-ink-rgb, 227 38 38) / 0.3),
+    -1px 0 rgba(0, 210, 220, 0.16);
   animation: archiveSignalPulse 3s ease-in-out infinite;
 }
 
@@ -1438,10 +1323,12 @@ onUnmounted(() => {
   gap: 7px;
   margin: 34px 0 24px;
   color: #e4e0db;
-  font-size: 15px;
+  font-size: var(--fs-lg);
   line-height: 1.55;
   overflow-wrap: anywhere;
-  text-shadow: 1px 0 rgb(var(--archive-ink-rgb, 227 38 38) / 0.16), -1px 0 rgba(0, 210, 220, 0.1);
+  text-shadow:
+    1px 0 rgb(var(--archive-ink-rgb, 227 38 38) / 0.16),
+    -1px 0 rgba(0, 210, 220, 0.1);
 }
 
 .archive-loading__prompt,
@@ -1459,8 +1346,8 @@ onUnmounted(() => {
   gap: 12px;
   margin-bottom: 8px;
   color: #a6a09b;
-  font-size: 9px;
-  letter-spacing: 0.2em;
+  font-size: var(--fs-xs);
+  letter-spacing: var(--ls-wide);
 }
 
 .archive-loading__progress-head span:last-child {
@@ -1491,8 +1378,8 @@ onUnmounted(() => {
   display: grid;
   gap: 7px;
   margin-top: 26px;
-  font-size: 10px;
-  letter-spacing: 0.1em;
+  font-size: var(--fs-xs);
+  letter-spacing: var(--ls-label);
 }
 
 .archive-loading__status > div {
@@ -1513,32 +1400,74 @@ onUnmounted(() => {
 }
 
 @keyframes archiveScanlineScroll {
-  to { transform: translate3d(0, 4px, 0); }
+  to {
+    transform: translate3d(0, 4px, 0);
+  }
 }
 
 @keyframes archiveChromaticRed {
-  0%, 100% { opacity: 0.6; transform: translate(1px, 0); }
-  25% { opacity: 1; transform: translate(3px, -1px); }
-  50% { opacity: 0.3; transform: translate(0, 1px); }
-  75% { opacity: 0.8; transform: translate(2px, 0); }
+  0%,
+  100% {
+    opacity: 0.6;
+    transform: translate(1px, 0);
+  }
+  25% {
+    opacity: 1;
+    transform: translate(3px, -1px);
+  }
+  50% {
+    opacity: 0.3;
+    transform: translate(0, 1px);
+  }
+  75% {
+    opacity: 0.8;
+    transform: translate(2px, 0);
+  }
 }
 
 @keyframes archiveChromaticCyan {
-  0%, 100% { opacity: 0.5; transform: translate(-1px, 0); }
-  25% { opacity: 0.8; transform: translate(-2px, 1px); }
-  50% { opacity: 0.3; transform: translate(0, -1px); }
-  75% { opacity: 0.7; transform: translate(-3px, 0); }
+  0%,
+  100% {
+    opacity: 0.5;
+    transform: translate(-1px, 0);
+  }
+  25% {
+    opacity: 0.8;
+    transform: translate(-2px, 1px);
+  }
+  50% {
+    opacity: 0.3;
+    transform: translate(0, -1px);
+  }
+  75% {
+    opacity: 0.7;
+    transform: translate(-3px, 0);
+  }
 }
 
 @keyframes archiveGlitch {
-  0% { opacity: 1; transform: skewX(-1deg); }
-  50% { opacity: 0.5; transform: skewX(0.5deg); }
-  100% { opacity: 0; transform: none; }
+  0% {
+    opacity: 1;
+    transform: skewX(-1deg);
+  }
+  50% {
+    opacity: 0.5;
+    transform: skewX(0.5deg);
+  }
+  100% {
+    opacity: 0;
+    transform: none;
+  }
 }
 
 @keyframes archiveSignalPulse {
-  0%, 100% { opacity: 0.65; }
-  50% { opacity: 1; }
+  0%,
+  100% {
+    opacity: 0.65;
+  }
+  50% {
+    opacity: 1;
+  }
 }
 
 .archive-loader-enter-active,
@@ -1573,30 +1502,9 @@ onUnmounted(() => {
   .archive-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
-
-  .archive-masthead {
-    grid-template-columns: 1fr;
-  }
-
-  .archive-masthead__meta {
-    width: min(100%, 360px);
-  }
 }
 
 @media (max-width: 760px) {
-  .archive-nav,
-  .archive-shell {
-    width: min(100% - 28px, 1240px);
-  }
-
-  .archive-shell {
-    padding-top: 52px;
-  }
-
-  .archive-masthead {
-    margin-bottom: 48px;
-  }
-
   .archive-feature {
     grid-template-columns: 1fr;
     margin-bottom: 68px;
@@ -1625,18 +1533,11 @@ onUnmounted(() => {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 32px 12px;
   }
-
-
 }
 
 @media (max-width: 440px) {
   .archive-nav__back span {
     display: none;
-  }
-
-  .archive-masthead__meta {
-    min-width: 0;
-    width: 100%;
   }
 
   .archive-grid {

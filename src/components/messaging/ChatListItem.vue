@@ -60,162 +60,152 @@
       @click="onRowClick"
       @contextmenu.prevent="onContextMenu"
     >
-    <!-- Right-click context menu -->
-    <q-menu context-menu @show="selectChatOnMenu">
-      <q-list class="vault-ctx-menu" style="min-width: 200px">
-        <q-item v-if="isUnread" clickable v-close-popup @click="$emit('mark-read', link)">
-          <q-item-section avatar style="min-width: 0">
-            <q-icon name="mdi-check-all" size="14px" />
-          </q-item-section>
-          <q-item-section>Mark as Read</q-item-section>
-        </q-item>
-        <q-item clickable v-close-popup @click="$emit('toggle-mute', link)">
-          <q-item-section avatar style="min-width: 0">
-            <q-icon :name="isChatMuted ? 'mdi-volume-off' : 'mdi-volume-mute'" size="14px" />
-          </q-item-section>
-          <q-item-section>{{ isChatMuted ? 'Unmute Chat' : 'Mute Chat' }}</q-item-section>
-        </q-item>
-        <q-separator />
-        <q-item v-if="showVaultSync" clickable v-close-popup @click="$emit('vault-sync', link)">
-          <q-item-section avatar style="min-width: 0">
-            <q-icon name="mdi-sync" size="14px" />
-          </q-item-section>
-          <q-item-section>Sync Messages</q-item-section>
-        </q-item>
-        <q-item
-          v-if="link.status === 'ESTABLISHED'"
-          clickable
-          v-close-popup
-          @click="$emit('anchor', link)"
-        >
-          <q-item-section avatar style="min-width: 0">
-            <q-icon name="mdi-link-lock" size="14px" />
-          </q-item-section>
-          <q-item-section>Pin</q-item-section>
-        </q-item>
-        <q-item
-          v-if="link.status === 'ANCHORED'"
-          clickable
-          v-close-popup
-          @click="$emit('unanchor', link)"
-        >
-          <q-item-section avatar style="min-width: 0">
-            <q-icon name="mdi-link-variant-off" size="14px" />
-          </q-item-section>
-          <q-item-section>Unpin</q-item-section>
-        </q-item>
-        <q-separator v-if="separatorBeforeActions" />
-        <template v-if="link.status === 'SEVERED'">
-          <q-item clickable v-close-popup @click="$emit('purge', link)">
+      <!-- Right-click context menu -->
+      <q-menu context-menu @show="selectChatOnMenu">
+        <q-list class="vault-ctx-menu" style="min-width: 200px">
+          <q-item v-if="isUnread" clickable v-close-popup @click="$emit('mark-read', link)">
             <q-item-section avatar style="min-width: 0">
-              <q-icon name="mdi-delete" size="14px" class="text-[var(--dash-accent)]" />
+              <q-icon name="mdi-check-all" size="14px" />
             </q-item-section>
-            <q-item-section class="text-[var(--dash-accent)]">Remove</q-item-section>
+            <q-item-section>mark as read</q-item-section>
           </q-item>
-          <q-item clickable v-close-popup @click="$emit('request-relink', link)">
+          <q-item clickable v-close-popup @click="$emit('toggle-mute', link)">
             <q-item-section avatar style="min-width: 0">
-              <q-icon name="mdi-link-plus" size="14px" />
+              <q-icon :name="isChatMuted ? 'mdi-volume-off' : 'mdi-volume-mute'" size="14px" />
             </q-item-section>
-            <q-item-section>Reconnect</q-item-section>
+            <q-item-section>{{ isChatMuted ? 'Unmute Chat' : 'Mute Chat' }}</q-item-section>
           </q-item>
-        </template>
-        <template v-else>
-          <q-item v-if="canSeverLink" clickable v-close-popup @click="$emit('sever', link)">
+          <q-separator />
+          <q-item v-if="showVaultSync" clickable v-close-popup @click="$emit('vault-sync', link)">
             <q-item-section avatar style="min-width: 0">
-              <q-icon name="mdi-link-off" size="14px" />
+              <q-icon name="mdi-sync" size="14px" />
             </q-item-section>
-            <q-item-section>Close</q-item-section>
+            <q-item-section>sync messages</q-item-section>
           </q-item>
           <q-item
-            v-if="canLocalPurgeOpenLink"
+            v-if="link.status === 'ESTABLISHED'"
             clickable
             v-close-popup
-            @click="$emit('purge', link)"
+            @click="$emit('anchor', link)"
           >
             <q-item-section avatar style="min-width: 0">
-              <q-icon name="mdi-delete" size="14px" class="text-[var(--dash-accent)]" />
+              <q-icon name="mdi-link-lock" size="14px" />
             </q-item-section>
-            <q-item-section class="text-[var(--dash-accent)]">Clear History</q-item-section>
+            <q-item-section>pin</q-item-section>
           </q-item>
           <q-item
-            v-if="showDeleteLocal"
+            v-if="link.status === 'ANCHORED'"
             clickable
             v-close-popup
-            @click="$emit('delete-local', link)"
+            @click="$emit('unanchor', link)"
           >
             <q-item-section avatar style="min-width: 0">
-              <q-icon name="mdi-delete-variant" size="14px" />
+              <q-icon name="mdi-link-variant-off" size="14px" />
             </q-item-section>
-            <q-item-section>Delete Local</q-item-section>
+            <q-item-section>unpin</q-item-section>
           </q-item>
-        </template>
-      </q-list>
-    </q-menu>
+          <q-separator v-if="separatorBeforeActions" />
+          <template v-if="link.status === 'SEVERED'">
+            <q-item clickable v-close-popup @click="$emit('purge', link)">
+              <q-item-section avatar style="min-width: 0">
+                <q-icon name="mdi-delete" size="14px" class="text-primary" />
+              </q-item-section>
+              <q-item-section class="text-primary">remove</q-item-section>
+            </q-item>
+            <q-item clickable v-close-popup @click="$emit('request-relink', link)">
+              <q-item-section avatar style="min-width: 0">
+                <q-icon name="mdi-link-plus" size="14px" />
+              </q-item-section>
+              <q-item-section>reconnect</q-item-section>
+            </q-item>
+          </template>
+          <template v-else>
+            <q-item v-if="canSeverLink" clickable v-close-popup @click="$emit('sever', link)">
+              <q-item-section avatar style="min-width: 0">
+                <q-icon name="mdi-link-off" size="14px" />
+              </q-item-section>
+              <q-item-section>close</q-item-section>
+            </q-item>
+            <q-item
+              v-if="canLocalPurgeOpenLink"
+              clickable
+              v-close-popup
+              @click="$emit('purge', link)"
+            >
+              <q-item-section avatar style="min-width: 0">
+                <q-icon name="mdi-delete" size="14px" class="text-primary" />
+              </q-item-section>
+              <q-item-section class="text-primary">clear history</q-item-section>
+            </q-item>
+            <q-item
+              v-if="showDeleteLocal"
+              clickable
+              v-close-popup
+              @click="$emit('delete-local', link)"
+            >
+              <q-item-section avatar style="min-width: 0">
+                <q-icon name="mdi-delete-variant" size="14px" />
+              </q-item-section>
+              <q-item-section>delete local</q-item-section>
+            </q-item>
+          </template>
+        </q-list>
+      </q-menu>
 
-    <q-avatar size="38px" class="vault-chat-avatar">
-      <img
-        v-if="otherUser.profile?.profilePicture"
-        :src="otherUser.profile.profilePicture"
-        :alt="otherUser.username"
-      />
-      <q-icon v-else name="mdi-account" size="18px" color="grey-6" />
-    </q-avatar>
+      <q-avatar size="38px" class="vault-chat-avatar">
+        <img
+          v-if="otherUser.profile?.profilePicture"
+          :src="otherUser.profile.profilePicture"
+          :alt="otherUser.username"
+        />
+        <q-icon v-else name="mdi-account" size="18px" color="grey-6" />
+      </q-avatar>
 
-    <div class="vault-chat-info">
-      <div class="vault-chat-name-row">
-        <span class="vault-chat-display">
-          {{ otherUser.profile?.displayName || otherUser.username }}
-        </span>
-        <q-icon
-          v-if="otherUser.isDonator"
-          name="mdi-crown"
-          size="10px"
-          color="amber"
-        />
-        <q-icon
-          v-if="link.status === 'ANCHORED'"
-          name="mdi-pin"
-          size="10px"
-          class="text-[var(--dash-accent)]"
-        />
-        <q-icon
-          v-if="link.status === 'SEVERED'"
-          name="mdi-link-off"
-          size="10px"
-          class="text-[var(--dash-accent)]"
-        />
-        <q-icon v-if="isCompromised" name="mdi-shield-alert" size="10px" color="orange" />
-        <q-icon
-          v-if="isChatMuted"
-          name="mdi-volume-off"
-          size="10px"
-          class="text-[var(--dash-muted)]"
-        />
+      <div class="vault-chat-info">
+        <div class="vault-chat-name-row">
+          <span class="vault-chat-display">
+            {{ otherUser.profile?.displayName || otherUser.username }}
+          </span>
+          <q-icon v-if="otherUser.isDonator" name="mdi-crown" size="10px" color="amber" />
+          <q-icon
+            v-if="link.status === 'ANCHORED'"
+            name="mdi-pin"
+            size="10px"
+            class="text-primary"
+          />
+          <q-icon
+            v-if="link.status === 'SEVERED'"
+            name="mdi-link-off"
+            size="10px"
+            class="text-primary"
+          />
+          <q-icon v-if="isCompromised" name="mdi-shield-alert" size="10px" color="orange" />
+          <q-icon v-if="isChatMuted" name="mdi-volume-off" size="10px" class="text-dash-muted" />
+        </div>
+        <span class="vault-chat-handle">@{{ otherUser.username }}</span>
       </div>
-      <span class="vault-chat-handle">@{{ otherUser.username }}</span>
-    </div>
 
-    <div class="vault-chat-side">
-      <q-badge
-        v-if="unreadCount > 0"
-        color="primary"
-        rounded
-        class="vault-chat-unread-badge text-center"
-      >
-        {{ unreadCount > 99 ? '99+' : unreadCount }}
-      </q-badge>
-      <template v-if="link.status === 'ESTABLISHED'">
-        <span
-          v-if="!isExpired"
-          :class="['vault-chat-timer', { 'vault-chat-timer--urgent': isUrgent }]"
+      <div class="vault-chat-side">
+        <q-badge
+          v-if="unreadCount > 0"
+          color="primary"
+          rounded
+          class="vault-chat-unread-badge text-center"
         >
-          {{ timeRemaining }}
-        </span>
-        <span v-else class="vault-chat-timer vault-chat-timer--urgent">EXP</span>
-      </template>
-      <span v-else-if="link.status === 'PENDING'" class="vault-chat-pending">PENDING</span>
+          {{ unreadCount > 99 ? '99+' : unreadCount }}
+        </q-badge>
+        <template v-if="link.status === 'ESTABLISHED'">
+          <span
+            v-if="!isExpired"
+            :class="['vault-chat-timer', { 'vault-chat-timer--urgent': isUrgent }]"
+          >
+            {{ timeRemaining }}
+          </span>
+          <span v-else class="vault-chat-timer vault-chat-timer--urgent">exp</span>
+        </template>
+        <span v-else-if="link.status === 'PENDING'" class="vault-chat-pending">pending</span>
+      </div>
     </div>
-  </div>
   </div>
 </template>
 
@@ -504,7 +494,7 @@ function onRowClick(): void {
 }
 
 .vault-chat-item--severed {
-  opacity: 0.5;
+  opacity: 0.75;
 }
 
 .vault-chat-avatar {
@@ -528,8 +518,8 @@ function onRowClick(): void {
 }
 
 .vault-chat-display {
-  font-family: monospace;
-  font-size: 12px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
   font-weight: 600;
   color: #cccccc;
   white-space: nowrap;
@@ -538,8 +528,8 @@ function onRowClick(): void {
 }
 
 .vault-chat-handle {
-  font-family: monospace;
-  font-size: 10px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
   color: rgb(var(--m-textDim-rgb));
   white-space: nowrap;
   overflow: hidden;
@@ -559,15 +549,15 @@ function onRowClick(): void {
   min-width: 18px;
   height: 18px;
   padding: 0 5px;
-  border-radius: 999px;
-  font-size: 10px;
+  border-radius: 0;
+  font-size: var(--fs-xs);
   line-height: 18px;
   font-weight: 700;
 }
 
 .vault-chat-timer {
-  font-family: monospace;
-  font-size: 10px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
   font-variant-numeric: tabular-nums;
   color: rgb(var(--m-textDim-rgb));
 }
@@ -577,10 +567,10 @@ function onRowClick(): void {
 }
 
 .vault-chat-pending {
-  font-family: monospace;
-  font-size: 8px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
   font-weight: 700;
-  letter-spacing: 0.06em;
+  letter-spacing: var(--ls-label);
   padding: 2px 5px;
   color: rgb(var(--m-warning-rgb));
   background: rgba(255, 170, 0, 0.12);
@@ -595,8 +585,8 @@ function onRowClick(): void {
 
 :deep(.vault-ctx-menu .q-item) {
   padding: 8px 12px;
-  font-family: monospace;
-  font-size: 12px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
   color: rgb(var(--m-text-rgb));
   height: auto;
   min-height: 28px;

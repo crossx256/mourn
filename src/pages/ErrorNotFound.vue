@@ -1,23 +1,29 @@
 <template>
-  <div class="fullscreen bg-dark text-white text-center q-pa-md flex flex-center">
-    <div>
-      <div style="font-size: 30vh">404</div>
-
-      <div class="text-h2" style="opacity: 0.4">Oops. Nothing here...</div>
-
-      <q-btn
-        class="q-mt-xl"
-        color="white"
-        text-color="primary"
-        unelevated
-        to="/"
-        label="Go Home"
-        no-caps
-      />
-    </div>
+  <div class="not-found fullscreen">
+    <div class="not-found-code">404</div>
+    <p class="m-prose">nothing here.</p>
+    <router-link class="m-btn" to="/">back to home</router-link>
   </div>
 </template>
 
-<script setup lang="ts">
-//
-</script>
+<style scoped>
+.not-found {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-4);
+  background: var(--dash-bg);
+}
+
+.not-found-code {
+  color: var(--primary);
+  font-size: clamp(72px, 16vw, 144px);
+  font-weight: 600;
+  line-height: 1;
+}
+
+.not-found p {
+  margin: 0;
+}
+</style>

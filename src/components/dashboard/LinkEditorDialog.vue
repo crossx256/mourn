@@ -1,109 +1,81 @@
 <template>
-  <q-dialog
-    :model-value="modelValue"
-    :maximized="$q.screen.lt.md"
-    @update:model-value="(open: boolean) => !open && close()"
-  >
-    <q-card
-      dark
-      class="link-editor"
-      :style="$q.screen.lt.md ? '' : 'width: 470px; max-width: 94vw'"
-    >
-      <q-card-section class="link-editor-head">
-        <div class="dash-section-title m-0">
-          {{ isHeader ? 'edit section heading' : 'edit link' }}
-        </div>
-        <q-btn flat round dense icon="mdi-close" aria-label="close" @click="close" />
-      </q-card-section>
-
-      <q-card-section v-if="draft" class="link-editor-body">
-        <q-input
-          v-model="draft.title"
-          label="title"
-          placeholder="what is this link called?"
-          dense
-          filled
-          square
-          dark
-          :maxlength="LINK_TITLE_MAX"
-          counter
-          @update:model-value="touch"
-        />
-
-        <q-input
-          v-if="!isHeader"
-          v-model="draft.subtitle"
-          label="subtitle"
-          placeholder="optional, one short line"
-          dense
-          filled
-          square
-          dark
-          :maxlength="LINK_SUBTITLE_MAX"
-          counter
-          @update:model-value="touch"
-        />
-
-        <q-input
-          v-if="!isHeader"
-          v-model="draft.url"
-          label="url"
-          placeholder="https://example.com/you"
-          dense
-          filled
-          square
-          dark
-          :error="!!urlError"
-          :error-message="urlError"
-          @update:model-value="touch"
-        />
-
-        <template v-if="!isHeader">
-          <div class="text-xs text-muted">icon</div>
-          <q-tabs
-            v-model="iconTab"
+  <q-dialog :model-value="modelValue" @update:model-value="(open: boolean) => !open && close()">
+    <DialogCard :title="isHeader ? 'edit section heading' : 'edit link'" size="md" @close="close">
+      <template v-if="draft">
+        <div class="m-field">
+          <label class="m-label" for="link-title">title</label>
+          <q-input
+            v-model="draft.title"
+            for="link-title"
             dense
-            no-caps
-            align="justify"
-            class="link-editor-tabs"
-            active-color="primary"
-            indicator-color="primary"
-          >
-            <q-tab name="platform" label="platform" />
-            <q-tab name="icon" label="icon" />
-            <q-tab name="emoji" label="emoji" />
-            <q-tab name="upload" label="upload" />
-          </q-tabs>
-
-          <q-tab-panels v-model="iconTab" animated class="link-editor-panels bg-transparent">
-            <q-tab-panel name="platform" class="link-editor-panel">
+            outlined
+            square
+            :maxlength="LINK_TITLE_MAX"
+            counter
+            @update:model-value="touch"
+          />
+        </div>
+        <template v-if="!isHeader">
+          <div class="m-field">
+            <label class="m-label" for="link-sub">subtitle (optional)</label>
+            <q-input
+              v-model="draft.subtitle"
+              for="link-sub"
+              dense
+              outlined
+              square
+              :maxlength="LINK_SUBTITLE_MAX"
+              counter
+              @update:model-value="touch"
+            />
+          </div>
+          <div class="m-field">
+            <label class="m-label" for="link-url">url</label>
+            <q-input
+              v-model="draft.url"
+              for="link-url"
+              dense
+              outlined
+              square
+              placeholder="https://"
+              :error="!!urlError"
+              :error-message="urlError"
+              @update:model-value="touch"
+            />
+          </div>
+          <div class="m-field">
+            <span class="m-label">icon</span>
+            <q-tabs v-model="iconTab" dense no-caps align="left">
+              <q-tab name="platform" label="platform" />
+              <q-tab name="icon" label="icon" />
+              <q-tab name="emoji" label="emoji" />
+              <q-tab name="upload" label="upload" />
+            </q-tabs>
+            <div v-if="iconTab === 'platform'" class="m-stack">
               <q-input
                 v-model="platformFilter"
                 placeholder="search platforms"
+                aria-label="search platforms"
                 dense
-                filled
+                outlined
                 square
-                dark
                 clearable
-                class="mb-2"
               >
-                <template #prepend><q-icon name="mdi-magnify" /></template>
+                <template #prepend><q-icon name="mdi-magnify" size="18px" /></template>
               </q-input>
-              <div v-if="!filteredPlatformOptions.length" class="text-xs text-muted">
-                no platform matches “{{ platformFilter }}” — pick any icon from the icon tab instead
-              </div>
-              <div class="icon-grid">
+              <p v-if="!filteredPlatformOptions.length" class="m-empty">no match</p>
+              <div class="m-icon-grid m-scroll">
                 <button
                   v-for="option in filteredPlatformOptions"
                   :key="option.value"
+                  :title="option.label"
+                  :aria-label="option.label"
                   type="button"
-                  class="icon-cell"
+                  class="m-icon-cell"
                   :class="{
                     'is-active':
                       draft.icon.kind === 'platform' && draft.icon.value === option.platform,
                   }"
-                  :title="option.label"
-                  :aria-label="option.label"
                   :aria-pressed="
                     draft.icon.kind === 'platform' && draft.icon.value === option.platform
                   "
@@ -112,22 +84,21 @@
                   <q-icon :name="option.value" />
                 </button>
               </div>
-            </q-tab-panel>
-
-            <q-tab-panel name="icon" class="link-editor-panel">
-              <div v-for="group in ICON_LIBRARY" :key="group.id" class="icon-group">
-                <div class="text-xs text-muted">{{ group.label }}</div>
-                <div class="icon-grid">
+            </div>
+            <div v-else-if="iconTab === 'icon'" class="m-stack m-scroll">
+              <div v-for="group in ICON_LIBRARY" :key="group.id" class="m-field">
+                <span class="m-hint">{{ group.label }}</span>
+                <div class="m-icon-grid">
                   <button
                     v-for="option in group.options"
                     :key="`${group.id}-${option.value}`"
+                    :title="option.label"
+                    :aria-label="option.label"
                     type="button"
-                    class="icon-cell"
+                    class="m-icon-cell"
                     :class="{
                       'is-active': draft.icon.kind === 'icon' && draft.icon.value === option.value,
                     }"
-                    :title="option.label"
-                    :aria-label="option.label"
                     :aria-pressed="draft.icon.kind === 'icon' && draft.icon.value === option.value"
                     @click="pickIcon(option.value)"
                   >
@@ -135,167 +106,154 @@
                   </button>
                 </div>
               </div>
-            </q-tab-panel>
-
-            <q-tab-panel name="emoji" class="link-editor-panel">
-              <div class="icon-grid">
-                <button
-                  v-for="emoji in EMOJI_PRESETS"
-                  :key="emoji"
-                  type="button"
-                  class="icon-cell icon-cell-emoji"
-                  :class="{
-                    'is-active': draft.icon.kind === 'emoji' && draft.icon.value === emoji,
-                  }"
-                  :aria-label="`use ${emoji}`"
-                  :aria-pressed="draft.icon.kind === 'emoji' && draft.icon.value === emoji"
-                  @click="pickEmoji(emoji)"
-                >
-                  {{ emoji }}
-                </button>
-              </div>
-            </q-tab-panel>
-
-            <q-tab-panel name="upload" class="link-editor-panel">
-              <div class="flex items-center gap-3">
-                <div class="icon-preview">
-                  <img v-if="draft.icon.kind === 'image'" :src="draft.icon.value" alt="" />
-                  <q-icon v-else name="mdi-image-outline" />
-                </div>
-                <div class="flex-1">
-                  <q-file
-                    v-model="uploadFile"
-                    label="icon image"
-                    accept="image/png,image/jpeg,image/webp,image/gif"
-                    dense
-                    filled
-                    square
-                    dark
-                    :loading="uploading"
-                    @update:model-value="onUpload"
-                  />
-                  <div class="text-xs text-muted mt-1">
-                    png, jpeg, webp or gif · square works best
-                  </div>
-                  <div v-if="uploadError" class="text-xs text-negative mt-1" role="alert">
-                    {{ uploadError }}
-                  </div>
-                </div>
-              </div>
-            </q-tab-panel>
-          </q-tab-panels>
-
-          <div class="flex items-center gap-3">
-            <div class="icon-preview thumb-preview">
-              <img v-if="draft.thumb" :src="draft.thumb" alt="" />
-              <q-icon v-else name="mdi-image-outline" />
             </div>
-            <div class="flex-1 min-w-0">
+            <div v-else-if="iconTab === 'emoji'" class="m-icon-grid m-scroll">
+              <button
+                v-for="emoji in EMOJI_PRESETS"
+                :key="emoji"
+                :aria-label="`use ${emoji}`"
+                type="button"
+                class="m-icon-cell"
+                :class="{ 'is-active': draft.icon.kind === 'emoji' && draft.icon.value === emoji }"
+                :aria-pressed="draft.icon.kind === 'emoji' && draft.icon.value === emoji"
+                @click="pickEmoji(emoji)"
+              >
+                {{ emoji }}
+              </button>
+            </div>
+            <div v-else class="m-media">
+              <div class="m-thumb">
+                <img v-if="draft.icon.kind === 'image'" :src="draft.icon.value" alt="" />
+                <q-icon v-else name="mdi-image-outline" />
+              </div>
               <q-file
-                v-model="thumbFile"
-                label="thumbnail"
+                v-model="uploadFile"
+                label="png, jpeg, webp or gif"
                 accept="image/png,image/jpeg,image/webp,image/gif"
                 dense
-                filled
+                outlined
                 square
-                dark
-                :loading="thumbUploading"
-                @update:model-value="onThumbUpload"
+                :loading="uploading"
+                @update:model-value="onUpload"
               />
-              <div class="text-xs text-muted mt-1 flex items-center gap-2">
-                <span>shown in the card and grid layouts</span>
-                <q-btn
-                  v-if="draft.thumb"
-                  flat
-                  dense
-                  no-caps
-                  size="sm"
-                  label="remove"
-                  @click="clearThumb"
-                />
-              </div>
-              <div v-if="thumbError" class="text-xs text-negative mt-1" role="alert">
-                {{ thumbError }}
-              </div>
             </div>
+            <p v-if="uploadError" class="m-error" role="alert">{{ uploadError }}</p>
           </div>
 
-          <div class="grid grid-cols-2 gap-3">
-            <q-select
-              v-model="draft.style"
-              :options="styleOptions"
-              label="style"
-              dark
-              filled
-              square
-              dense
-              emit-value
-              map-options
-              @update:model-value="touch"
-            />
-            <div class="flex items-center gap-2">
-              <span class="text-xs text-muted">accent</span>
-              <q-input
-                v-model="draft.accent"
-                dark
-                filled
+          <div class="m-field">
+            <span class="m-label">thumbnail (card and grid layouts)</span>
+            <div class="m-media">
+              <div class="m-thumb">
+                <img v-if="draft.thumb" :src="draft.thumb" alt="" />
+                <q-icon v-else name="mdi-image-outline" />
+              </div>
+              <q-file
+                v-model="thumbFile"
+                label="png, jpeg, webp or gif"
+                accept="image/png,image/jpeg,image/webp,image/gif"
+                dense
+                outlined
+                square
+                :loading="thumbUploading"
+                @update:model-value="onThumbUpload"
+              >
+                <template v-if="draft.thumb" #append>
+                  <q-btn
+                    flat
+                    dense
+                    icon="mdi-close"
+                    size="sm"
+                    aria-label="remove thumbnail"
+                    @click.stop.prevent="clearThumb"
+                  />
+                </template>
+              </q-file>
+            </div>
+            <p v-if="thumbError" class="m-error" role="alert">{{ thumbError }}</p>
+          </div>
+
+          <div class="link-editor-pair">
+            <div class="m-field">
+              <label class="m-label" for="link-style">style</label>
+              <q-select
+                v-model="draft.style"
+                for="link-style"
+                :options="styleOptions"
+                outlined
                 square
                 dense
-                class="flex-1"
+                emit-value
+                map-options
+                @update:model-value="touch"
+              />
+            </div>
+            <div class="m-field">
+              <label class="m-label" for="link-accent">accent</label>
+              <q-input
+                v-model="draft.accent"
+                for="link-accent"
+                outlined
+                square
+                dense
                 @update:model-value="touch"
               >
                 <template #prepend>
-                  <div
-                    class="w-4 h-4 rounded-sm"
+                  <span
+                    class="link-editor-swatch"
                     :style="{ background: draft.accent || 'transparent' }"
-                  ></div>
+                  />
                 </template>
                 <template #append>
-                  <q-icon name="mdi-eyedropper" class="cursor-pointer">
-                    <q-popup-proxy><q-color v-model="draft.accent" dark /></q-popup-proxy>
+                  <q-icon name="mdi-eyedropper" size="16px" class="cursor-pointer">
+                    <q-popup-proxy>
+                      <q-color v-model="draft.accent" dark @update:model-value="touch" />
+                    </q-popup-proxy>
                   </q-icon>
                 </template>
               </q-input>
             </div>
           </div>
 
-          <div class="flex flex-wrap gap-4">
-            <q-toggle
-              v-model="draft.featured"
-              label="featured"
-              dense
-              dark
-              @update:model-value="touch"
-            />
-            <q-toggle
-              v-model="draft.visible"
-              label="visible"
-              dense
-              dark
-              @update:model-value="touch"
-            />
+          <div>
+            <div class="m-setting">
+              <div class="m-setting__text">featured</div>
+              <q-toggle
+                v-model="draft.featured"
+                dense
+                aria-label="featured"
+                @update:model-value="touch"
+              />
+            </div>
+            <div class="m-setting">
+              <div class="m-setting__text">visible</div>
+              <q-toggle
+                v-model="draft.visible"
+                dense
+                aria-label="visible"
+                @update:model-value="touch"
+              />
+            </div>
           </div>
         </template>
-      </q-card-section>
+        <p v-if="applyError" class="m-error" role="alert">{{ applyError }}</p>
+      </template>
 
-      <div v-if="applyError" class="text-xs text-negative px-4 pb-2" role="alert">
-        {{ applyError }}
-      </div>
-
-      <q-card-actions class="link-editor-actions">
-        <q-btn flat color="negative" label="delete" no-caps @click="remove" />
-        <div class="flex items-center gap-2">
-          <q-btn flat color="primary" label="cancel" no-caps @click="close" />
-          <q-btn color="primary" label="apply" no-caps :disable="!dirty" @click="apply" />
-        </div>
-      </q-card-actions>
-    </q-card>
+      <template #actions>
+        <button type="button" class="m-btn m-btn--danger link-editor-delete" @click="remove">
+          delete
+        </button>
+        <button type="button" class="m-btn" @click="close">cancel</button>
+        <button type="button" class="m-btn m-btn--primary" :disabled="!dirty" @click="apply">
+          apply
+        </button>
+      </template>
+    </DialogCard>
   </q-dialog>
 </template>
 
 <script setup lang="ts">
+import DialogCard from 'src/components/DialogCard.vue';
 import { computed, ref, watch } from 'vue';
-import { useQuasar } from 'quasar';
 import { useDashboardStore } from 'src/stores/dashboard';
 import { EMOJI_PRESETS, ICON_LIBRARY } from 'src/constants/linkIcons';
 import { LINK_SUBTITLE_MAX, LINK_TITLE_MAX } from 'src/utils/profileLinks';
@@ -318,7 +276,6 @@ const emit = defineEmits<{
   remove: [string];
 }>();
 
-const $q = useQuasar();
 const dashboardStore = useDashboardStore();
 
 const draft = ref<ProfileLink | null>(null);
@@ -509,112 +466,17 @@ function remove() {
 </script>
 
 <style scoped>
-.link-editor-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding-bottom: 0;
-}
-
-.link-editor-body {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  padding-top: 12px;
-}
-
-.link-editor-tabs {
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-}
-
-.link-editor-panels {
-  min-height: 150px;
-}
-
-.link-editor-panel {
-  padding: 8px 0;
-  max-height: 210px;
-  overflow-y: auto;
-}
-
-.icon-group + .icon-group {
-  margin-top: 10px;
-}
-
-.icon-group .text-xs {
-  margin-bottom: 6px;
-}
-
-.icon-grid {
+.link-editor-pair {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(38px, 1fr));
-  gap: 6px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sp-4);
 }
-
-.icon-cell {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  height: 38px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 6px;
-  background: transparent;
-  color: #ddd;
-  cursor: pointer;
-  font-size: 17px;
-  transition:
-    border-color 0.15s ease,
-    color 0.15s ease,
-    background-color 0.15s ease;
+.link-editor-swatch {
+  width: 16px;
+  height: 16px;
+  border: 1px solid var(--dash-border-hover);
 }
-
-.icon-cell:hover {
-  border-color: #f00;
-  color: #fff;
-}
-
-.icon-cell:focus-visible {
-  outline: 2px solid #f00;
-  outline-offset: 1px;
-}
-
-.icon-cell.is-active {
-  border-color: #f00;
-  color: #fff;
-  background: rgba(255, 0, 0, 0.12);
-}
-
-.icon-cell-emoji {
-  font-size: 19px;
-}
-
-.icon-preview {
-  width: 56px;
-  height: 56px;
-  flex: 0 0 auto;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 8px;
-  font-size: 22px;
-}
-
-.icon-preview img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  border-radius: 7px;
-}
-
-.thumb-preview img {
-  object-fit: cover;
-}
-
-.link-editor-actions {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding-top: 0;
+.link-editor-delete {
+  margin-right: auto;
 }
 </style>

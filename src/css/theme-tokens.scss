@@ -17,12 +17,12 @@
   --m-card-rgb: 16 16 16;
   --m-elevated-rgb: 10 10 10;
   --m-hover-rgb: 26 26 26;
-  --m-border-rgb: 26 26 26;
-  --m-borderStrong-rgb: 42 42 42;
+  --m-border-rgb: 38 38 38;
+  --m-borderStrong-rgb: 58 58 58;
   --m-text-rgb: 238 238 238;
-  --m-textMuted-rgb: 136 136 136;
-  --m-textDim-rgb: 102 102 102;
-  --m-textFaint-rgb: 85 85 85;
+  --m-textMuted-rgb: 163 163 163;
+  --m-textDim-rgb: 133 133 133;
+  --m-textFaint-rgb: 117 117 117;
   --m-accent-rgb: 255 0 0;
   --m-accentStrong-rgb: 204 0 0;
   --m-accentAlt-rgb: 248 81 73;
@@ -36,17 +36,17 @@
   --m-arcSurface-rgb: 10 10 10;
   --m-arcCard-rgb: 13 13 13;
   --m-arcText-rgb: 224 224 224;
-  --m-arcMuted-rgb: 119 119 119;
-  --m-arcDim-rgb: 85 85 85;
+  --m-arcMuted-rgb: 163 163 163;
+  --m-arcDim-rgb: 133 133 133;
   --m-arcAccent-rgb: 192 192 192;
   --m-arcEncrypted-rgb: 255 51 51;
   --m-arcRed-rgb: 227 38 38;
-  --m-arcMutedWarm-rgb: 156 151 145;
+  --m-arcMutedWarm-rgb: 168 163 157;
   // Leaderboard ink follows the accent in both the runtime palette and the
   // un-themed default, so the alias never flashes a different red. The default
   // is DEFAULT_THEME.lbRed — tests/theme.tokens.test.ts pins the pair.
   --m-lbRed-rgb: 255 0 0;
-  --m-lbMuted-rgb: 136 136 136;
+  --m-lbMuted-rgb: 163 163 163;
 }
 
 // Lazy Quasar/SFC styles emit legacy :root aliases. An active theme must outrank

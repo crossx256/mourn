@@ -31,8 +31,7 @@ const auth = useAuthStore();
 const myId = computed(() => auth.user?.id ?? '');
 const incoming = computed(() => props.call.callerId !== myId.value);
 const missed = computed(
-  () =>
-    incoming.value && (props.call.state === 'MISSED' || props.call.endReason === 'timeout'),
+  () => incoming.value && (props.call.state === 'MISSED' || props.call.endReason === 'timeout'),
 );
 const icon = computed(() => {
   if (missed.value) return 'mdi-phone-missed';
@@ -59,12 +58,12 @@ const disabled = computed(() => !props.callable || props.disabled === true);
   margin: 6px auto;
   padding: 4px 10px;
   border: 1px solid rgb(var(--m-border-rgb));
-  border-radius: 999px;
+  border-radius: 0;
   background: rgb(var(--m-surface-rgb));
   color: rgb(var(--m-textMuted-rgb));
-  font-family: monospace;
-  font-size: 10px;
-  letter-spacing: 0.04em;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  letter-spacing: var(--ls-tight);
   cursor: pointer;
 }
 .chat-call-row:hover:not(:disabled) {
@@ -82,6 +81,6 @@ const disabled = computed(() => !props.callable || props.disabled === true);
 .chat-call-row__time {
   margin-left: 2px;
   color: rgb(var(--m-textFaint-rgb));
-  font-size: 9px;
+  font-size: var(--fs-xs);
 }
 </style>

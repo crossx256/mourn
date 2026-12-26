@@ -108,7 +108,7 @@ async function openConversation(): Promise<void> {
   z-index: 9500;
   background: #232428;
   border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 12px;
+  border-radius: 0;
   box-shadow:
     0 10px 30px rgba(0, 0, 0, 0.55),
     0 2px 6px rgba(0, 0, 0, 0.4);
@@ -149,7 +149,7 @@ async function openConversation(): Promise<void> {
 }
 
 .arrival-banner__title {
-  font-size: 13px;
+  font-size: var(--fs-md);
   font-weight: 700;
   color: #ffffff;
   line-height: 1.25;
@@ -160,7 +160,7 @@ async function openConversation(): Promise<void> {
 
 .arrival-banner__body {
   margin-top: 2px;
-  font-size: 13px;
+  font-size: var(--fs-md);
   color: rgba(255, 255, 255, 0.72);
   line-height: 1.3;
   /* Discord shows two lines then clips. */

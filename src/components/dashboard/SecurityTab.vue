@@ -1,32 +1,9 @@
 <template>
   <div>
-    <div class="flex justify-between items-start mb-6 gap-4">
-      <div>
-        <div class="dash-back-inline">
-          <q-btn
-            v-if="$q?.screen?.lt?.md"
-            round
-            flat
-            icon="mdi-arrow-left"
-            to="/"
-            color="primary"
-            size="md"
-            dense
-            class="dash-back-btn"
-            aria-label="back to home"
-          />
-          <h1 class="text-xl text-primary m-0 tracking-wide lowercase font-bold leading-none">
-            security
-          </h1>
-        </div>
-        <p class="text-muted text-xs m-0">review registered devices and account sessions</p>
-      </div>
-    </div>
-
     <q-card v-if="loading" flat bordered dark class="dash-card security-state-card">
       <q-card-section class="flex items-center justify-center gap-3 text-muted text-sm">
         <q-spinner color="primary" size="22px" />
-        <span>loading security activity</span>
+        <span>loading…</span>
       </q-card-section>
     </q-card>
 
@@ -77,7 +54,7 @@
       <q-card flat bordered dark class="dash-card mb-5" data-field="security-devices">
         <q-card-section>
           <div class="dash-section-title">
-            registered devices
+            devices
             <span class="sec-count">{{ devices.length }}</span>
             <q-btn
               flat
@@ -91,11 +68,8 @@
               @click="refreshSecurityData"
             />
           </div>
-          <p class="text-muted text-xs mb-3">
-            devices associated with your encrypted messaging identity.
-          </p>
 
-          <div v-if="devices.length === 0" class="security-empty">No devices registered yet</div>
+          <div v-if="devices.length === 0" class="m-empty">no devices yet</div>
 
           <div v-else class="sec-rows">
             <div v-for="device in devices" :key="device.id" class="sec-row">
@@ -139,14 +113,6 @@
             sessions
             <span class="sec-count">{{ liveSessions.length }} active</span>
           </div>
-          <p class="text-muted text-xs mb-3">
-            active sessions only — these are the sessions that can act on your account right now.
-            you can revoke any of them except this one.
-            <template v-if="sessionCounts.hidden > 0">
-              {{ sessionCounts.hidden }} expired or revoked
-              {{ sessionCounts.hidden === 1 ? 'session is' : 'sessions are' }} not shown.
-            </template>
-          </p>
 
           <div v-if="liveSessions.length > 0" class="sec-rows">
             <div
@@ -197,7 +163,7 @@
                   size="sm"
                   color="negative"
                   icon="mdi-logout"
-                  label="revoke"
+                  label="log out"
                   :loading="loggingOutSessionId === session.id"
                   :disable="loggingOutSessionId !== null"
                   @click.stop="logoutSession(session.id)"
@@ -207,71 +173,54 @@
             </div>
           </div>
 
-          <div v-if="otherSessions.length === 0" class="security-empty mt-3">No other sessions</div>
+          <div v-if="otherSessions.length === 0" class="m-empty mt-3">no other sessions</div>
         </q-card-section>
       </q-card>
     </template>
 
     <!-- Details live behind an on-demand popup so the rows stay readable. -->
-    <q-dialog v-model="detailsOpen" transition-show="fade" transition-hide="fade">
-      <q-card class="sec-dialog bg-[#0f0f12] text-white border border-[#2a2a30]">
-        <q-card-section class="pb-2">
-          <div class="text-[10px] uppercase tracking-[0.35em] text-primary/70 mb-2">
-            {{ detailsKind }}
-          </div>
-          <div class="text-base font-semibold leading-tight">{{ detailsTitle }}</div>
-          <div class="sec-tags mt-2">
-            <q-badge
-              v-for="badge in detailsBadges"
-              :key="badge.label"
-              square
-              :color="badge.color"
-              text-color="white"
-            >
-              {{ badge.label }}
-            </q-badge>
-          </div>
-        </q-card-section>
-
-        <q-separator dark />
-
-        <q-card-section class="sec-dialog-fields">
-          <div
-            v-for="field in detailsFields"
-            :key="field.label"
-            :class="{ 'sec-field--wide': field.wide }"
+    <q-dialog v-model="detailsOpen">
+      <DialogCard :title="detailsTitle" size="md" @close="detailsOpen = false">
+        <div v-if="detailsBadges.length" class="sec-tags">
+          <q-badge
+            v-for="badge in detailsBadges"
+            :key="badge.label"
+            square
+            :color="badge.color"
+            text-color="white"
           >
-            <div class="sec-field-label">{{ field.label }}</div>
-            <div class="sec-field-value">{{ field.value }}</div>
-          </div>
-        </q-card-section>
-
-        <div v-if="detailsReasons.length > 0" class="suspicion-reasons mx-4 mb-3">
-          <div class="suspicion-reasons-title">reported reasons</div>
-          <ul>
+            {{ badge.label }}
+          </q-badge>
+        </div>
+        <dl class="m-facts">
+          <template v-for="field in detailsFields" :key="field.label">
+            <dt>{{ field.label.toLowerCase() }}</dt>
+            <dd>{{ field.value }}</dd>
+          </template>
+        </dl>
+        <div v-if="detailsReasons.length > 0" class="m-note">
+          <strong>reported reasons</strong>
+          <ul class="m-list">
             <li v-for="reason in detailsReasons" :key="reason">{{ reason }}</li>
           </ul>
         </div>
-
-        <q-card-actions align="right" class="px-4 pb-3 pt-0 gap-2">
-          <q-btn
-            v-if="detailsSessionId"
-            flat
-            no-caps
-            color="negative"
-            icon="mdi-logout"
-            label="revoke session"
-            :loading="loggingOutSessionId === detailsSessionId"
+        <template v-if="detailsSessionId" #actions>
+          <button
+            type="button"
+            class="m-btn m-btn--primary"
+            :disabled="loggingOutSessionId === detailsSessionId"
             @click="revokeFromDialog"
-          />
-          <q-btn flat no-caps label="close" class="text-white/70" @click="detailsOpen = false" />
-        </q-card-actions>
-      </q-card>
+          >
+            log out this session
+          </button>
+        </template>
+      </DialogCard>
     </q-dialog>
   </div>
 </template>
 
 <script setup lang="ts">
+import DialogCard from 'src/components/DialogCard.vue';
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { useQuasar } from 'quasar';
 import { useAuthStore } from 'src/stores/auth';
@@ -549,13 +498,11 @@ async function logoutSession(id: string): Promise<void> {
     $q.notify({
       type: 'positive',
       message: 'session logged out',
-      position: 'bottom-right',
     });
   } catch {
     $q.notify({
       type: 'negative',
       message: 'failed to log out session',
-      position: 'bottom-right',
     });
   } finally {
     loggingOutSessionId.value = null;
@@ -579,12 +526,6 @@ onBeforeUnmount(() => {
 </script>
 
 <style scoped>
-.dash-back-inline {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-}
-
 .security-state-card {
   min-height: 9rem;
   display: grid;
@@ -594,9 +535,9 @@ onBeforeUnmount(() => {
 .sec-count {
   margin-left: 0.45rem;
   color: var(--dash-muted);
-  font-size: 0.62rem;
+  font-size: var(--fs-sm);
   font-weight: 400;
-  letter-spacing: 0.08em;
+  letter-spacing: var(--ls-label);
 }
 
 .sec-refresh {
@@ -617,7 +558,7 @@ onBeforeUnmount(() => {
   padding: 0.35rem 0.55rem;
   border: 1px solid var(--dash-error);
   background: var(--dash-bg);
-  font-size: 0.65rem;
+  font-size: var(--fs-sm);
   line-height: 1.35;
 }
 
@@ -645,12 +586,13 @@ onBeforeUnmount(() => {
   align-items: center;
   gap: 0.6rem;
   min-width: 0;
-  padding: 0.4rem 0.55rem;
+  min-height: 48px;
+  padding: 0 var(--sp-3);
   cursor: pointer;
 }
 
 .sec-main:hover {
-  background: rgba(255, 255, 255, 0.025);
+  background: var(--dash-card);
 }
 
 .sec-main:focus-visible {
@@ -662,7 +604,7 @@ onBeforeUnmount(() => {
   flex: 0 1 auto;
   min-width: 0;
   color: var(--dash-text);
-  font-size: 0.78rem;
+  font-size: var(--fs-sm);
   font-weight: 700;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -678,7 +620,7 @@ onBeforeUnmount(() => {
 
 .sec-tags :deep(.q-badge) {
   padding: 1px 5px;
-  font-size: 0.58rem;
+  font-size: var(--fs-sm);
   line-height: 1.35;
 }
 
@@ -686,7 +628,7 @@ onBeforeUnmount(() => {
   flex: 0 0 auto;
   margin-left: auto;
   color: var(--dash-muted);
-  font-size: 0.65rem;
+  font-size: var(--fs-sm);
   white-space: nowrap;
 }
 
@@ -704,55 +646,6 @@ onBeforeUnmount(() => {
 }
 
 /* --- Details popup --- */
-.sec-dialog {
-  width: 460px;
-  max-width: 92vw;
-  border-radius: 0;
-}
-
-.sec-dialog-fields {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.7rem 1rem;
-}
-
-.sec-field-label {
-  margin-bottom: 0.15rem;
-  color: var(--dash-muted);
-  font-size: 0.6rem;
-  letter-spacing: 0.08em;
-  text-transform: lowercase;
-}
-
-.sec-field-value {
-  color: var(--dash-text);
-  font-size: 0.72rem;
-  overflow-wrap: anywhere;
-}
-
-.sec-field--wide {
-  grid-column: 1 / -1;
-}
-
-.suspicion-reasons {
-  padding: 0.7rem;
-  color: var(--dash-text);
-  background: var(--dash-bg);
-  border: 1px solid var(--dash-error);
-  border-radius: 0;
-  font-size: 0.72rem;
-}
-
-.suspicion-reasons-title {
-  margin-bottom: 0.35rem;
-  color: var(--dash-error);
-  font-weight: 700;
-}
-
-.suspicion-reasons ul {
-  margin: 0;
-  padding-left: 1.2rem;
-}
 
 .security-empty {
   padding: 0.9rem;
@@ -760,7 +653,7 @@ onBeforeUnmount(() => {
   background: var(--dash-bg);
   border: 1px solid var(--dash-border);
   border-radius: 0;
-  font-size: 0.78rem;
+  font-size: var(--fs-sm);
   text-align: center;
 }
 
@@ -780,14 +673,6 @@ onBeforeUnmount(() => {
 
   .sec-when {
     margin-left: 0;
-  }
-
-  .sec-dialog-fields {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .sec-field--wide {
-    grid-column: auto;
   }
 }
 </style>

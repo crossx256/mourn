@@ -7,7 +7,7 @@
           v-model.trim="query"
           type="search"
           class="calls-search-input"
-          placeholder="Search calls"
+          placeholder="search calls"
           aria-label="Search calls"
         />
       </div>
@@ -32,8 +32,10 @@
     </div>
     <div v-else-if="!visibleGroups.length" class="calls-state">
       <q-icon name="mdi-phone-outline" size="28px" class="calls-empty-icon" />
-      <span class="calls-empty-title">{{ hasAnyHistory ? 'No matching calls' : 'No calls yet' }}</span>
-      <span class="calls-empty-sub">Start a voice call from any conversation.</span>
+      <span class="calls-empty-title">{{
+        hasAnyHistory ? 'No matching calls' : 'No calls yet'
+      }}</span>
+      <span class="calls-empty-sub">start a voice call from any conversation.</span>
     </div>
     <q-scroll-area v-else class="calls-scroll">
       <template v-for="group in visibleGroups" :key="group.key">
@@ -58,7 +60,9 @@
             <span class="calls-meta">
               <q-icon :name="directionIcon(call)" size="13px" />
               {{ historyStatus(call, isIncoming(call)) }}
-              <template v-if="call.answeredAt && call.endedAt"> · {{ callDuration(call) }}</template>
+              <template v-if="call.answeredAt && call.endedAt">
+                · {{ callDuration(call) }}</template
+              >
             </span>
           </span>
           <span class="calls-side">
@@ -76,7 +80,12 @@
         </div>
       </template>
       <div v-if="calls.hasMore" class="calls-more">
-        <button type="button" class="calls-more-btn" :disabled="calls.loading" @click="calls.loadHistory()">
+        <button
+          type="button"
+          class="calls-more-btn"
+          :disabled="calls.loading"
+          @click="calls.loadHistory()"
+        >
           {{ calls.loading ? 'Loading…' : 'Load older calls' }}
         </button>
       </div>
@@ -198,7 +207,7 @@ watch(
   flex-direction: column;
   height: 100%;
   min-height: 0;
-  font-family: monospace;
+  font-family: var(--font-mono);
   color: rgb(var(--m-text-rgb));
 }
 .calls-panel-head {
@@ -225,7 +234,7 @@ watch(
   background: transparent;
   color: rgb(var(--m-text-rgb));
   font: inherit;
-  font-size: 12px;
+  font-size: var(--fs-sm);
 }
 .calls-search-input::placeholder {
   color: rgb(var(--m-textFaint-rgb));
@@ -239,8 +248,8 @@ watch(
   background: transparent;
   color: rgb(var(--m-textMuted-rgb));
   font: inherit;
-  font-size: 10px;
-  letter-spacing: 0.1em;
+  font-size: var(--fs-xs);
+  letter-spacing: var(--ls-label);
   padding: 4px 10px;
   cursor: pointer;
 }
@@ -262,11 +271,11 @@ watch(
   color: rgb(var(--m-textFaint-rgb));
 }
 .calls-empty-title {
-  font-size: 12px;
+  font-size: var(--fs-sm);
   color: rgb(var(--m-text-rgb));
 }
 .calls-empty-sub {
-  font-size: 11px;
+  font-size: var(--fs-xs);
 }
 .calls-scroll {
   flex: 1;
@@ -274,8 +283,8 @@ watch(
 }
 .calls-day-label {
   padding: 10px 12px 4px;
-  font-size: 9px;
-  letter-spacing: 0.14em;
+  font-size: var(--fs-xs);
+  letter-spacing: var(--ls-wide);
   color: rgb(var(--m-textFaint-rgb));
 }
 .calls-row {
@@ -306,8 +315,8 @@ watch(
   border: 1px solid rgb(var(--m-borderStrong-rgb));
   background: rgb(var(--m-card-rgb));
   color: rgb(var(--m-text-rgb));
-  font-size: 11px;
-  letter-spacing: 0.04em;
+  font-size: var(--fs-xs);
+  letter-spacing: var(--ls-tight);
 }
 .calls-avatar img {
   width: 100%;
@@ -322,7 +331,7 @@ watch(
   gap: 2px;
 }
 .calls-name {
-  font-size: 12px;
+  font-size: var(--fs-sm);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -334,7 +343,7 @@ watch(
   display: flex;
   align-items: center;
   gap: 4px;
-  font-size: 10px;
+  font-size: var(--fs-xs);
   color: rgb(var(--m-textMuted-rgb));
   white-space: nowrap;
   overflow: hidden;
@@ -349,7 +358,7 @@ watch(
   gap: 6px;
 }
 .calls-time {
-  font-size: 10px;
+  font-size: var(--fs-xs);
   color: rgb(var(--m-textFaint-rgb));
 }
 .calls-callback {
@@ -378,7 +387,7 @@ watch(
   background: transparent;
   color: rgb(var(--m-textMuted-rgb));
   font: inherit;
-  font-size: 10px;
+  font-size: var(--fs-xs);
   padding: 6px 12px;
   cursor: pointer;
 }

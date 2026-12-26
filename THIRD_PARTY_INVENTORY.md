@@ -32,6 +32,7 @@ Each row’s metadata evidence is `<installed directory>/package.json`. “Notic
 | @capacitor/status-bar | ^8 | 8.0.4 | MIT | `node_modules/@capacitor/status-bar/LICENSE` |
 | @capawesome/capacitor-badge | ^8.0.3 | 8.0.4 | MIT | `node_modules/@capawesome/capacitor-badge/LICENSE` |
 | @fingerprintjs/fingerprintjs | ^5.0.1 | 5.3.0 | MIT | `node_modules/@fingerprintjs/fingerprintjs/LICENSE` |
+| @fontsource/ibm-plex-mono | 6.0.0 | 6.0.0 | OFL-1.1 | `node_modules/@fontsource/ibm-plex-mono/LICENSE` |
 | @fortawesome/fontawesome-free | ^7.2.0 | 7.3.1 | (CC-BY-4.0 AND OFL-1.1 AND MIT) | `node_modules/@fortawesome/fontawesome-free/LICENSE.txt` |
 | @hpke/chacha20poly1305 | 1.7.1 | 1.7.1 | MIT | `node_modules/@hpke/chacha20poly1305/LICENSE` |
 | @hpke/ml-kem | 0.2.1 | 0.2.1 | MIT | `node_modules/@hpke/ml-kem/LICENSE` |
@@ -136,6 +137,7 @@ The SSR manifest also declares its own Express/compression typings. These entrie
 | MDI v7, extras README 7.4.47 | `node_modules/@quasar/extras/mdi-v7/LICENSE` (Pictogrammers Free License summary: icons/fonts Apache-2.0 or respective icon licenses; code MIT) | Enabled; mixed-origin caveat in that notice means individual icon origins may need additional review. |
 | Font Awesome v6, extras README 6.7.2 | `node_modules/@quasar/extras/fontawesome-v6/LICENSE.txt` | Enabled; fonts OFL-1.1, icon artwork CC-BY-4.0, other code MIT. Distinct from standalone v7 below. |
 | Font Awesome Free standalone 7.3.1 | `node_modules/@fortawesome/fontawesome-free/LICENSE.txt` | Fonts OFL-1.1, icons CC-BY-4.0, other code MIT; preserve attribution and brand-trademark notices. Installed does not prove all its assets ship. |
+| IBM Plex Mono, @fontsource/ibm-plex-mono 6.0.0 | `node_modules/@fontsource/ibm-plex-mono/LICENSE` (OFL-1.1) | Interface font, imported by the app stylesheet; © 2017 IBM Corp., Reserved Font Name Plex. Not modified. |
 | OpenDyslexic, pinned upstream commit in provenance | `public/fonts/opendyslexic/OFL.txt`; `public/fonts/opendyslexic/PROVENANCE.md` | Four local WOFF2 files; Abbie Gonzalez; OFL-1.1, Reserved Font Name OpenDyslexic. Not Mourn Team fonts. |
 
 OFL fonts remain under OFL; do not relicense them AGPL. Retain font copyright/license text and observe reserved-name restrictions on modifications. Apache assets require their applicable license/notices and modification records; Font Awesome icon attribution and trademark restrictions remain separate. Versions above are the installed extras README’s claims, not independent reconstruction of each font build.

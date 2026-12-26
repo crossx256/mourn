@@ -105,7 +105,6 @@ describe('messaging decorative accent', () => {
       '.vault-banner--danger',
       '.vault-banner-action--reject',
       '.vault-panel-action--danger',
-      '.vault-modal-btn--danger',
       '.vault-ctx-item--danger',
       '.vault-transfer-err',
       '.vault-expired-title',

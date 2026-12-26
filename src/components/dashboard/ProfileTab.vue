@@ -1,57 +1,35 @@
 <template>
   <div>
-    <!-- Tab Header -->
-    <div class="flex justify-between items-start mb-6 gap-4">
-      <div>
-        <div class="dash-back-inline">
-          <q-btn
-            v-if="$q?.screen?.lt?.md"
-            round
-            flat
-            icon="mdi-arrow-left"
-            to="/"
-            color="primary"
-            size="md"
-            dense
-            class="dash-back-btn"
-            aria-label="back to home"
-          />
-          <h1 class="tab-title leading-none">my profile</h1>
-        </div>
-        <p class="tab-subtitle">customize your basic profile information</p>
-      </div>
-    </div>
-
     <!-- Basic Info Section -->
-    <q-card flat bordered dark class="dash-card mb-4">
-      <q-card-section class="card-section">
-        <div class="section-title">basic info</div>
+    <q-card flat bordered dark class="dash-card mb-5">
+      <q-card-section>
+        <div class="dash-section-title">basic info</div>
 
-        <div class="field-group" data-field="display-name">
-          <label class="field-label">display name</label>
-          <p class="field-hint">this is what people will see on your profile</p>
+        <div class="m-field" data-field="display-name">
+          <span class="m-label">display name</span>
           <q-input
             v-model="displayName"
             :placeholder="dashboardStore.username"
             maxlength="50"
             dark
-            filled
+            outlined
             dense
             square
             class="dashboard-no-label-field"
           />
         </div>
 
-        <div class="field-group mt-4" data-field="bio">
-          <label class="field-label">bio</label>
-          <p class="field-hint">tell people about yourself ({{ bioLength }}/500)</p>
+        <div class="m-field mt-5" data-field="bio">
+          <div class="m-label m-label--value">
+            bio <span>{{ bioLength }}/500</span>
+          </div>
           <q-input
             v-model="bio"
             type="textarea"
             maxlength="500"
             rows="3"
             dark
-            filled
+            outlined
             dense
             square
             autogrow
@@ -61,9 +39,9 @@
     </q-card>
 
     <!-- Profile Picture Section -->
-    <q-card flat bordered dark class="dash-card mb-4" data-field="profile-picture">
-      <q-card-section class="card-section">
-        <div class="section-title">profile picture</div>
+    <q-card flat bordered dark class="dash-card mb-5" data-field="profile-picture">
+      <q-card-section>
+        <div class="dash-section-title">profile picture</div>
 
         <div class="flex gap-4 items-start">
           <q-avatar size="64px" :square="profilePictureShape === 'square'" class="profile-avatar">
@@ -77,12 +55,19 @@
                 v-model="profilePicture"
                 placeholder="https://"
                 dark
-                filled
+                outlined
                 dense
                 square
                 class="flex-1 dashboard-no-label-field"
               />
-              <q-btn flat dense icon="mdi-upload" class="upload-btn" aria-label="Upload profile picture" @click="triggerFileUpload" />
+              <q-btn
+                flat
+                dense
+                icon="mdi-upload"
+                class="upload-btn"
+                aria-label="Upload profile picture"
+                @click="triggerFileUpload"
+              />
               <input
                 ref="fileInput"
                 type="file"
@@ -94,7 +79,7 @@
             </div>
 
             <div class="mt-3 flex items-center gap-3" data-field="profile-picture-shape">
-              <span class="text-xs text-[#555]">shape</span>
+              <span class="m-label">shape</span>
               <q-btn-toggle
                 v-model="profilePictureShape"
                 no-caps
@@ -121,17 +106,16 @@
     />
 
     <!-- Visibility Options Section -->
-    <q-card flat bordered dark class="dash-card mb-4">
-      <q-card-section class="card-section">
-        <div class="section-title">visibility options</div>
+    <q-card flat bordered dark class="dash-card mb-5">
+      <q-card-section>
+        <div class="dash-section-title">visible on your profile</div>
 
         <div class="toggle-grid">
           <label class="toggle-item">
             <input type="checkbox" v-model="showHandle" />
             <div class="toggle-switch"></div>
             <div class="toggle-info">
-              <span class="toggle-label">show @username</span>
-              <span class="toggle-desc">display your handle under display name</span>
+              <span class="toggle-label">@username</span>
             </div>
           </label>
 
@@ -139,8 +123,7 @@
             <input type="checkbox" v-model="showProfilePicture" />
             <div class="toggle-switch"></div>
             <div class="toggle-info">
-              <span class="toggle-label">show profile picture</span>
-              <span class="toggle-desc">display your avatar on the profile</span>
+              <span class="toggle-label">profile picture</span>
             </div>
           </label>
 
@@ -148,8 +131,7 @@
             <input type="checkbox" v-model="showViews" />
             <div class="toggle-switch"></div>
             <div class="toggle-info">
-              <span class="toggle-label">show views</span>
-              <span class="toggle-desc">display profile view count</span>
+              <span class="toggle-label">views</span>
             </div>
           </label>
 
@@ -157,8 +139,7 @@
             <input type="checkbox" v-model="showReputation" />
             <div class="toggle-switch"></div>
             <div class="toggle-info">
-              <span class="toggle-label">show reputation</span>
-              <span class="toggle-desc">display your rep score</span>
+              <span class="toggle-label">reputation</span>
             </div>
           </label>
 
@@ -166,8 +147,7 @@
             <input type="checkbox" v-model="showReferrals" />
             <div class="toggle-switch"></div>
             <div class="toggle-info">
-              <span class="toggle-label">show referrals</span>
-              <span class="toggle-desc">display referral count</span>
+              <span class="toggle-label">referrals</span>
             </div>
           </label>
 
@@ -175,8 +155,7 @@
             <input type="checkbox" v-model="showMemberSince" />
             <div class="toggle-switch"></div>
             <div class="toggle-info">
-              <span class="toggle-label">show join date</span>
-              <span class="toggle-desc">display when you joined</span>
+              <span class="toggle-label">join date</span>
             </div>
           </label>
 
@@ -184,8 +163,7 @@
             <input type="checkbox" v-model="showBadges" />
             <div class="toggle-switch"></div>
             <div class="toggle-info">
-              <span class="toggle-label">show badges</span>
-              <span class="toggle-desc">display achievement badges</span>
+              <span class="toggle-label">badges</span>
             </div>
           </label>
         </div>
@@ -196,7 +174,6 @@
 
 <script setup lang="ts">
 import { computed, ref, defineAsyncComponent } from 'vue';
-import { useQuasar } from 'quasar';
 import { useDashboardStore } from 'src/stores/dashboard';
 
 // Lazy-load the cropper to keep initial bundle size low
@@ -204,7 +181,6 @@ const ProfilePictureCropper = defineAsyncComponent(
   () => import('src/components/dashboard/ProfilePictureCropper.vue'),
 );
 
-const $q = useQuasar();
 const dashboardStore = useDashboardStore();
 
 // // Upload state

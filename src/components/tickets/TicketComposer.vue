@@ -8,13 +8,10 @@
         your {{ submittedTicket.type }} ticket has been submitted. reference
         <span class="ticket-mono">#{{ submittedTicket.reference }}</span>
       </p>
-      <p class="ticket-submitted-note">
-        you'll get an in-app notification when it's resolved, plus an email if one is on file.
-      </p>
+      <p class="ticket-submitted-note">we'll notify you when it's resolved.</p>
       <div class="ticket-submitted-actions">
         <q-btn
           unelevated
-          dense
           label="view my tickets"
           icon="mdi-ticket-account"
           class="ticket-primary-btn"
@@ -24,7 +21,6 @@
         <q-btn
           v-if="!embedded"
           flat
-          dense
           label="close"
           class="ticket-secondary-btn"
           @click="emit('cancel')"
@@ -35,7 +31,7 @@
     <template v-else>
       <!-- 1. ticket type -->
       <section class="ticket-step">
-        <h3 class="ticket-step-title">1 · what do you need?</h3>
+        <h3 class="ticket-step-title">what do you need?</h3>
         <div class="ticket-type-cards">
           <button
             v-for="option in typeCards"
@@ -47,25 +43,20 @@
           >
             <q-icon :name="option.icon" size="22px" />
             <span class="ticket-type-card-label">{{ option.label }}</span>
-            <span class="ticket-type-card-hint">{{ option.hint }}</span>
           </button>
         </div>
       </section>
 
       <!-- 2. report target -->
       <section v-if="type === 'report'" class="ticket-step">
-        <h3 class="ticket-step-title">2 · what are you reporting?</h3>
+        <h3 class="ticket-step-title">what are you reporting?</h3>
 
         <!-- Scope notice: reports are policy enforcement, not personal
              mediation. Keeps expectations honest before the reporter fills the
              form in. -->
         <div class="ticket-scope-notice" role="note">
           <q-icon name="mdi-information-outline" size="15px" />
-          <span>
-            reports are reviewed against the community guidelines. content that you find personally
-            offensive or disagreeable is not, by itself, a violation, and we may be unable to act on
-            it — we can only take action on content that breaches policy.
-          </span>
+          <span> we can only act on content that breaks the community guidelines. </span>
         </div>
 
         <div v-if="lockedTarget" class="ticket-locked-target">
@@ -251,7 +242,7 @@
 
       <!-- 3. category -->
       <section class="ticket-step">
-        <h3 class="ticket-step-title">{{ type === 'report' ? '3' : '2' }} · category</h3>
+        <h3 class="ticket-step-title">category</h3>
         <div class="ticket-categories">
           <button
             v-for="category in availableCategories"
@@ -281,13 +272,13 @@
 
       <!-- 4. description -->
       <section class="ticket-step">
-        <h3 class="ticket-step-title">{{ type === 'report' ? '4' : '3' }} · description</h3>
+        <h3 class="ticket-step-title">description</h3>
         <textarea
           v-model="description"
           class="ticket-native-textarea"
           rows="5"
           :maxlength="TICKET_DESCRIPTION_MAX"
-          placeholder="what happened? include any context the reviewer needs."
+          placeholder="what happened?"
         />
         <div class="ticket-counter" :class="{ 'ticket-counter--bad': descriptionTooShort }">
           {{ description.trim().length }} / {{ TICKET_DESCRIPTION_MAX }} (minimum
@@ -297,7 +288,7 @@
 
       <!-- 5. screenshots -->
       <section class="ticket-step">
-        <h3 class="ticket-step-title">{{ type === 'report' ? '5' : '4' }} · screenshots</h3>
+        <h3 class="ticket-step-title">screenshots</h3>
 
         <div class="ticket-upload-row">
           <label class="ticket-file-btn">
@@ -353,7 +344,6 @@
       <div class="ticket-submit-row">
         <q-btn
           unelevated
-          dense
           icon="mdi-send"
           label="submit ticket"
           class="ticket-primary-btn"
@@ -722,14 +712,21 @@ async function submit() {
   }
 
   const generation = authStore.authOperationGeneration;
-  const submission = { type: type.value, category: selectedCategory.value, customCategory: customCategory.value.trim(), description: description.value.trim() };
+  const submission = {
+    type: type.value,
+    category: selectedCategory.value,
+    customCategory: customCategory.value.trim(),
+    description: description.value.trim(),
+  };
   const files = pendingFiles.value.map((entry) => entry.file);
   const effectiveTargetType = lockedTarget.value?.targetType ?? targetKind.value;
-  const effectiveTargetRef = effectiveTargetType === 'message' ? selectedLinkId.value : (lockedTarget.value?.targetRef ?? targetRef.value);
+  const effectiveTargetRef =
+    effectiveTargetType === 'message'
+      ? selectedLinkId.value
+      : (lockedTarget.value?.targetRef ?? targetRef.value);
   // Defence in depth for the capture rule above: a quoted thread is only attached
   // when it came from the conversation this report names.
-  const captureMatchesTarget =
-    !capturedLinkId.value || capturedLinkId.value === effectiveTargetRef;
+  const captureMatchesTarget = !capturedLinkId.value || capturedLinkId.value === effectiveTargetRef;
   if (effectiveTargetType === 'message' && !captureMatchesTarget) {
     formError.value = 'the selected messages belong to another conversation — pick them again.';
     return;
@@ -810,7 +807,11 @@ watch(
 watch(
   () => props.prefill,
   (prefill) => {
-    if (!prefill) { clearTarget(); messageContent.value = ''; return; }
+    if (!prefill) {
+      clearTarget();
+      messageContent.value = '';
+      return;
+    }
     lockedTarget.value = prefill;
     type.value = 'report';
     targetKind.value = prefill.targetType;
@@ -834,8 +835,8 @@ watch(
 
 <style scoped>
 .ticket-composer {
-  font-family: 'Courier New', monospace;
-  color: var(--dash-text, rgb(var(--m-text-rgb)));
+  font-family: var(--font-mono);
+  color: var(--dash-text);
 }
 
 .ticket-composer--embedded {
@@ -843,15 +844,16 @@ watch(
 }
 
 .ticket-step {
-  margin-bottom: 1.5rem;
+  margin-bottom: var(--sp-5);
 }
 
 .ticket-step-title {
-  margin: 0 0 0.65rem;
-  color: var(--dash-muted, rgb(var(--m-textMuted-rgb)));
-  font-size: 0.72rem;
+  margin: 0 0 var(--sp-2);
+  color: var(--dash-text);
+  font-size: var(--fs-md);
   font-weight: 600;
-  letter-spacing: 0.4px;
+  line-height: 1.5;
+  letter-spacing: 0;
   text-transform: lowercase;
 }
 
@@ -859,58 +861,51 @@ watch(
 .ticket-target-cards {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.6rem;
+  gap: var(--sp-2);
 }
 
 .ticket-type-card {
   display: flex;
-  min-width: 220px;
+  min-width: 180px;
+  min-height: 48px;
   flex: 1;
-  flex-direction: column;
-  gap: 0.25rem;
-  padding: 0.85rem;
-  border: 1px solid var(--dash-border, rgb(var(--m-border-rgb)));
-  border-radius: 0;
-  background: var(--dash-card, rgb(var(--m-card-rgb)));
-  color: var(--dash-text, rgb(var(--m-text-rgb)));
-  font-family: 'Courier New', monospace;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: 0 var(--sp-4);
+  border: 1px solid var(--dash-border);
+  background: var(--dash-panel);
+  color: var(--dash-text);
   text-align: left;
   cursor: pointer;
 }
 
 .ticket-type-card--on {
-  border-color: var(--primary, rgb(var(--m-accent-rgb)));
+  border-color: var(--primary);
   background: rgb(var(--m-accent-rgb) / 0.08);
 }
 
 .ticket-type-card-label {
-  font-size: 0.82rem;
+  font-size: var(--fs-md);
   font-weight: 600;
-}
-
-.ticket-type-card-hint {
-  color: var(--dash-muted, rgb(var(--m-textMuted-rgb)));
-  font-size: 0.68rem;
-  line-height: 1.5;
 }
 
 .ticket-target-card {
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
-  padding: 0.5rem 0.75rem;
-  border: 1px solid var(--dash-border, rgb(var(--m-border-rgb)));
-  border-radius: 0;
-  background: var(--dash-card, rgb(var(--m-card-rgb)));
-  color: var(--dash-text, rgb(var(--m-text-rgb)));
-  font-family: 'Courier New', monospace;
-  font-size: 0.72rem;
+  min-height: var(--ctl-h);
+  padding: 0 var(--sp-3);
+  border: 1px solid var(--dash-border);
+  background: var(--dash-panel);
+  color: var(--dash-text);
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
   cursor: pointer;
 }
 
 .ticket-target-card--on {
-  border-color: var(--primary, rgb(var(--m-accent-rgb)));
-  color: var(--primary, rgb(var(--m-accent-rgb)));
+  border-color: var(--primary);
+  color: var(--primary);
 }
 
 .ticket-target-body {
@@ -925,10 +920,9 @@ watch(
   align-items: center;
   gap: 0.5rem;
   padding: 0.6rem 0.75rem;
-  border: 1px solid var(--primary, rgb(var(--m-accent-rgb)));
-  border-radius: 0;
+  border: 1px solid var(--primary);
   background: rgb(var(--m-accent-rgb) / 0.08);
-  font-size: 0.74rem;
+  font-size: var(--fs-sm);
 }
 
 .ticket-scope-notice {
@@ -937,12 +931,11 @@ watch(
   gap: 0.5rem;
   margin-bottom: 0.9rem;
   padding: 0.6rem 0.75rem;
-  border: 1px solid var(--dash-border, rgb(var(--m-border-rgb)));
-  border-left: 2px solid var(--dash-muted, rgb(var(--m-textMuted-rgb)));
-  border-radius: 0;
-  background: var(--dash-card, rgb(var(--m-card-rgb)));
-  color: var(--dash-muted, rgb(var(--m-textMuted-rgb)));
-  font-size: 0.7rem;
+  border: 1px solid var(--dash-border);
+  border-left: 2px solid var(--dash-muted);
+  background: var(--dash-card);
+  color: var(--dash-muted);
+  font-size: var(--fs-xs);
   line-height: 1.6;
 }
 
@@ -952,8 +945,8 @@ watch(
 }
 
 .ticket-field-label {
-  color: var(--dash-muted, rgb(var(--m-textMuted-rgb)));
-  font-size: 0.68rem;
+  color: var(--dash-muted);
+  font-size: var(--fs-xs);
   text-transform: lowercase;
 }
 
@@ -961,13 +954,13 @@ watch(
 .ticket-native-textarea,
 .ticket-native-select {
   width: 100%;
-  padding: 0.55rem 0.7rem;
-  border: 1px solid var(--dash-border, rgb(var(--m-border-rgb)));
-  border-radius: 0;
-  background: var(--dash-bg, #000000);
-  color: var(--dash-text, rgb(var(--m-text-rgb)));
-  font-family: 'Courier New', monospace;
-  font-size: 0.75rem;
+  min-height: var(--ctl-h);
+  padding: 7px var(--sp-3);
+  border: 1px solid var(--dash-border);
+  background: var(--dash-bg);
+  color: var(--dash-text);
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
 }
 
 /* Native select: the OS widget ignores the dark palette unless the appearance
@@ -988,17 +981,17 @@ watch(
 
 .ticket-native-select:hover,
 .ticket-native-select:focus {
-  border-color: var(--primary, rgb(var(--m-accent-rgb)));
+  border-color: var(--primary);
 }
 
 .ticket-native-select option {
-  background: var(--dash-bg, #000000);
-  color: var(--dash-text, rgb(var(--m-text-rgb)));
+  background: var(--dash-bg);
+  color: var(--dash-text);
 }
 
 .ticket-native-select option:checked {
-  background: var(--dash-card, rgb(var(--m-card-rgb)));
-  color: var(--dash-text, rgb(var(--m-text-rgb)));
+  background: var(--dash-card);
+  color: var(--dash-text);
 }
 
 .ticket-native-textarea {
@@ -1011,19 +1004,18 @@ watch(
   max-height: 190px;
   flex-direction: column;
   overflow-y: auto;
-  border: 1px solid var(--dash-border, rgb(var(--m-border-rgb)));
-  border-radius: 0;
-  background: var(--dash-bg, #000000);
+  border: 1px solid var(--dash-border);
+  background: var(--dash-bg);
 }
 
 .ticket-result {
   padding: 0.45rem 0.7rem;
   border: none;
-  border-bottom: 1px solid var(--dash-border, rgb(var(--m-border-rgb)));
+  border-bottom: 1px solid var(--dash-border);
   background: transparent;
-  color: var(--dash-text, rgb(var(--m-text-rgb)));
-  font-family: 'Courier New', monospace;
-  font-size: 0.72rem;
+  color: var(--dash-text);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
   text-align: left;
   cursor: pointer;
 }
@@ -1035,30 +1027,30 @@ watch(
 .ticket-result:hover,
 .ticket-result--on {
   background: rgb(var(--m-accent-rgb) / 0.1);
-  color: var(--primary, rgb(var(--m-accent-rgb)));
+  color: var(--primary);
 }
 
 .ticket-categories {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.4rem;
+  gap: var(--sp-2);
 }
 
 .ticket-category {
-  padding: 0.35rem 0.6rem;
-  border: 1px solid var(--dash-border, rgb(var(--m-border-rgb)));
-  border-radius: 0;
-  background: var(--dash-card, rgb(var(--m-card-rgb)));
-  color: var(--dash-muted, rgb(var(--m-textMuted-rgb)));
-  font-family: 'Courier New', monospace;
-  font-size: 0.68rem;
+  min-height: var(--ctl-h-sm);
+  padding: 0 var(--sp-3);
+  border: 1px solid var(--dash-border);
+  background: var(--dash-panel);
+  color: var(--dash-muted);
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
   cursor: pointer;
 }
 
 .ticket-category--on {
-  border-color: var(--primary, rgb(var(--m-accent-rgb)));
-  background: var(--primary, rgb(var(--m-accent-rgb)));
-  color: #ffffff;
+  border-color: var(--primary);
+  background: var(--primary);
+  color: rgb(var(--m-onAccent-rgb));
 }
 
 .ticket-other {
@@ -1070,37 +1062,37 @@ watch(
 
 .ticket-counter {
   margin-top: 0.3rem;
-  color: var(--dash-muted, rgb(var(--m-textMuted-rgb)));
-  font-size: 0.66rem;
+  color: var(--dash-muted);
+  font-size: var(--fs-xs);
 }
 
 .ticket-counter--bad {
-  color: var(--primary, rgb(var(--m-accent-rgb)));
+  color: var(--primary);
 }
 
 .ticket-upload-row {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.6rem;
+  gap: var(--sp-2);
 }
 
 .ticket-file-btn {
   display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
-  padding: 0.5rem 0.75rem;
-  border: 1px solid var(--dash-border, rgb(var(--m-border-rgb)));
-  border-radius: 0;
-  background: var(--dash-card, rgb(var(--m-card-rgb)));
-  color: var(--dash-text, rgb(var(--m-text-rgb)));
-  font-size: 0.7rem;
+  gap: var(--sp-2);
+  min-height: var(--ctl-h);
+  padding: 0 var(--sp-3);
+  border: 1px solid var(--dash-border);
+  background: var(--dash-panel);
+  color: var(--dash-text);
+  font-size: var(--fs-sm);
   cursor: pointer;
 }
 
 .ticket-file-btn:hover {
-  border-color: var(--primary, rgb(var(--m-accent-rgb)));
-  color: var(--primary, rgb(var(--m-accent-rgb)));
+  border-color: var(--primary);
+  color: var(--primary);
 }
 
 .ticket-file-input {
@@ -1118,8 +1110,7 @@ watch(
   position: relative;
   width: 96px;
   height: 96px;
-  border: 1px solid var(--dash-border, rgb(var(--m-border-rgb)));
-  border-radius: 0;
+  border: 1px solid var(--dash-border);
   overflow: hidden;
 }
 
@@ -1138,22 +1129,21 @@ watch(
   justify-content: center;
   width: 20px;
   height: 20px;
-  border: 1px solid var(--dash-border, rgb(var(--m-border-rgb)));
-  border-radius: 0;
+  border: 1px solid var(--dash-border);
   background: rgba(0, 0, 0, 0.75);
-  color: var(--primary, rgb(var(--m-accent-rgb)));
+  color: var(--primary);
   cursor: pointer;
 }
 
 .ticket-hint {
-  color: var(--dash-muted, rgb(var(--m-textMuted-rgb)));
-  font-size: 0.68rem;
+  color: var(--dash-muted);
+  font-size: var(--fs-xs);
 }
 
 .ticket-message-tools {
   display: flex;
   align-items: center;
-  gap: 0.6rem;
+  gap: var(--sp-2);
 }
 
 .ticket-error {
@@ -1162,11 +1152,10 @@ watch(
   gap: 0.5rem;
   margin-bottom: 1rem;
   padding: 0.6rem 0.75rem;
-  border: 1px solid var(--primary, rgb(var(--m-accent-rgb)));
-  border-radius: 0;
+  border: 1px solid var(--primary);
   background: rgba(255, 0, 0, 0.12);
-  color: var(--primary, rgb(var(--m-accent-rgb)));
-  font-size: 0.72rem;
+  color: var(--primary);
+  font-size: var(--fs-xs);
 }
 
 .ticket-submit-row {
@@ -1178,30 +1167,32 @@ watch(
 .ticket-primary-btn,
 .ticket-secondary-btn {
   border-radius: 0 !important;
-  font-family: 'Courier New', monospace;
-  font-size: 0.72rem;
+  font-family: var(--font-mono);
+  font-size: var(--fs-md);
+  min-height: var(--ctl-h);
+  padding: 0 var(--sp-4);
   text-transform: lowercase;
 }
 
 .ticket-primary-btn {
-  border: 1px solid var(--primary, rgb(var(--m-accent-rgb))) !important;
-  background: var(--primary, rgb(var(--m-accent-rgb))) !important;
-  color: #ffffff !important;
+  border: 1px solid var(--primary) !important;
+  background: var(--primary) !important;
+  color: rgb(var(--m-onAccent-rgb)) !important;
 }
 
 .ticket-secondary-btn {
-  border: 1px solid var(--dash-border, rgb(var(--m-border-rgb))) !important;
-  background: var(--dash-card, rgb(var(--m-card-rgb))) !important;
-  color: var(--dash-text, rgb(var(--m-text-rgb))) !important;
+  border: 1px solid var(--dash-border) !important;
+  background: var(--dash-card) !important;
+  color: var(--dash-text) !important;
 }
 
 .ticket-secondary-btn:hover {
-  border-color: var(--primary, rgb(var(--m-accent-rgb))) !important;
-  color: var(--primary, rgb(var(--m-accent-rgb))) !important;
+  border-color: var(--primary) !important;
+  color: var(--primary) !important;
 }
 
 .ticket-mono {
-  color: var(--primary, rgb(var(--m-accent-rgb)));
+  color: var(--primary);
 }
 
 .ticket-submitted {
@@ -1214,24 +1205,24 @@ watch(
 }
 
 .ticket-submitted-icon {
-  color: var(--dash-success, #00ff00);
+  color: var(--dash-success);
 }
 
 .ticket-submitted-title {
   margin: 0;
-  font-size: 0.95rem;
+  font-size: var(--fs-lg);
   text-transform: lowercase;
 }
 
 .ticket-submitted-text {
   margin: 0;
-  font-size: 0.78rem;
+  font-size: var(--fs-sm);
 }
 
 .ticket-submitted-note {
   margin: 0;
-  color: var(--dash-muted, rgb(var(--m-textMuted-rgb)));
-  font-size: 0.7rem;
+  color: var(--dash-muted);
+  font-size: var(--fs-xs);
 }
 
 .ticket-submitted-actions {

@@ -1,221 +1,114 @@
 <template>
   <div>
-    <div class="flex justify-between items-start mb-6 gap-4">
-      <div>
-        <div class="dash-back-inline">
-          <q-btn
-            v-if="$q?.screen?.lt?.md"
-            round
-            flat
-            icon="mdi-arrow-left"
-            to="/"
-            color="primary"
-            size="md"
-            dense
-            class="dash-back-btn"
-            aria-label="back to home"
-          />
-          <h1 class="text-xl text-primary m-0 tracking-wide lowercase font-bold leading-none">
-            app
-          </h1>
-        </div>
-        <p class="text-muted text-xs m-0">desktop-only app behavior and native presence</p>
-      </div>
-    </div>
-
-    <q-card flat bordered dark class="dash-card mb-5 app-card" data-field="discord-rpc">
+    <q-card flat bordered dark class="dash-card mb-5" data-field="discord-rpc">
       <q-card-section>
-        <div class="dash-section-title">discord rich presence</div>
-        <p class="text-muted text-xs mb-4">
-          broadcast a quiet status to discord while mourn is open on this device.
-        </p>
-
-        <div class="app-rpc-row">
-          <div class="app-rpc-copy">
-            <div class="app-rpc-label">enable rich presence</div>
-            <div class="app-rpc-desc">
-              shows a minimalist activity such as in the shadows or reading the archives.
-            </div>
+        <div class="dash-section-title">discord</div>
+        <div class="m-setting">
+          <div class="m-setting__text">
+            show mourn in your discord status
+            <small>needs activity privacy on and a visible status in discord</small>
           </div>
-
           <q-toggle
+            dense
+            aria-label="discord rich presence"
             :model-value="appSettingsStore.discordRpcEnabled"
             :disable="applyingDiscordRpc || !isTauri"
-            color="primary"
-            keep-color
             @update:model-value="handleDiscordRpcToggle"
           />
         </div>
-
-        <div class="app-rpc-status-wrap">
-          <div class="app-rpc-status" :class="rpcStatusClass">
-            <span class="app-rpc-status-dot" :class="rpcDotClass"></span>
-            <span>{{ rpcStatusLabel }}</span>
-          </div>
-
-          <q-btn
+        <div class="app-rpc-status" :class="rpcStatusClass">
+          <span class="app-rpc-status-dot" :class="rpcDotClass"></span>
+          <span>{{ rpcStatusLabel }}</span>
+          <button
             v-if="appSettingsStore.discordRpcStatus === 'failed'"
-            flat
-            dense
-            no-caps
-            class="app-rpc-reconnect"
-            :loading="reconnectingDiscordRpc"
+            type="button"
+            class="m-btn m-btn--sm"
+            :disabled="reconnectingDiscordRpc"
             @click="handleReconnectDiscordRpc"
           >
             reconnect
-          </q-btn>
+          </button>
         </div>
-
-        <!-- The stored failure reason was never surfaced, so a broken RPC link
-             looked identical to a missing one ("failed to connect"). Show it. -->
-        <div
+        <!-- Without the reason, a broken RPC link looks the same as a missing one. -->
+        <p
           v-if="
             appSettingsStore.discordRpcStatus === 'failed' && appSettingsStore.discordRpcMessage
           "
-          class="app-rpc-reason"
+          class="m-error"
         >
           {{ appSettingsStore.discordRpcMessage }}
-        </div>
-
-        <div class="mt-4 grid gap-3 text-xs text-muted">
-          <div class="rounded border border-solid border-dash-border bg-dash-bg px-4 py-3">
-            <span class="text-primary font-bold">platforms:</span> windows and linux via discord
-            ipc.
-          </div>
-          <div class="rounded border border-solid border-dash-border bg-dash-bg px-4 py-3">
-            <span class="text-primary font-bold">behavior:</span> if discord is offline, the
-            preference stays saved and the app will try again next launch.
-          </div>
-          <div class="rounded border border-solid border-dash-border bg-dash-bg px-4 py-3">
-            <span class="text-primary font-bold">visibility:</span> connected means ipc is live.
-            discord still requires <span class="font-bold">activity privacy</span> enabled and a
-            non-invisible status to display presence.
-          </div>
-        </div>
+        </p>
       </q-card-section>
     </q-card>
-
-    <q-card flat bordered dark class="dash-card app-card" data-field="hardware-acceleration">
+    <q-card flat bordered dark class="dash-card mb-5" data-field="hardware-acceleration">
       <q-card-section>
-        <div class="dash-section-title">hardware acceleration</div>
-        <p class="text-muted text-xs mb-4">
-          let the operating system and webview use GPU acceleration. changing this restarts mourn.
-        </p>
-
-        <div class="app-rpc-row">
-          <div class="app-rpc-copy">
-            <div class="app-rpc-label">prefer hardware acceleration</div>
-            <div class="app-rpc-desc">
-              recommended. GPU selection is controlled by your OS, driver, and hybrid-graphics
-              policy; this setting cannot force a discrete GPU.
-            </div>
+        <div class="dash-section-title">graphics</div>
+        <div class="m-setting">
+          <div class="m-setting__text">
+            hardware acceleration
+            <small>{{
+              graphicsToggleSupported
+                ? 'restarts mourn. turn off only if the display glitches'
+                : 'not available on macos'
+            }}</small>
           </div>
           <q-toggle
+            dense
+            aria-label="hardware acceleration"
             :model-value="hardwareAccelerationEnabled"
             :disable="!isTauri || !graphicsToggleSupported || applyingGraphicsPreference"
-            color="primary"
-            keep-color
             @update:model-value="handleHardwareAccelerationToggle"
           />
         </div>
-
-        <div v-if="!graphicsToggleSupported" class="mt-4 text-xs text-muted">
-          WKWebView does not provide a supported per-app hardware acceleration toggle on macOS.
-        </div>
-        <div v-else class="mt-4 text-xs text-muted">
-          Disable this only as a compatibility fallback for broken GPU drivers or remote sessions.
-          Software rendering can use substantially more CPU.
-        </div>
       </q-card-section>
     </q-card>
-
-    <q-card flat bordered dark class="dash-card mt-5 app-card" data-field="in-app-message-banner">
+    <q-card flat bordered dark class="dash-card mb-5" data-field="in-app-message-banner">
       <q-card-section>
-        <div class="dash-section-title">in-app message banner</div>
-        <p class="text-muted text-xs mb-4">
-          announce a message that arrives while you are inside the app.
-        </p>
-
-        <div class="app-rpc-row">
-          <div class="app-rpc-copy">
-            <div class="app-rpc-label">show message banners in the app</div>
-            <div class="app-rpc-desc">
-              when a message lands while mourn is open, a banner drops in from the top with the
-              sender and the message. tapping it opens that chat. it disappears on its own when the
-              timer bar runs out — while the app is closed you still get a normal notification.
-            </div>
-          </div>
-
+        <div class="dash-section-title">notifications</div>
+        <div class="m-setting">
+          <div class="m-setting__text">message banners while the app is open</div>
           <q-toggle
+            dense
+            aria-label="message banners"
             :model-value="appSettingsStore.inAppMessageBanner"
-            color="primary"
-            keep-color
             @update:model-value="handleInAppMessageBannerToggle"
           />
         </div>
       </q-card-section>
     </q-card>
-
-    <q-card flat bordered dark class="dash-card mt-5 app-card" data-field="random-system-messages">
+    <q-card flat bordered dark class="dash-card mb-5" data-field="random-system-messages">
       <q-card-section>
-        <div class="dash-section-title">random system messages</div>
-        <p class="text-muted text-xs mb-4">
-          control whether the landing page displays the occasional system quote drop.
-        </p>
-
-        <div class="app-rpc-row">
-          <div class="app-rpc-copy">
-            <div class="app-rpc-label">show random system messages</div>
-            <div class="app-rpc-desc">
-              when disabled, the app stops showing the main-page quote feed until you turn it back
-              on.
-            </div>
-          </div>
-
+        <div class="dash-section-title">home</div>
+        <div class="m-setting">
+          <div class="m-setting__text">random system messages</div>
           <q-toggle
+            dense
+            aria-label="random system messages"
             :model-value="appSettingsStore.randomSystemMessagesEnabled"
-            color="primary"
-            keep-color
             @update:model-value="handleRandomSystemMessagesToggle"
           />
         </div>
       </q-card-section>
     </q-card>
-
-    <q-card flat bordered dark class="dash-card mt-5 app-card" data-field="stay-minimized">
+    <q-card flat bordered dark class="dash-card mb-5" data-field="stay-minimized">
       <q-card-section>
-        <div class="dash-section-title">stay minimized</div>
-        <p class="text-muted text-xs mb-4">
-          keep mourn running in the background when you close the window.
-        </p>
-
-        <div class="app-rpc-row">
-          <div class="app-rpc-copy">
-            <div class="app-rpc-label">close to background</div>
-            <div class="app-rpc-desc">
-              clicking the close button hides mourn to the system tray instead of quitting, so you
-              keep receiving message notifications until you exit from the tray.
-            </div>
+        <div class="dash-section-title">window</div>
+        <div class="m-setting">
+          <div class="m-setting__text">
+            close to tray
+            <small>{{
+              stayMinimizedSupported
+                ? 'keeps running so you still get messages'
+                : 'not available on linux'
+            }}</small>
           </div>
-
           <q-toggle
+            dense
+            aria-label="close to tray"
             :model-value="appSettingsStore.stayMinimized"
             :disable="!isTauri || !stayMinimizedSupported"
-            color="primary"
-            keep-color
             @update:model-value="handleStayMinimizedToggle"
           />
-        </div>
-
-        <div class="mt-4 grid gap-3 text-xs text-muted">
-          <div
-            v-if="!stayMinimizedSupported"
-            class="rounded border border-solid border-dash-border bg-dash-bg px-4 py-3"
-          >
-            <span class="text-primary font-bold">unavailable on linux:</span> closing the window
-            always quits mourn on linux — the close-to-tray path is unreliable there, so this
-            setting is windows-only.
-          </div>
         </div>
       </q-card-section>
     </q-card>
@@ -309,7 +202,6 @@ async function handleHardwareAccelerationToggle(enabled: boolean) {
         ? 'restarting with hardware acceleration preferred'
         : 'restarting with software rendering',
       timeout: 1800,
-      position: 'bottom-right',
     });
     window.setTimeout(async () => {
       try {
@@ -322,15 +214,14 @@ async function handleHardwareAccelerationToggle(enabled: boolean) {
         // change is not live yet. Say so instead of failing silently.
         $q.notify({
           type: 'warning',
-          message: 'graphics preference saved — close and reopen mourn to apply it',
+          message: 'graphics preference saved, close and reopen mourn to apply it',
           timeout: 4000,
-          position: 'bottom-right',
         });
       }
     }, 500);
   } catch (error) {
     applyingGraphicsPreference.value = false;
-    $q.notify({ type: 'negative', message: String(error), position: 'bottom-right' });
+    $q.notify({ type: 'negative', message: String(error) });
   }
 }
 
@@ -350,7 +241,6 @@ async function handleDiscordRpcToggle(enabled: boolean) {
       $q.notify({
         type: 'positive',
         message: enabled ? 'rpc connected' : 'rpc disabled',
-        position: 'bottom-right',
       });
       return;
     }
@@ -359,7 +249,6 @@ async function handleDiscordRpcToggle(enabled: boolean) {
     $q.notify({
       type: 'negative',
       message: result.message || 'failed to connect',
-      position: 'bottom-right',
     });
   } finally {
     applyingDiscordRpc.value = false;
@@ -371,7 +260,6 @@ function handleInAppMessageBannerToggle(enabled: boolean) {
   $q.notify({
     type: enabled ? 'positive' : 'info',
     message: enabled ? 'in-app banners enabled' : 'in-app banners disabled',
-    position: 'bottom-right',
   });
 
   // Preview the real thing when turning it on, so the setting is not a guess.
@@ -392,7 +280,6 @@ function handleRandomSystemMessagesToggle(enabled: boolean) {
   $q.notify({
     type: enabled ? 'positive' : 'info',
     message: enabled ? 'system messages enabled' : 'system messages disabled',
-    position: 'bottom-right',
   });
 }
 
@@ -406,8 +293,8 @@ function handleRandomSystemMessagesToggle(enabled: boolean) {
 //     await playNotificationSound();
 //     $q.notify({
 //       type: 'info',
-//       message: 'notification sound played — can you hear it?',
-//       position: 'bottom-right',
+//       message: 'notification sound played, can you hear it?',
+//,
 //     });
 //   } finally {
 //     testingSound.value = false;
@@ -430,7 +317,6 @@ async function handleStayMinimizedToggle(enabled: boolean) {
     message: enabled
       ? 'closing the window will keep mourn in the tray'
       : 'mourn will close when the window is closed',
-    position: 'bottom-right',
   });
 }
 
@@ -451,7 +337,6 @@ async function handleReconnectDiscordRpc() {
       $q.notify({
         type: 'positive',
         message: 'rpc connected',
-        position: 'bottom-right',
       });
       return;
     }
@@ -460,7 +345,6 @@ async function handleReconnectDiscordRpc() {
     $q.notify({
       type: 'negative',
       message: result.message || 'failed to connect',
-      position: 'bottom-right',
     });
   } finally {
     reconnectingDiscordRpc.value = false;
@@ -469,115 +353,22 @@ async function handleReconnectDiscordRpc() {
 </script>
 
 <style scoped>
-.dash-back-inline {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-}
-
-.app-card {
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.02), rgba(255, 255, 255, 0.01));
-}
-
-.app-rpc-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  padding: 14px 16px;
-  border: 1px solid var(--dash-border);
-  border-radius: 6px;
-  background: rgba(0, 0, 0, 0.28);
-}
-
-.app-rpc-copy {
-  min-width: 0;
-}
-
-.app-rpc-label {
-  color: var(--primary);
-  font-size: 0.78rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: lowercase;
-}
-
-.app-rpc-desc {
-  margin-top: 0.25rem;
-  color: var(--dash-muted);
-  font-size: 0.75rem;
-  line-height: 1.45;
-}
-
-.app-rpc-status-wrap {
-  display: grid;
-  gap: 0.5rem;
-  margin-top: 0.75rem;
-}
-
-.app-rpc-reconnect {
-  justify-self: start;
-  color: var(--primary);
-}
-
-/* Underlying IPC failure reason (e.g. "discord rpc connect failed: …"). */
-.app-rpc-reason {
-  margin-top: 0.5rem;
-  padding: 0.5rem 0.65rem;
-  border: 1px solid var(--primary);
-  border-radius: 0;
-  background: rgba(255, 0, 0, 0.08);
-  color: var(--primary);
-  font-family: 'Courier New', monospace;
-  font-size: 0.68rem;
-  line-height: 1.5;
-  overflow-wrap: anywhere;
-}
-
 .app-rpc-status {
-  display: inline-flex;
+  display: flex;
   align-items: center;
-  gap: 0.55rem;
+  gap: var(--sp-2);
   color: var(--dash-muted);
-  font-size: 0.7rem;
-  letter-spacing: 0.06em;
-  text-transform: lowercase;
+  font-size: var(--fs-sm);
 }
-
 .app-rpc-status-dot {
-  width: 0.5rem;
-  height: 0.5rem;
-  border-radius: 999px;
-  flex: 0 0 auto;
+  width: 8px;
+  height: 8px;
+  background: var(--dash-muted);
 }
-
-.app-rpc-status--connected {
-  color: #4caf50;
-}
-
-.app-rpc-status--failed {
-  color: #ffd54f;
-}
-
-.app-rpc-status--disabled {
-  color: #e53935;
-}
-
 .app-rpc-status-dot--connected {
-  background: #4caf50;
+  background: var(--dash-success);
 }
-
 .app-rpc-status-dot--failed {
-  background: #ffd54f;
-}
-
-.app-rpc-status-dot--disabled {
-  background: #e53935;
-}
-
-@media (max-width: 640px) {
-  .app-rpc-row {
-    align-items: flex-start;
-  }
+  background: var(--dash-warning);
 }
 </style>

@@ -31,6 +31,14 @@ $positive: #21ba45;
 $negative: $danger;
 $info: #31ccec;
 
+// One face and square corners for every Quasar component (see system.scss).
+$typography-font-family: var(--font-mono);
+$generic-border-radius: 0;
+$button-border-radius: 0;
+$button-rounded-border-radius: 0;
+$button-push-border-radius: 0;
+$button-font-size: 13px;
+
 // Expose CSS custom properties so plain CSS files can use them
 :root {
   --bg-primary: #{$bg-primary};
@@ -49,11 +57,11 @@ $info: #31ccec;
   --bg: var(--black);
   --panel: #0d0d0d;
   --card: #101010;
-  --border-legacy: #1a1a1a;
+  --border-legacy: rgb(var(--m-border-rgb));
   --text: var(--white);
   --muted: #b3b3b3;
-  --hella-muted: #736f6f;
-  --hellamuted: #666666;
+  --hella-muted: rgb(var(--m-textDim-rgb));
+  --hellamuted: rgb(var(--m-textDim-rgb));
   --accent-strong: #cc0000;
   --shadow: 0 18px 35px rgba(0, 0, 0, 0.45);
   --radius: 0;
@@ -63,10 +71,10 @@ $info: #31ccec;
   --dash-sidebar: #0a0a0a;
   --dash-panel: #0d0d0d;
   --dash-card: #101010;
-  --dash-border: #1a1a1a;
-  --dash-border-hover: #2a2a2a;
+  --dash-border: rgb(var(--m-border-rgb));
+  --dash-border-hover: rgb(var(--m-borderStrong-rgb));
   --dash-text: #eeeeee;
-  --dash-muted: #888888;
+  --dash-muted: rgb(var(--m-textMuted-rgb));
   --dash-accent: #ff0000;
   --dash-accent-dim: rgba(255, 0, 0, 0.15);
   --dash-success: #00ff00;
@@ -75,8 +83,8 @@ $info: #31ccec;
   /* Modal / surface variables (used by ChangePasswordModal, DeleteAccountModal) */
   --dash-surface: #0d0d0d;
   --dash-text-primary: #eeeeee;
-  --dash-text-secondary: #888888;
-  --dash-text-muted: #666666;
+  --dash-text-secondary: rgb(var(--m-textMuted-rgb));
+  --dash-text-muted: rgb(var(--m-textDim-rgb));
   --dash-error: #ff0000;
   --dash-accent-rgb: 255, 0, 0;
   --dash-hover: #1a1a1a;

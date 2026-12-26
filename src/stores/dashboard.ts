@@ -436,7 +436,8 @@ export const useDashboardStore = defineStore('dashboard', {
 
     // Revert changes
     revertChanges() {
-      this.profile = { ...this.originalProfile };
+      // Deep copy: nested fields (links, icons, badges) are edited in place.
+      this.profile = JSON.parse(JSON.stringify(this.originalProfile)) as ExtendedProfile;
       this.hasUnsavedChanges = false;
     },
 

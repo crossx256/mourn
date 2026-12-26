@@ -67,7 +67,7 @@ const activeAnnouncements = computed(() =>
   border: none;
   position: relative;
   overflow: hidden;
-  font-family: 'Courier New', 'Consolas', monospace;
+  font-family: var(--font-mono);
 }
 
 /* Scanlines */
@@ -140,8 +140,8 @@ const activeAnnouncements = computed(() =>
 
 /* Header */
 .notice-header {
-  font-size: 11px;
-  letter-spacing: 0.4em;
+  font-size: var(--fs-xs);
+  letter-spacing: var(--ls-wide);
   text-transform: uppercase;
   color: var(--primary);
   margin-bottom: 4px;
@@ -162,7 +162,7 @@ const activeAnnouncements = computed(() =>
 
 .notice-header-cursor {
   color: var(--primary);
-  font-size: 10px;
+  font-size: var(--fs-xs);
   margin-left: 6px;
   animation: noticeCursorBlink 0.8s step-end infinite;
 }
@@ -210,7 +210,12 @@ const activeAnnouncements = computed(() =>
   left: -100%;
   width: 40%;
   height: 100%;
-  background: linear-gradient(90deg, transparent, rgb(var(--m-accent-rgb, 255 0 0) / 0.6), transparent);
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgb(var(--m-accent-rgb, 255 0 0) / 0.6),
+    transparent
+  );
   animation: noticeDividerSweep 4s ease-in-out infinite;
 }
 
@@ -230,9 +235,9 @@ const activeAnnouncements = computed(() =>
 
 /* Timestamp */
 .notice-timestamp {
-  font-size: 9px;
-  letter-spacing: 0.15em;
-  color: #555;
+  font-size: var(--fs-xs);
+  letter-spacing: var(--ls-wide);
+  color: rgb(var(--m-textDim-rgb));
   text-transform: uppercase;
   margin-bottom: 6px;
 }
@@ -246,9 +251,9 @@ const activeAnnouncements = computed(() =>
 /* Title */
 .notice-title {
   color: var(--dash-text, #eee);
-  font-size: 12px;
+  font-size: var(--fs-sm);
   font-weight: 600;
-  letter-spacing: 0.12em;
+  letter-spacing: var(--ls-label);
   text-transform: uppercase;
   margin-bottom: 4px;
   word-wrap: break-word;
@@ -258,9 +263,9 @@ const activeAnnouncements = computed(() =>
 /* Body */
 .notice-body {
   color: var(--dash-text, #eee);
-  font-size: 13px;
+  font-size: var(--fs-md);
   line-height: 1.6;
-  letter-spacing: 0.02em;
+  letter-spacing: var(--ls-tight);
   word-wrap: break-word;
   overflow-wrap: break-word;
   white-space: pre-wrap;
@@ -278,9 +283,9 @@ const activeAnnouncements = computed(() =>
 
 /* Empty state */
 .notice-empty {
-  color: #444;
-  font-size: 11px;
-  letter-spacing: 0.1em;
+  color: rgb(var(--m-textDim-rgb));
+  font-size: var(--fs-xs);
+  letter-spacing: var(--ls-label);
   animation: noticeEmptyPulse 2s ease-in-out infinite;
 }
 

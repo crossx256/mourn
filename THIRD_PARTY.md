@@ -9,6 +9,7 @@ supplies the required notices/permission evidence.
 | JavaScript dependency graph (`bun.lock`) | Exact resolved versions, SPDX licenses, notices and required license texts; include transitive/bundled runtime assets |
 | Rust dependencies (`src-tauri/Cargo.lock`) | Per-crate licenses/notices and any native-library obligations |
 | Quasar extras fonts/icons | Notices for the exact bundled Roboto, Material Icons/Symbols, MDI and Font Awesome versions |
+| `@fontsource/ibm-plex-mono` | SIL OFL 1.1; ship the license text with the font, keep the reserved name rule |
 | `@fortawesome/fontawesome-free` | Distinguish font, icon and code licenses; preserve their relevant notices |
 | `public/`, `src/assets/`, Tauri icons | Original source, author/owner, applicable license, modification record and distribution permission for every custom image, audio, font and icon |
 | Remote media/fonts/GIFs | Provider terms, API-key distribution terms, privacy disclosure and whether assets are redistributed or only requested at runtime |

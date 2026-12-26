@@ -58,7 +58,7 @@ defineEmits<{
   gap: 2px;
   padding: 2px 4px;
   border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 4px;
+  border-radius: 0;
   background: #0c0c0c;
 }
 .vault-reaction-bar-btn {
@@ -68,9 +68,9 @@ defineEmits<{
   align-items: center;
   justify-content: center;
   border: 0;
-  border-radius: 4px;
+  border-radius: 0;
   background: none;
-  font-size: 14px;
+  font-size: var(--fs-lg);
   cursor: pointer;
   transition: background 0.1s;
 }

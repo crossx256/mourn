@@ -1,30 +1,17 @@
 <template>
   <q-card flat bordered dark class="dash-card mb-5" data-field="watcher-logs">
     <q-card-section>
-      <div class="flex items-center justify-between mb-4">
-        <div>
-          <div class="dash-section-title">security log</div>
-          <p class="text-xs text-muted m-0">
-            <template v-if="watcherStore.watcherLevel === 3">
-              cloud-synced &middot; max 50 entries
-            </template>
-            <template v-else-if="watcherStore.watcherLevel === 2">
-              local device storage &middot; max {{ watcherStore.maxLocalEntries }} entries
-            </template>
-            <template v-else> watcher disabled &middot; no logs stored </template>
-          </p>
-        </div>
-        <q-btn
+      <div class="dash-section-title dash-section-title--bar">
+        <span>security log</span>
+        <button
           v-if="watcherStore.watcherLevel >= 2"
-          unelevated
-          class="bg-dash-card text-dash-text border border-solid border-dash-border"
-          icon="mdi-refresh"
-          label="refresh"
-          dense
-          size="sm"
-          :loading="watcherStore.logsLoading"
+          type="button"
+          class="m-btn m-btn--sm"
+          :disabled="watcherStore.logsLoading"
           @click="refresh"
-        />
+        >
+          refresh
+        </button>
       </div>
 
       <!-- Terminal-style log viewer -->
@@ -34,13 +21,11 @@
           v-if="watcherStore.logsLoading && watcherStore.logs.length === 0"
           class="p-4 text-muted"
         >
-          intercepting signals...
+          loading…
         </div>
 
         <!-- Empty -->
-        <div v-else-if="watcherStore.logs.length === 0" class="p-4 text-muted">
-          no events recorded.
-        </div>
+        <div v-else-if="watcherStore.logs.length === 0" class="p-4 text-muted">no events yet</div>
 
         <!-- Entries -->
         <div v-else class="p-2">
@@ -70,10 +55,7 @@
       </div>
 
       <!-- Level 1 message -->
-      <div v-else class="p-6 text-center text-muted text-sm">
-        <q-icon name="mdi-shield-off-outline" size="32px" class="text-hellamuted mb-2" />
-        <p class="m-0">watcher is disabled. select a protection level above to start logging.</p>
-      </div>
+      <p v-else class="m-empty">the log is off</p>
     </q-card-section>
   </q-card>
 </template>
@@ -129,30 +111,30 @@ function metaSnippet(metadata?: Record<string, unknown> | null) {
 
 <style scoped>
 .watcher-terminal {
-  background: #050505;
+  background: rgb(var(--m-bg-rgb));
   border: 1px solid var(--dash-border);
-  font-family: 'Courier New', ui-monospace, monospace;
-  font-size: 12px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
   overflow-y: auto;
-  height: 420px;
+  max-height: 420px;
   scrollbar-width: thin;
-  scrollbar-color: #1a1a1a #050505;
+  scrollbar-color: var(--dash-border-hover) rgb(var(--m-bg-rgb));
 }
 
 .watcher-row {
   display: flex;
   align-items: flex-start;
   gap: 12px;
-  padding: 3px 0;
-  border-bottom: 1px solid #0a0a0a;
+  padding: var(--sp-2) 0;
+  border-bottom: 1px solid var(--dash-border);
   transition: background 0.1s;
 }
 .watcher-row:hover {
-  background: #0a0a0a;
+  background: var(--dash-card);
 }
 
 .watcher-ts {
-  color: #444;
+  color: var(--dash-muted);
   flex-shrink: 0;
   width: 140px;
 }
@@ -162,7 +144,6 @@ function metaSnippet(metadata?: Record<string, unknown> | null) {
   width: 8px;
   height: 8px;
   margin-top: 5px;
-  border-radius: 50%;
 }
 
 .watcher-event {
@@ -171,13 +152,13 @@ function metaSnippet(metadata?: Record<string, unknown> | null) {
 }
 
 .watcher-ip {
-  color: #555;
+  color: var(--dash-muted);
   flex-shrink: 0;
   width: 120px;
 }
 
 .watcher-meta {
-  color: #333;
+  color: var(--dash-muted);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;

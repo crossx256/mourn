@@ -1,72 +1,41 @@
 <template>
   <q-dialog v-model="dialogOpen" persistent>
-    <q-card dark class="bg-black text-white cropper-dialog" style="width: 460px; max-width: 95vw">
-      <q-card-section class="flex justify-between items-center pb-2">
-        <span class="text-primary text-sm font-bold font-mono lowercase tracking-wide">
-          crop profile picture
-        </span>
-        <q-btn round flat dense icon="mdi-close" color="grey" size="sm" @click="cancel" />
-      </q-card-section>
-
-      <q-card-section class="flex flex-col items-center gap-4 py-2">
-        <!-- Cropper -->
-        <div class="cropper-wrap w-full" style="height: 320px">
-          <Cropper
-            v-if="imageSrc"
-            ref="cropperRef"
-            :src="imageSrc"
-            :stencil-component="CircleStencil"
-            :stencil-props="{ aspectRatio: 1 }"
-            :canvas="{ maxWidth: 512, maxHeight: 512 }"
-            class="w-full h-full"
-            image-restriction="stencil"
-            background-class="bg-black"
-          />
-        </div>
-
-        <!-- Preview -->
-        <div class="flex items-center gap-3">
-          <span class="text-xs text-muted">preview</span>
-          <div
-            class="w-12 h-12 rounded-full overflow-hidden border border-solid border-dash-border bg-dash-panel"
-          >
-            <img
-              v-if="previewUrl"
-              :src="previewUrl"
-              class="w-full h-full object-cover"
-              alt="preview"
-            />
-          </div>
-          <div
-            class="w-16 h-16 rounded-full overflow-hidden border border-solid border-dash-border bg-dash-panel"
-          >
-            <img
-              v-if="previewUrl"
-              :src="previewUrl"
-              class="w-full h-full object-cover"
-              alt="preview"
-            />
-          </div>
-        </div>
-      </q-card-section>
-
-      <q-card-actions align="right" class="bg-dash-panel px-4 py-3">
-        <q-btn flat no-caps label="cancel" color="grey" class="text-xs" @click="cancel" />
-        <q-btn
-          flat
-          no-caps
-          label="crop & upload"
-          color="primary"
-          class="text-xs font-bold"
-          :loading="uploading"
-          @click="cropAndUpload"
+    <DialogCard title="crop picture" size="md" @close="cancel">
+      <div class="cropper-wrap">
+        <Cropper
+          v-if="imageSrc"
+          ref="cropperRef"
+          :src="imageSrc"
+          :stencil-component="CircleStencil"
+          :stencil-props="{ aspectRatio: 1 }"
+          :canvas="{ maxWidth: 512, maxHeight: 512 }"
+          class="cropper-area"
+          image-restriction="stencil"
+          @change="schedulePreview"
         />
-      </q-card-actions>
-    </q-card>
+      </div>
+      <div class="cropper-preview">
+        <span class="m-hint">preview</span>
+        <img v-if="previewUrl" :src="previewUrl" width="48" height="48" alt="" />
+        <img v-if="previewUrl" :src="previewUrl" width="64" height="64" alt="" />
+      </div>
+      <template #actions>
+        <button type="button" class="m-btn" @click="cancel">cancel</button>
+        <button
+          type="button"
+          class="m-btn m-btn--primary"
+          :disabled="uploading"
+          @click="cropAndUpload"
+        >
+          {{ uploading ? 'uploading…' : 'crop and upload' }}
+        </button>
+      </template>
+    </DialogCard>
   </q-dialog>
 </template>
 
 <script setup lang="ts">
+import DialogCard from 'src/components/DialogCard.vue';
 import { ref, watch, shallowRef } from 'vue';
 import { Cropper, CircleStencil } from 'vue-advanced-cropper';
 import 'vue-advanced-cropper/dist/style.css';
@@ -196,14 +165,24 @@ function cancel() {
 </script>
 
 <style scoped>
-.cropper-dialog {
-  border: 1px solid #1a1a1a;
-}
-
 .cropper-wrap {
-  border-radius: 4px;
+  height: 320px;
   overflow: hidden;
-  background: #0a0a0a;
+  background: rgb(var(--m-bg-rgb));
+}
+.cropper-area {
+  width: 100%;
+  height: 100%;
+}
+.cropper-preview {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  min-height: 64px;
+}
+.cropper-preview img {
+  border: 1px solid var(--dash-border);
+  border-radius: 50%;
 }
 
 /* Override cropper internals for dark theme */

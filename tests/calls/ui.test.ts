@@ -25,6 +25,7 @@ function component(file: string): Vue.Component {
     if (id === 'src/stores/links') return { useLinksStore: () => ({ links: activeChains, activeChains }) };
     if (id === 'src/stores/vault') return { useVaultStore: () => ({ setActiveLink }) };
     if (id === 'src/components/calls/presentation') return presentation;
+    if (id === 'src/components/PageHeader.vue') return { default: Vue.defineComponent({ setup: (_, { slots }) => () => slots.default?.() }) };
     if (id.startsWith('src/components/calls/')) return { default: component(id.slice(4)) };
     throw new Error(`Unexpected import ${id}`);
   }, exports);
@@ -138,18 +139,19 @@ describe('call UI regressions', () => {
   it('shows history failure and retry without a misleading empty history', () => {
     setup({ error: 'Could not load call history.' });
     const root = mount('pages/CallsPage.vue');
-    expect(text(root)).not.toContain('No recent calls.');
+    expect(text(root)).not.toContain('no calls yet');
     expect(find(root, n => n.props['aria-label'] === 'Retry loading call history')).toHaveLength(1);
   });
   it('requires confirmation and blocks duplicate history mutations until settled', async () => {
     let finish!: () => void;
     setup({ history: [{ id: 'one', linkId: 'former', callerId: 'me', state: 'MISSED', createdAt: new Date().toISOString() }], clearHistory: vi.fn(() => new Promise<void>(resolve => { finish = resolve; })) });
     const root = mount('pages/CallsPage.vue');
-    const button = find(root, n => n.props.label === 'Clear log')[0]!;
+    const clearLog = () => find(root, n => n.type === 'button' && text(n).includes('clear log'))[0]!;
+    const button = clearLog();
     button.props.onClick(); expect(calls.clearHistory).not.toHaveBeenCalled();
     confirmed!(); await Vue.nextTick();
     expect(calls.clearHistory).toHaveBeenCalledTimes(1);
-    expect(find(root, n => n.props.label === 'Clear log')[0]?.props.disable).toBe(true);
+    expect(clearLog().props.disabled).toBe(true);
     finish(); await Vue.nextTick();
   });
   it('renders inline chat call rows with direction, duration and a redial action', async () => {
