@@ -23,7 +23,7 @@
           <div class="flex-1">
             <div class="m-label mb-2">background image</div>
             <q-input
-              v-model="backgroundImage"
+              v-model="backgroundImageLink"
               placeholder="https://"
               dark
               outlined
@@ -36,7 +36,7 @@
                   v-if="backgroundImage"
                   name="mdi-close"
                   class="cursor-pointer q-mr-xs text-dash-muted hover:text-white"
-                  @click="backgroundImage = ''"
+                  @click="clearBackgroundImage"
                 />
 
                 <q-icon
@@ -51,12 +51,15 @@
           </div>
         </div>
         <div v-if="bgImageStatus" class="text-xs text-muted mb-4">{{ bgImageStatus }}</div>
+        <div v-else-if="dashboardStore.isPictureStaged('backgroundImage')" class="text-xs text-muted mb-4">
+          preview only. it uploads when you save changes
+        </div>
 
         <div class="flex gap-2 mb-4" data-field="background-gif">
           <div class="flex-1">
             <div class="m-label mb-2">animated background</div>
             <q-input
-              v-model="backgroundGif"
+              v-model="backgroundGifLink"
               placeholder="gif, mp4 or webm url"
               dark
               outlined
@@ -69,7 +72,7 @@
                   v-if="backgroundGif"
                   name="mdi-close"
                   class="cursor-pointer q-mr-xs text-dash-muted hover:text-white"
-                  @click="backgroundGif = ''"
+                  @click="clearBackgroundGif"
                 />
 
                 <q-icon
@@ -84,6 +87,9 @@
           </div>
         </div>
         <div v-if="bgGifStatus" class="text-xs text-muted mb-4">{{ bgGifStatus }}</div>
+        <div v-else-if="dashboardStore.isPictureStaged('backgroundGif')" class="text-xs text-muted mb-4">
+          preview only. it uploads when you save changes
+        </div>
 
         <div class="grid grid-cols-2 gap-4 mb-4">
           <div data-field="background-opacity">
@@ -513,7 +519,7 @@
     <q-file
       ref="gifPicker"
       v-model="bgGifFile"
-      accept="image/gif,video/mp4,video/webm"
+      accept="image/gif,image/webp"
       class="hidden"
       @update:model-value="handleBackgroundGifUpload"
     />
@@ -572,6 +578,33 @@ const backgroundGif = computed({
   get: () => dashboardStore.profile.backgroundGif || '',
   set: (value) => dashboardStore.updateField('backgroundGif', value || null),
 });
+
+// The link boxes stay empty while a chosen file is only a local preview.
+const backgroundImageLink = computed({
+  get: () => (dashboardStore.isPictureStaged('backgroundImage') ? '' : backgroundImage.value),
+  set: (value) => (backgroundImage.value = value),
+});
+
+const backgroundGifLink = computed({
+  get: () => (dashboardStore.isPictureStaged('backgroundGif') ? '' : backgroundGif.value),
+  set: (value) => (backgroundGif.value = value),
+});
+
+function clearBackgroundImage() {
+  if (dashboardStore.isPictureStaged('backgroundImage')) {
+    dashboardStore.discardStagedPicture('backgroundImage');
+  } else {
+    backgroundImage.value = '';
+  }
+}
+
+function clearBackgroundGif() {
+  if (dashboardStore.isPictureStaged('backgroundGif')) {
+    dashboardStore.discardStagedPicture('backgroundGif');
+  } else {
+    backgroundGif.value = '';
+  }
+}
 
 const backgroundOpacity = computed({
   get: () => dashboardStore.profile.backgroundOpacity,
@@ -781,35 +814,19 @@ function removeUploadedFont() {
 }
 
 // File upload handlers
-async function handleBackgroundImageUpload(file: File | null) {
+function handleBackgroundImageUpload(file: File | null) {
   if (!file) return;
-  bgImageStatus.value = 'Uploading...';
-  const url = await dashboardStore.uploadFile(file, 'backgroundImage');
-  if (url) {
-    backgroundImage.value = url;
-    bgImageStatus.value = 'Upload complete!';
-  } else {
-    bgImageStatus.value = dashboardStore.error || 'Upload failed';
-  }
+  bgImageStatus.value = dashboardStore.stagePicture(file, 'backgroundImage')
+    ? ''
+    : dashboardStore.error || 'This file cannot be used';
   bgImageFile.value = null;
-  setTimeout(() => {
-    bgImageStatus.value = '';
-  }, 3000);
 }
 
-async function handleBackgroundGifUpload(file: File | null) {
+function handleBackgroundGifUpload(file: File | null) {
   if (!file) return;
-  bgGifStatus.value = 'Uploading...';
-  const url = await dashboardStore.uploadFile(file, 'backgroundGif');
-  if (url) {
-    backgroundGif.value = url;
-    bgGifStatus.value = 'Upload complete!';
-  } else {
-    bgGifStatus.value = dashboardStore.error || 'Upload failed';
-  }
+  bgGifStatus.value = dashboardStore.stagePicture(file, 'backgroundGif')
+    ? ''
+    : dashboardStore.error || 'This file cannot be used';
   bgGifFile.value = null;
-  setTimeout(() => {
-    bgGifStatus.value = '';
-  }, 3000);
 }
 </script>
