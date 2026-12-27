@@ -2,7 +2,7 @@
   "schema": 3,
   "lockfile_encoding": "utf-8-lf",
   "bun_lock_sha256": "ff4bb837505c0da52cd29a34913c403795b7a0255d9f066159c5f4c5879a8056",
-  "cargo_lock_sha256": "a958ce4b0a9901c95aecb803fe529cd6116e6aedb1dd6f21b6d37bc7782fd218",
+  "cargo_lock_sha256": "b6d358b3fe93754b09b3ce086c9832f23a9beb1c262b53a773d3ed16e0ab6f33",
   "local_cargo_sources": {
     "glib": {
       "version": "0.18.5",
