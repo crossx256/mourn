@@ -363,7 +363,7 @@ export class VaultTransport {
             return;
           }
 
-          if (payload.type === 'MESSAGE_NACK' && this.onMessageNack) {
+          if ((payload.type === 'MESSAGE_UNDECRYPTABLE' || payload.type === 'MESSAGE_NACK') && this.onMessageNack) {
             if (typeof payload.messageId !== 'string' || payload.messageId.trim() === '') {
               console.warn('[Vault Transport] Ignoring malformed MESSAGE_NACK payload');
               return;

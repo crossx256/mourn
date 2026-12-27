@@ -118,6 +118,18 @@ describe('GROUP_MESSAGE_REJECTED', () => {
     expect(handler.mock.calls[0][0]).toMatchObject({ groupId: 'g', epoch: 4, reason: 'SERIALIZATION_CONFLICT' });
   });
 
+  it('transport reports what happened to direct messages', async () => {
+    const transport = await connectedTransport();
+    const receipts = vi.fn(), unreadable = vi.fn();
+    transport.onMessageReceipt = receipts;
+    transport.onMessageNack = unreadable;
+    deliver(transport, { type: 'MESSAGE_STORED', clientRef: 'msg_a' });
+    deliver(transport, { type: 'MESSAGE_REJECTED', clientRef: 'msg_b', reason: 'NOT_LINKED' });
+    deliver(transport, { type: 'MESSAGE_UNDECRYPTABLE', messageId: 'msg_c', senderDeviceId: 'peer' });
+    expect(receipts.mock.calls).toEqual([[{ clientRef: 'msg_a', stored: true }], [{ clientRef: 'msg_b', stored: false, reason: 'NOT_LINKED' }]]);
+    expect(unreadable).toHaveBeenCalledWith({ messageId: 'msg_c', senderDeviceId: 'peer' });
+  });
+
   it('transport ignores a rejection without a groupId', async () => {
     const transport = await connectedTransport();
     const handler = vi.fn();
