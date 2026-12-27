@@ -2,7 +2,7 @@
   "name": "mourn-desktop",
   "private": true,
   "license": "AGPL-3.0-only",
-  "version": "1.6.3",
+  "version": "1.6.4",
   "type": "module",
   "packageManager": "bun@1.4.2",
   "engines": {
