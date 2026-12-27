@@ -10,6 +10,7 @@ use pulseaudio::protocol::{
 use pulseaudio::{AsPlaybackSource, Client};
 use serde::Serialize;
 use std::ffi::CString;
+use std::sync::mpsc::sync_channel;
 use std::time::Duration;
 
 const SAMPLE: usize = size_of::<f32>();
@@ -99,8 +100,19 @@ pub async fn open(voice: Voice, microphone: Option<String>) -> Result<Device, &'
         ..Default::default()
     };
 
-    let captured = voice.clone();
-    let mut samples = Vec::new();
+    // Processing the microphone is the slow part. Done on the sound library's own
+    // thread it can hold that thread for good, and the speaker is never fed.
+    let (heard, captured) = sync_channel::<Vec<f32>>(50);
+    let processor = voice.clone();
+    std::thread::Builder::new()
+        .name("mourn-microphone".into())
+        .spawn(move || {
+            for samples in captured {
+                processor.capture(&samples);
+            }
+        })
+        .map_err(|_| "MEDIA_FAILED")?;
+
     let mut rest = Vec::new();
     let record = within(client.create_record_stream(
         RecordStreamParams {
@@ -118,14 +130,13 @@ pub async fn open(voice: Voice, microphone: Option<String>) -> Result<Device, &'
         move |data: &[u8]| {
             rest.extend_from_slice(data);
             let whole = rest.len() - rest.len() % SAMPLE;
-            samples.clear();
-            samples.extend(
-                rest[..whole]
-                    .chunks_exact(SAMPLE)
-                    .map(|bytes| f32::from_le_bytes([bytes[0], bytes[1], bytes[2], bytes[3]])),
-            );
+            let samples = rest[..whole]
+                .chunks_exact(SAMPLE)
+                .map(|bytes| f32::from_le_bytes([bytes[0], bytes[1], bytes[2], bytes[3]]))
+                .collect();
             rest.drain(..whole);
-            captured.capture(&samples);
+            // Falling behind loses a little of the microphone, nothing else.
+            let _ = heard.try_send(samples);
         },
     ))
     .await?
