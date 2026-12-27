@@ -1,3 +1,4 @@
+import { markRaw } from 'vue';
 import { defineStore } from 'pinia';
 import { Notify } from 'quasar';
 import { api } from 'boot/axios';
@@ -11,6 +12,23 @@ import type { Profile } from 'src/types/profile';
 // The "anonymous notifications" privacy toggle (GET/PUT).
 const NOTIFICATION_PREFERENCES_ENDPOINT = '/api/v1/notifications/preferences';
 const DASHBOARD_LOAD_TIMEOUT_MS = 30_000;
+
+// Pictures chosen in the dashboard stay in the browser as a preview and are only
+// uploaded by saveProfile(), so trying out several never fills the CDN.
+const PICTURE_TYPES = {
+  profilePicture: ['image/jpeg', 'image/png', 'image/gif', 'image/webp'],
+  backgroundImage: ['image/jpeg', 'image/png', 'image/gif', 'image/webp'],
+  backgroundGif: ['image/gif', 'image/webp'],
+} as const;
+const PICTURE_MAX_BYTES = 20 * 1024 * 1024;
+
+export type StagedPictureField = keyof typeof PICTURE_TYPES;
+interface StagedPicture {
+  file: File;
+  previewUrl: string;
+}
+
+const PICTURE_FIELDS = Object.keys(PICTURE_TYPES) as StagedPictureField[];
 
 // Extended profile with frontend-only fields for dashboard customization
 interface ExtendedProfile extends Profile {
@@ -231,6 +249,8 @@ interface DashboardState {
   error: string | null;
   activeTab: string;
   randomizeFileNames: boolean;
+  // Chosen but not uploaded yet; the profile field holds the preview URL meanwhile.
+  stagedPictures: Partial<Record<StagedPictureField, StagedPicture>>;
   // Privacy: cluster mobile pushes into one generic, content-free notification.
   anonymousNotifications: boolean;
   anonymousNotificationsLoading: boolean;
@@ -257,6 +277,7 @@ export const useDashboardStore = defineStore('dashboard', {
     error: null,
     activeTab: 'profile',
     randomizeFileNames: false,
+    stagedPictures: {},
     anonymousNotifications: false,
     anonymousNotificationsLoading: false,
   }),
@@ -269,6 +290,11 @@ export const useDashboardStore = defineStore('dashboard', {
     // Check if profile has changes
     isDirty: (state) => {
       return JSON.stringify(state.profile) !== JSON.stringify(state.originalProfile);
+    },
+
+    isPictureStaged: (state) => (field: StagedPictureField) => {
+      const staged = state.stagedPictures[field];
+      return Boolean(staged && state.profile[field] === staged.previewUrl);
     },
   },
 
@@ -327,6 +353,7 @@ export const useDashboardStore = defineStore('dashboard', {
 
     // ─── Apply a DashboardData payload into local state. ───
     applyDashboardData(data: DashboardData) {
+      this.clearStagedPictures();
       this.user = data.user;
 
       // Merge DB data into our local state
@@ -342,6 +369,68 @@ export const useDashboardStore = defineStore('dashboard', {
       this.hasUnsavedChanges = false;
     },
 
+    // Show a chosen picture without uploading it. Returns false when it can't be used.
+    stagePicture(file: File, field: StagedPictureField): boolean {
+      const types: readonly string[] = PICTURE_TYPES[field];
+      if (file.type && !types.includes(file.type)) {
+        this.error = `Choose a ${types.map((type) => type.replace('image/', '')).join(', ')} file`;
+        return false;
+      }
+      if (file.size > PICTURE_MAX_BYTES) {
+        this.error = 'Choose a file smaller than 20 MB';
+        return false;
+      }
+      this.error = null;
+      const previous = this.stagedPictures[field];
+      const staged = markRaw({ file, previewUrl: URL.createObjectURL(file) });
+      this.stagedPictures[field] = staged;
+      this.updateField(field, staged.previewUrl);
+      if (previous) URL.revokeObjectURL(previous.previewUrl);
+      return true;
+    },
+
+    // Drop a chosen picture and show the saved one again.
+    discardStagedPicture(field: StagedPictureField) {
+      const staged = this.stagedPictures[field];
+      if (!staged) return;
+      if (this.profile[field] === staged.previewUrl) {
+        this.updateField(field, this.originalProfile[field]);
+      }
+      delete this.stagedPictures[field];
+      URL.revokeObjectURL(staged.previewUrl);
+    },
+
+    clearStagedPictures() {
+      for (const staged of Object.values(this.stagedPictures)) {
+        URL.revokeObjectURL(staged.previewUrl);
+      }
+      this.stagedPictures = {};
+    },
+
+    // Upload the chosen pictures that are still in use, one at a time (the server
+    // accepts one upload per user). A failure keeps the remaining previews for a retry.
+    async uploadStagedPictures(): Promise<boolean> {
+      for (const field of PICTURE_FIELDS) {
+        let staged = this.stagedPictures[field];
+        while (staged) {
+          if (this.profile[field] === staged.previewUrl) {
+            const url = await this.uploadFile(staged.file, field);
+            // Replaced, discarded or signed out while uploading: this result is stale.
+            if (this.stagedPictures[field] === staged) {
+              if (!url) return false;
+              if (this.profile[field] === staged.previewUrl) this.updateField(field, url);
+            }
+          }
+          if (this.stagedPictures[field] === staged) {
+            delete this.stagedPictures[field];
+            URL.revokeObjectURL(staged.previewUrl);
+          }
+          staged = this.stagedPictures[field];
+        }
+      }
+      return true;
+    },
+
     // Save profile changes
     async saveProfile() {
       const authStore = useAuthStore();
@@ -355,9 +444,14 @@ export const useDashboardStore = defineStore('dashboard', {
       this.error = null;
 
       try {
-        await authStore.fetchCsrfToken();
-
         const generation = authStore.authOperationGeneration;
+        await authStore.fetchCsrfToken();
+        // Checked again because a picture can be chosen while another one uploads.
+        do {
+          if (!(await this.uploadStagedPictures())) return false;
+          if (generation !== authStore.authOperationGeneration) return false;
+        } while (PICTURE_FIELDS.some((field) => this.stagedPictures[field]));
+
         const submittedProfile = JSON.parse(JSON.stringify(this.profile)) as Profile;
         const response = await api.post(
           '/api/v1/profile/update',
@@ -436,6 +530,7 @@ export const useDashboardStore = defineStore('dashboard', {
 
     // Revert changes
     revertChanges() {
+      this.clearStagedPictures();
       // Deep copy: nested fields (links, icons, badges) are edited in place.
       this.profile = JSON.parse(JSON.stringify(this.originalProfile)) as ExtendedProfile;
       this.hasUnsavedChanges = false;
@@ -813,6 +908,7 @@ export const useDashboardStore = defineStore('dashboard', {
 
     // Reset store
     $reset() {
+      this.clearStagedPictures();
       this.user = null;
       this.profile = { ...DEFAULT_PROFILE };
       this.originalProfile = { ...DEFAULT_PROFILE };
@@ -858,6 +954,9 @@ export const useDashboardStore = defineStore('dashboard', {
     async createPreset(name: string) {
       const authStore = useAuthStore();
       if (!authStore.isLoggedIn) return { success: false, error: 'Not authenticated' };
+      if (PICTURE_FIELDS.some((field) => this.isPictureStaged(field))) {
+        return { success: false, error: 'Save your changes first so the new picture is included' };
+      }
       try {
         await authStore.fetchCsrfToken();
         const response = await api.post(
@@ -926,6 +1025,7 @@ export const useDashboardStore = defineStore('dashboard', {
         );
         if (response.data?.success && response.data.data?.profile) {
           // Reflect the applied preset in the local editing state immediately.
+          this.clearStagedPictures();
           this.profile = {
             ...DEFAULT_PROFILE,
             ...response.data.data.profile,
