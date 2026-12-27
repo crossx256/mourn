@@ -309,7 +309,7 @@ watch(
   top: 8px;
   right: 12px;
   font-size: var(--fs-xs);
-  color: rgba(0, 255, 65, 0.25);
+  color: rgb(var(--m-success-rgb) / 0.7);
 }
 
 .archive-content .archive-inline-code {

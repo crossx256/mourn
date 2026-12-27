@@ -1281,7 +1281,7 @@ onUnmounted(() => {
   left: 16px;
   z-index: 5;
   overflow: hidden;
-  color: #77716c;
+  color: rgb(var(--m-arcDim-rgb));
   font-size: var(--fs-xs);
   font-style: italic;
   letter-spacing: var(--ls-label);
@@ -1386,7 +1386,7 @@ onUnmounted(() => {
   display: flex;
   align-items: center;
   gap: 9px;
-  color: #706b68;
+  color: rgb(var(--m-arcDim-rgb));
   transition: color 400ms ease;
 }
 

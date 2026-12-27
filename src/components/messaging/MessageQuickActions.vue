@@ -78,7 +78,7 @@ defineEmits<{
   background: rgba(255, 255, 255, 0.08);
 }
 .vault-reaction-bar-plus {
-  color: rgba(255, 255, 255, 0.4);
+  color: rgb(var(--m-textMuted-rgb));
 }
 .vault-reaction-bar-plus:hover {
   color: rgba(255, 255, 255, 0.7);

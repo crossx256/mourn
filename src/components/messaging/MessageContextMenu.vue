@@ -200,7 +200,7 @@ defineEmits<{
   background: rgba(255, 255, 255, 0.08);
 }
 .vault-ctx-emoji-plus {
-  color: rgba(255, 255, 255, 0.4);
+  color: rgb(var(--m-textMuted-rgb));
 }
 .vault-ctx-emoji-plus:hover {
   color: rgba(255, 255, 255, 0.7);
