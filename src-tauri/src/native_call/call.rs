@@ -584,7 +584,13 @@ pub(super) mod tests {
         }
     }
     /// A sound card made of maths: a wavering tone in, loudness out.
-    pub fn synthetic(pitch: f32, heard: Arc<Mutex<Vec<f32>>>) -> OpenDevice {
+    ///
+    /// Sides with a different `turn` speak in alternate seconds. If they pulsed
+    /// together, the echo canceller could take one for an echo of the other and
+    /// rightly remove it.
+    pub fn synthetic(pitch: f32, turn: u64, heard: Arc<Mutex<Vec<f32>>>) -> OpenDevice {
+        static START: std::sync::OnceLock<Instant> = std::sync::OnceLock::new();
+        let start = *START.get_or_init(Instant::now);
         Box::new(move |voice| {
             Box::pin(async move {
                 let task = tokio::spawn(async move {
@@ -596,11 +602,16 @@ pub(super) mod tests {
                         voice.play(&mut block);
                         let energy = block.iter().map(|s| s * s).sum::<f32>() / block.len() as f32;
                         locked(&heard).push(energy.sqrt());
+                        let volume = if start.elapsed().as_secs() % 2 == turn {
+                            0.4
+                        } else {
+                            0.0
+                        };
                         for sample in &mut block {
                             let seconds = time as f32 / RATE as f32;
                             let wave = (seconds * pitch * std::f32::consts::TAU).sin();
                             let syllable = (seconds * 5.0 * std::f32::consts::PI).sin().max(0.0);
-                            *sample = wave * syllable * 0.4;
+                            *sample = wave * syllable * volume;
                             time += 1;
                         }
                         voice.capture(&block);
@@ -618,7 +629,7 @@ pub(super) mod tests {
         ice: usize,
         stats: Option<Stats>,
     }
-    async fn peer(pitch: f32) -> Peer {
+    async fn peer(pitch: f32, turn: u64) -> Peer {
         let (sender, events) = unbounded_channel();
         let heard = Arc::new(Mutex::new(Vec::new()));
         let emit: Events = Arc::new(move |event| drop(sender.send(event)));
@@ -627,7 +638,7 @@ pub(super) mod tests {
             false,
             false,
             1,
-            synthetic(pitch, heard.clone()),
+            synthetic(pitch, turn, heard.clone()),
             emit,
         );
         Peer {
@@ -642,10 +653,16 @@ pub(super) mod tests {
     async fn connect(a: &mut Peer, b: &mut Peer, attempt: u32) {
         // A restart may keep the old path up, so then only the stats are awaited.
         let mut connected = [attempt > 1; 2];
+        // Stopping before every candidate is across would strand the new path.
+        let mut gathered = [false; 2];
         a.stats = None;
         b.stats = None;
         tokio::time::timeout(Duration::from_secs(20), async {
-            while !(connected == [true, true] && a.stats.is_some() && b.stats.is_some()) {
+            while !(connected == [true, true]
+                && gathered == [true, true]
+                && a.stats.is_some()
+                && b.stats.is_some())
+            {
                 let (index, event) = tokio::select! {
                     event = a.events.recv() => (0, event.unwrap()),
                     event = b.events.recv() => (1, event.unwrap()),
@@ -668,6 +685,10 @@ pub(super) mod tests {
                         from.ice += 1;
                         to.call.add_ice(candidate).await;
                     }
+                    Event::Ice {
+                        candidate: None,
+                        attempt: sent,
+                    } if sent == attempt => gathered[index] = true,
                     Event::State { state, .. } => connected[index] = state == "connected",
                     Event::Error { code } => panic!("{code}"),
                     Event::Stats { stats } if connected[index] => from.stats = Some(stats),
@@ -678,35 +699,38 @@ pub(super) mod tests {
         .await
         .expect("never connected");
     }
+    /// Over the last two seconds, so one turn of each side.
     fn loudness(peer: &Peer) -> f32 {
         let heard = locked(&peer.heard);
-        let recent = &heard[heard.len().saturating_sub(100)..];
+        let recent = &heard[heard.len().saturating_sub(200)..];
         recent.iter().sum::<f32>() / recent.len() as f32
+    }
+    async fn hears(peer: &Peer) -> bool {
+        for _ in 0..50 {
+            if loudness(peer) > 0.02 {
+                return true;
+            }
+            tokio::time::sleep(Duration::from_millis(100)).await;
+        }
+        false
     }
 
     #[tokio::test(flavor = "multi_thread")]
     async fn two_calls_hear_each_other_mute_and_reconnect() {
-        let (mut caller, mut callee) = (peer(440.0).await, peer(660.0).await);
+        let (mut caller, mut callee) = (peer(440.0, 0).await, peer(660.0, 1).await);
         let offer = caller.call.offer().await.unwrap();
         assert!(offer.contains("opus/48000/2"));
         let answer = callee.call.accept(offer, 1).await.unwrap();
         caller.call.answer(answer).await.unwrap();
         connect(&mut caller, &mut callee, 1).await;
-        tokio::time::sleep(Duration::from_secs(2)).await;
         assert!(caller.ice > 0 && callee.ice > 0);
-        assert!(
-            loudness(&caller) > 0.02,
-            "caller heard {}",
-            loudness(&caller)
-        );
-        assert!(
-            loudness(&callee) > 0.02,
-            "callee heard {}",
-            loudness(&callee)
-        );
+        assert!(hears(&caller).await, "caller heard {}", loudness(&caller));
+        assert!(hears(&callee).await, "callee heard {}", loudness(&callee));
+        let stats = caller.stats.clone().unwrap();
+        assert!(stats.loss_pct.is_some_and(|loss| loss < 5.0), "{stats:?}");
 
         caller.call.set_muted(true);
-        tokio::time::sleep(Duration::from_millis(1800)).await;
+        tokio::time::sleep(Duration::from_millis(2300)).await;
         assert!(
             loudness(&callee) < 0.002,
             "muted, but heard {}",
@@ -722,12 +746,11 @@ pub(super) mod tests {
         caller.call.answer(answer).await.unwrap();
         let before = caller.ice;
         connect(&mut caller, &mut callee, 2).await;
-        tokio::time::sleep(Duration::from_millis(1500)).await;
         assert!(caller.ice > before, "restarting gathered nothing new");
-        assert!(loudness(&callee) > 0.02, "silent after reconnecting");
+        assert!(hears(&callee).await, "silent after reconnecting");
         let stats = caller.stats.clone().unwrap();
+        // Loss was checked before this: reconnecting itself drops a few packets.
         assert!(!stats.relayed && stats.level > 0.02, "{stats:?}");
-        assert!(stats.loss_pct.is_some_and(|loss| loss < 5.0), "{stats:?}");
         assert!(
             stats.jitter_ms.is_some_and(|jitter| jitter < 80.0),
             "{stats:?}"
@@ -747,7 +770,7 @@ pub(super) mod tests {
     async fn always_relay_never_reveals_an_address() {
         let (sender, mut events) = unbounded_channel();
         let emit: Events = Arc::new(move |event| drop(sender.send(event)));
-        let device = synthetic(440.0, Arc::default());
+        let device = synthetic(440.0, 0, Arc::default());
         let dead = IceServer {
             urls: Urls::One("turn:127.0.0.1:9?transport=udp".to_owned()),
             username: "user".to_owned(),
