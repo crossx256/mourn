@@ -351,3 +351,64 @@ describe('CS-05 retry of an undelivered build', () => {
     ], expect.anything());
   });
 });
+
+describe('what happened to a sent message', () => {
+  const knowsReceipts = () => vi.stubGlobal('localStorage', {
+    getItem: vi.fn((key: string) => key === 'mourn_vault_receipts' ? '1' : null), setItem: vi.fn(), removeItem: vi.fn(),
+  });
+  async function sendOne() {
+    const context = sendVault();
+    await context.vault.sendMessage('link', 'bob', [PARTNER], 'hi');
+    const row = context.vault.messages.link[0]!;
+    return { ...context, row, status: () => context.vault.messages.link[0]!.status };
+  }
+
+  it('fails a refused message and encrypts it afresh on retry', async () => {
+    const { vault, transport, sent, row, status } = await sendOne();
+    expect(transport.sendEncryptedPayloadToUser.mock.calls[0]).toEqual(['bob', expect.anything(), { deleteTargetMessageId: undefined, clientRef: row.id }]);
+    await vault.handleMessageReceipt({ clientRef: row.id, stored: false, reason: 'NOT_LINKED' });
+    expect(status()).toBe('FAILED_PROTOCOL');
+    await vault.retryMessage('link', row.id, 'bob', [PARTNER]);
+    expect(sent).toEqual([0, 1]);
+  });
+
+  it('fails a message the recipient could not decrypt', async () => {
+    const { vault, row, status } = await sendOne();
+    await vault.handleMessageNack({ messageId: row.id });
+    expect(status()).toBe('FAILED_PROTOCOL');
+  });
+
+  it('replays the same frames when a server that answers stays silent', async () => {
+    knowsReceipts();
+    vi.useFakeTimers();
+    const { vault, sent, row, status } = await sendOne();
+    await vi.advanceTimersByTimeAsync(20_000);
+    expect(status()).toBe('FAILED_NETWORK');
+    await vault.retryMessage('link', row.id, 'bob', [PARTNER]);
+    expect(sent).toEqual([0, 0]);
+  });
+
+  it('keeps a stored message sent', async () => {
+    knowsReceipts();
+    vi.useFakeTimers();
+    const { vault, row, status } = await sendOne();
+    await vault.handleMessageReceipt({ clientRef: row.id, stored: true });
+    await vi.advanceTimersByTimeAsync(60_000);
+    expect(status()).toBe('SENT');
+  });
+
+  it('does not fail anything for a server that never answers', async () => {
+    vi.useFakeTimers();
+    const { status } = await sendOne();
+    await vi.advanceTimersByTimeAsync(60_000);
+    expect(status()).toBe('SENT');
+  });
+
+  it('applies a failure reported while away to a message already shown as sent', async () => {
+    const { vault, row, status } = await sendOne();
+    await vault.updateMessageStatusFromDelivery('link', { [row.id]: 'DELIVERED' });
+    expect(status()).toBe('SENT');
+    await vault.updateMessageStatusFromDelivery('link', { [row.id]: 'FAILED_PROTOCOL' });
+    expect(status()).toBe('FAILED_PROTOCOL');
+  });
+});

@@ -164,8 +164,17 @@
                 <p v-if="message.undecryptable" class="group-message-text group-message-text--lost">
                   can't be decrypted on this device
                 </p>
+                <button
+                  v-else-if="isGifUrl(message.content) && !remoteMediaAllowed[message.id]"
+                  type="button"
+                  class="vault-remote-media-consent"
+                  @click="remoteMediaAllowed[message.id] = true"
+                >
+                  load remote media
+                </button>
                 <img
                   v-else-if="isGifUrl(message.content)"
+                  referrerpolicy="no-referrer"
                   :src="message.content"
                   alt="GIF"
                   class="group-message-gif"
@@ -1097,6 +1106,9 @@ function formatTime(dateStr: string): string {
     hour12: false,
   });
 }
+
+/** Loading someone's link tells that server who read it, so it waits to be asked. */
+const remoteMediaAllowed = reactive<Record<string, boolean>>({});
 
 function isGifUrl(value: string): boolean {
   return /^https:\/\//i.test(value) && /(?:\.gif(?:\?|$)|klipy|tenor|giphy)/i.test(value);

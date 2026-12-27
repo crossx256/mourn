@@ -906,3 +906,21 @@ input[type='color'] {
 .q-slider__text {
   color: rgb(var(--m-bg-rgb));
 }
+
+/* Remote images load only when asked, in chats and suites alike. */
+.vault-remote-media-consent {
+  margin-top: 6px;
+  padding: 5px 8px;
+  border: 1px solid var(--dash-border);
+  border-radius: 0;
+  background: transparent;
+  color: var(--dash-muted);
+  font: inherit;
+  font-size: var(--fs-xs);
+  cursor: pointer;
+
+  &:hover {
+    border-color: var(--dash-muted);
+    color: var(--dash-text);
+  }
+}
