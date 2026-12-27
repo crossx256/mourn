@@ -135,6 +135,23 @@
           </p>
           <p v-else class="m-empty">no description</p>
 
+          <div v-if="isAdmin" class="m-field mt-4 mb-4">
+            <label class="m-label">disappearing messages</label>
+            <q-select
+              :model-value="expirySeconds"
+              :options="EXPIRY_OPTIONS"
+              :loading="savingExpiry"
+              :disable="savingExpiry"
+              emit-value
+              map-options
+              dense
+              outlined
+              square
+              hide-bottom-space
+              @update:model-value="setExpiry"
+            />
+          </div>
+
           <!-- Report the suite (§4b). Available to EVERY member, manager or
                not — reporting is not an admin capability. -->
           <div class="suite-report-row">
@@ -148,7 +165,7 @@
           v-else-if="activeTab === 'members'"
           class="suite-settings-section suite-members-section"
         >
-          <q-scroll-area class="suite-members-list">
+          <div>
             <div v-for="member in uniqueMembers" :key="member.userId" class="suite-member-row">
               <q-avatar size="40px" class="suite-member-avatar">
                 <img
@@ -204,7 +221,7 @@
                     <q-item-section>transfer ownership</q-item-section>
                   </q-item>
                   <q-item
-                    v-if="member.role === 'USER'"
+                    v-if="isOwner && member.role === 'USER'"
                     clickable
                     v-close-popup
                     @click="updateMemberRole(member.userId, 'ADMIN')"
@@ -262,7 +279,19 @@
                 </q-list>
               </q-btn-dropdown>
             </div>
-          </q-scroll-area>
+          </div>
+
+          <template v-if="canManageJoinRequests && invites.length">
+            <span class="m-label suite-invited-label">invited</span>
+            <div v-for="invite in invites" :key="invite.id" class="suite-member-row">
+              <div class="m-row__main">
+                <span class="m-row__title">@{{ invite.username || 'user' }}</span>
+              </div>
+              <button type="button" class="m-btn m-btn--sm" @click="cancelInvite(invite.id)">
+                cancel
+              </button>
+            </div>
+          </template>
         </div>
 
         <div
@@ -276,7 +305,7 @@
             no pending requests
             <button type="button" class="m-btn m-btn--sm" @click="loadJoinRequests">refresh</button>
           </div>
-          <q-scroll-area v-else class="suite-members-list">
+          <div v-else>
             <div v-for="request in joinRequests" :key="request.requestId" class="suite-member-row">
               <q-avatar size="40px" class="suite-member-avatar">
                 <img
@@ -312,7 +341,7 @@
                 </button>
               </div>
             </div>
-          </q-scroll-area>
+          </div>
         </div>
       </q-card-section>
     </DialogCard>
@@ -464,10 +493,46 @@ const memberPermissionOptions: Array<{
   key: 'canPinMessages' | 'canAddMembers' | 'canSendMedia' | 'canChangeOptions';
   label: string;
 }> = [
-  { key: 'canPinMessages', label: 'Pin messages' },
   { key: 'canAddMembers', label: 'Invite and manage requests' },
   { key: 'canSendMedia', label: 'Post messages and media' },
 ];
+
+const EXPIRY_OPTIONS = [
+  { label: 'off', value: 0 },
+  { label: 'after 1 hour', value: 3600 },
+  { label: 'after 1 day', value: 86400 },
+  { label: 'after 1 week', value: 604800 },
+  { label: 'after 4 weeks', value: 2419200 },
+];
+const savingExpiry = ref(false);
+const expirySeconds = computed(() =>
+  settingsGroup.value?.disappearingMessagesEnabled
+    ? (settingsGroup.value.disappearingMessagesDuration ?? 0)
+    : 0,
+);
+async function setExpiry(seconds: number) {
+  if (!props.groupId) return;
+  savingExpiry.value = true;
+  try {
+    const ok = await groupStore.updateDisappearingMessages(props.groupId, seconds > 0, seconds);
+    if (!ok) $q.notify({ type: 'negative', message: groupStore.lastError || 'could not save' });
+  } finally {
+    savingExpiry.value = false;
+  }
+}
+
+const invites = ref<Array<{ id: string; username: string }>>([]);
+async function loadInvites() {
+  invites.value =
+    props.groupId && canManageJoinRequests.value
+      ? await groupStore.fetchGroupInvites(props.groupId)
+      : [];
+}
+async function cancelInvite(inviteId: string) {
+  if (!props.groupId) return;
+  if (await groupStore.cancelGroupInvite(props.groupId, inviteId)) await loadInvites();
+  else $q.notify({ type: 'negative', message: groupStore.lastError || 'could not cancel' });
+}
 
 function syncForm() {
   const group = settingsGroup.value;
@@ -491,6 +556,7 @@ watch(
 
 watch(activeTab, (tab) => {
   if (tab === 'requests') void loadJoinRequests();
+  if (tab === 'members') void loadInvites();
 });
 
 function closeDialog() {
@@ -696,7 +762,10 @@ function formatRequestDate(value: string): string {
 
 <style scoped>
 .suite-settings-content {
-  flex: 1;
+  /* A set height, so tabs scroll inside it and switching does not resize; it
+     gives way when the window is short. */
+  flex: 0 1 420px !important;
+  height: 420px;
   min-height: 0;
   padding: 0;
   overflow: hidden;
@@ -735,10 +804,6 @@ function formatRequestDate(value: string): string {
 }
 .suite-members-section {
   padding: 0;
-  overflow: hidden;
-}
-.suite-members-section :deep(.q-scrollarea__container) {
-  height: 100%;
 }
 .suite-settings-empty {
   display: flex;
@@ -773,8 +838,9 @@ function formatRequestDate(value: string): string {
   padding-top: var(--sp-4);
   border-top: 1px solid var(--dash-border);
 }
-.suite-members-list {
-  height: 100%;
+.suite-invited-label {
+  display: block;
+  padding: var(--sp-3) var(--sp-5) 0;
 }
 .suite-member-row {
   display: flex;

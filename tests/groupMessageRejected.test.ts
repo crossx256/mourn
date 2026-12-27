@@ -143,6 +143,15 @@ describe('GROUP_MESSAGE_REJECTED', () => {
     expect(store.lastError).toMatch(/could not be delivered/i);
   });
 
+  it('marks exactly the message the server names', () => {
+    const store = seedMessages('g', ['grp_first', 'grp_second']);
+    store.handleMessageRejected('g', 4, 'NOT_ALLOWED', undefined, 'grp_first');
+    expect(store.messages.g.find((m) => m.id === 'grp_first')?.failed).toBe(true);
+    expect(store.messages.g.find((m) => m.id === 'grp_second')?.failed).toBeUndefined();
+    store.handleMessageRejected('g', 4, 'NOT_ALLOWED', undefined, 'ctl_reaction');
+    expect(store.messages.g.find((m) => m.id === 'grp_second')?.failed).toBeUndefined();
+  });
+
   it('does not mark a message from another epoch', () => {
     const store = seedMessages('g', ['grp_old']);
     store.messages.g[0].epoch = 3;

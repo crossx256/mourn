@@ -336,7 +336,10 @@
                         {{ g.name }}
                         <span v-if="g.isLeft" class="text-grey-6 text-xs q-ml-xs">(left)</span>
                       </span>
-                      <span class="vault-suite-sub"
+                      <span v-if="g.lastPreview" class="vault-suite-sub vault-suite-sub--preview">{{
+                        g.lastPreview
+                      }}</span>
+                      <span v-else class="vault-suite-sub"
                         >{{ g.memberCount ?? g.members?.length ?? 0 }} members</span
                       >
                     </div>
@@ -8330,6 +8333,14 @@ $vault-warning: #ffaa00;
   color: $vault-muted;
   text-transform: lowercase;
   letter-spacing: var(--ls-tight);
+}
+
+.vault-suite-sub--preview {
+  // What someone wrote keeps its own capitals.
+  text-transform: none;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 /* Navigation */

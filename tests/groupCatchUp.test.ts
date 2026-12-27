@@ -13,7 +13,8 @@ const f = vi.hoisted(() => ({
   auth: { user: { id: 'me' }, isLoggedIn: true, authOperationGeneration: 0, fetchCsrfToken: async () => {}, csrfToken: 'csrf' },
 }));
 vi.mock('../src/stores/auth', () => ({ useAuthStore: () => f.auth }));
-vi.mock('../src/stores/vault', () => ({ useVaultStore: () => ({ deviceId: 'me-device' }) }));
+const socket = vi.hoisted(() => ({ sendGroupMessage: vi.fn() }));
+vi.mock('../src/stores/vault', () => ({ useVaultStore: () => ({ deviceId: 'me-device', transport: socket, ensureTransportConnected: async () => {} }) }));
 vi.mock('../src/boot/axios', () => ({ api: { get: vi.fn(), post: vi.fn() } }));
 vi.mock('idb-keyval', () => ({ get: vi.fn() }));
 vi.mock('../src/crypto/groupLocalVault', () => ({ encryptGroups: vi.fn(), decryptGroups: vi.fn() }));
@@ -101,6 +102,9 @@ class Server {
     vi.mocked(api.get).mockImplementation(async (url, options) => {
       const route = String(url);
       const params = (options?.params ?? {}) as Record<string, string>;
+      if (route.endsWith('/mls/welcome/receipt')) {
+        return { data: { ...params, protocol: 'mourn-welcome-v1', status: 'exact', groupId: 'suite', epoch: Number(params.epoch) } };
+      }
       if (route.endsWith('/mls/welcome')) return { data: { welcomeBlob: this.welcome } };
       if (route.endsWith('/mls/active-members')) {
         const list = (people: Person[]) => people.map(p => ({ deviceId: p.device, identityPub: p.identityPub }));
@@ -207,5 +211,70 @@ describe('catching up a Suite after being away', () => {
     await store.fetchHistory('suite');
     expect(texts()).toEqual(['hello', 'welcome back']);
     expect(f.pending).toBeNull();
+  });
+});
+
+describe('sharing a Suite with other people acting at once', () => {
+  it('starts over when another admin takes the epoch first', async () => {
+    await joinAndRead();
+    const newcomer = server.person('newcomer');
+    const pair = await MlsGroupClient.generateKeyPackagePair('newcomer', newcomer.keys);
+    server.current.push(newcomer);
+    let attempts = 0;
+    vi.mocked(api.post).mockImplementation(async (_url, body) => {
+      const { commit, epoch } = body as { commit: string; epoch: number };
+      if (++attempts === 1) {
+        await server.add('added-by-the-owner');
+        throw Object.assign(new Error('stale epoch'), { response: { status: 409 } });
+      }
+      server.owner.setAuthenticationService(makeCredentialValidator(new Map([...server.people.values()].map(p => [p.device, p.identityPub]))));
+      await server.owner.applyCommit(commit);
+      server.commits.push({ epoch, commit, senderDeviceId: 'me-device' });
+      return { data: {} };
+    });
+    const store = useGroupStore();
+    await store.ownerAddMembers('suite', [{ userId: 'newcomer', keyPackageB64: pair.publicPackageB64 }]);
+    expect(attempts).toBe(2);
+    expect(f.record?.pendingAdd).toBeUndefined();
+    expect(f.record?.epoch).toBe(server.owner.epoch);
+    await server.say('after both');
+    await store.fetchHistory('suite');
+    expect(texts()).toEqual(['hello', 'after both']);
+  });
+
+  it('keeps an unsent message across a restart and sends it on retry', async () => {
+    await joinAndRead();
+    let store = useGroupStore();
+    store.activeGroupId = 'suite';
+    vi.spyOn(store, 'canSendMessages', 'get').mockReturnValue(true);
+    socket.sendGroupMessage.mockImplementationOnce(() => { throw new Error('socket closed'); });
+    const id = await store.sendMessage('suite', 'are you there');
+    expect(store.messages.suite?.at(-1)).toMatchObject({ id, failed: true });
+    store = restart();
+    await store.fetchHistory('suite');
+    expect(store.messages.suite?.at(-1)).toMatchObject({ id, failed: true });
+    await store.retryMessage('suite', id!);
+    expect(store.messages.suite?.at(-1)?.failed).toBeUndefined();
+    const [, ciphertext, , sentId] = socket.sendGroupMessage.mock.calls.at(-1)!;
+    expect(sentId).toBe(id);
+    expect(JSON.parse(await server.owner.decrypt(ciphertext as string))).toMatchObject({ id, text: 'are you there' });
+  });
+
+  it('replays the missed commit and resends once after an epoch mismatch', async () => {
+    await joinAndRead();
+    const store = useGroupStore();
+    store.activeGroupId = 'suite';
+    vi.spyOn(store, 'canSendMessages', 'get').mockReturnValue(true);
+    socket.sendGroupMessage.mockReset();
+    const id = await store.sendMessage('suite', 'sent too early');
+    await server.add('someone');
+    await store.handleEpochMismatch('suite', 1, undefined, id!);
+    expect(socket.sendGroupMessage).toHaveBeenCalledTimes(2);
+    const [, ciphertext, epoch] = socket.sendGroupMessage.mock.calls[1]!;
+    expect(epoch).toBe(server.owner.epoch);
+    expect(JSON.parse(await server.owner.decrypt(ciphertext as string))).toMatchObject({ id });
+    await store.handleEpochMismatch('suite', 1, undefined, id!);
+    expect(socket.sendGroupMessage).toHaveBeenCalledTimes(2);
+    expect(store.messages.suite?.at(-1)?.failed).toBe(true);
   });
 });

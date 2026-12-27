@@ -7,7 +7,7 @@ import { useAuthStore } from './auth';
 import { useVaultStore } from './vault';
 import { captureAccountOperation } from 'src/utils/accountLifecycle';
 import { bindGroupOperation, groupOperationKey, withGroupOperation, type GroupOperation } from '../crypto/groupOperation';
-import { publishGroupCheckpoint, type GroupHistoryCheckpoint, type PreparedMlsRemoval, type PreparedMlsAdd } from '../crypto/groupCheckpoint';
+import { PendingMlsRecoveryError, publishGroupCheckpoint, type GroupHistoryCheckpoint, type PreparedMlsRemoval, type PreparedMlsAdd } from '../crypto/groupCheckpoint';
 import { GroupCheckpointRepository } from '../crypto/groupCheckpointRepository';
 import { reduceGroupControl } from '../crypto/groupMessageReducer';
 import {
@@ -247,6 +247,9 @@ export interface Group {
   disappearingMessagesEnabled?: boolean;
   /** Duration in seconds for disappearing messages. */
   disappearingMessagesDuration?: number;
+  /** Newest message on this device, for ordering and the list preview. */
+  lastMessageAt?: string;
+  lastPreview?: string;
 }
 
 // Lightweight group shape returned for public discovery (no roster/device data).
@@ -282,6 +285,9 @@ export interface MyGroup {
   disappearingMessagesEnabled?: boolean;
   /** Duration in seconds for disappearing messages. */
   disappearingMessagesDuration?: number;
+  /** Newest message on this device, for ordering and the list preview. */
+  lastMessageAt?: string;
+  lastPreview?: string;
 }
 
 export type GroupReplyReference = MessageReplyReference;
@@ -313,14 +319,37 @@ export interface GroupMessage {
   failed?: boolean;
   /** This device can never decrypt it; shown as a gap rather than blocking newer ones. */
   undecryptable?: boolean;
+  /** Disappearing messages: gone from this device after this time. */
+  expiresAt?: string | null;
 }
 
 interface GroupHistoryRow {
   id: string; senderId: string; senderDeviceId: string; epoch: number; ciphertext: string; createdAt: string;
+  expiresAt?: string | null;
 }
 /** Server rows fetched but not yet decrypted, carried between epochs. */
 interface GroupHistoryReader { rows: GroupHistoryRow[]; exhausted: boolean }
 const GROUP_HISTORY_PAGE = 100;
+const SYNC_CONCURRENCY = 3;
+const notExpired = (message: GroupMessage) => !message.expiresAt || Date.parse(message.expiresAt) > Date.now();
+const unreadKey = (uid: string) => `mourn_group_unread_${uid}`;
+/** Messages already resent once after an epoch mismatch. */
+const resentMessages = new Set<string>();
+
+/** A sync read, waiting out one rate limit instead of giving up on the Suite. */
+async function syncGet<T>(operation: GroupOperation, url: string, config?: Record<string, unknown>): Promise<{ data: T }> {
+  const read = () => config ? api.get<T>(url, config) : api.get<T>(url);
+  try {
+    return await operation.wait(read);
+  } catch (error) {
+    operation.assertCurrent();
+    const response = (error as { response?: { status?: number; headers?: Record<string, string> } }).response;
+    if (response?.status !== 429) throw error;
+    const seconds = Math.min(Math.max(Number(response.headers?.['retry-after']) || 5, 1), 30);
+    await operation.wait(() => new Promise((resolve) => setTimeout(resolve, seconds * 1000)));
+    return operation.wait(read);
+  }
+}
 
 export interface IncomingGroupMessagePayload {
   messageId: string;
@@ -570,6 +599,11 @@ export const useGroupStore = defineStore('groups', {
 
       // Purge any plaintext group data left by older builds.
       this.purgeLegacyPlaintextGroupStorage();
+      if (!Object.keys(this.unreadCounts).length) {
+        try {
+          this.unreadCounts = JSON.parse(localStorage.getItem(unreadKey(authStore.user.id)) || '{}') as Record<string, number>;
+        } catch { /* start from zero */ }
+      }
 
       // 1) Hydrate from the encrypted local vault FIRST so groups render
       //    even if the network fetch fails or is slow.
@@ -605,11 +639,15 @@ export const useGroupStore = defineStore('groups', {
         // pin preference; a returned group cannot remain locally marked "left"
         // after the user is invited/re-added to it.
         const prevById = new Map(this.myGroups.map((g) => [g.id, g]));
-        const merged = fresh.map((g) => ({
-          ...g,
-          isPinned: !!g.isPinned || !!prevById.get(g.id)?.isPinned,
-          isLeft: false,
-        }));
+        const merged = fresh.map((g) => {
+          const previous = prevById.get(g.id);
+          return {
+            ...g,
+            isPinned: !!g.isPinned || !!previous?.isPinned,
+            isLeft: false,
+            ...(previous?.lastMessageAt ? { lastMessageAt: previous.lastMessageAt, lastPreview: previous.lastPreview ?? '' } : {}),
+          };
+        });
 
         this.myGroups = merged;
         // Merge summaries into the current Map instead of clearing it. A list
@@ -701,7 +739,8 @@ export const useGroupStore = defineStore('groups', {
     /** Synchronize queued Suite commits and ciphertext after Vault reconnect. */
     async syncOfflineMessages( operation: GroupOperation = captureGroupScope()): Promise<void> {
       operation.assertCurrent();
-      for (const group of this.myGroups.filter((item) => !item.isLeft)) {
+      const queue = this.myGroups.filter((item) => !item.isLeft);
+      const catchUp = async (group: MyGroup) => {
         try {
           await operation.wait(() => this.fetchGroupDetails(group.id, operation));
           // History restores the client and replays commits before reading ciphertext.
@@ -709,12 +748,18 @@ export const useGroupStore = defineStore('groups', {
           // An invite acceptance is durable even if its realtime hint was missed.
           if ((group.myRole === 'OWNER' || group.myRole === 'ADMIN') && this.mlsState[group.id] === 'ready') {
             await operation.wait(() => this.reconcileMissingMembers(group.id, operation));
+            // Someone removed while this device was away still has a leaf.
+            await operation.wait(() => this.reconcileDepartedMembers(group.id, operation));
           }
+          await operation.wait(() => this.purgeExpiredMessages(group.id, operation));
         } catch (error) {
         operation.assertCurrent();
           console.warn('[GroupStore] offline Suite sync deferred', { groupId: group.id, error });
         }
-      }
+      };
+      await Promise.all(Array.from({ length: SYNC_CONCURRENCY }, async () => {
+        for (let group = queue.shift(); group; group = queue.shift()) await catchUp(group);
+      }));
     },
 
     /** Load the user's encrypted group membership list from local IndexedDB. */
@@ -770,6 +815,8 @@ export const useGroupStore = defineStore('groups', {
           isPublic: boolean;
           createdAt: string;
           updatedAt: string;
+          disappearingMessagesEnabled?: boolean;
+          disappearingMessagesDuration?: number | null;
           members: Array<{
             userId: string;
             deviceId: string;
@@ -807,8 +854,11 @@ export const useGroupStore = defineStore('groups', {
           isPinned: existingGroup?.isPinned,
           // A successful member-only details response proves current membership.
           isLeft: false,
-          disappearingMessagesEnabled: existingGroup?.disappearingMessagesEnabled,
-          disappearingMessagesDuration: existingGroup?.disappearingMessagesDuration,
+          disappearingMessagesEnabled: groupData.disappearingMessagesEnabled ?? existingGroup?.disappearingMessagesEnabled,
+          disappearingMessagesDuration: groupData.disappearingMessagesEnabled === undefined
+            ? existingGroup?.disappearingMessagesDuration : groupData.disappearingMessagesDuration ?? undefined,
+          lastMessageAt: existingGroup?.lastMessageAt,
+          lastPreview: existingGroup?.lastPreview,
           // Preserve myRole from existing if present
           myRole: existingGroup?.myRole,
           members: groupData.members.map((m) => ({
@@ -1066,8 +1116,9 @@ export const useGroupStore = defineStore('groups', {
         // Acceptance may promote a checkpoint even when a later Welcome fails.
         // Never leave a pre-acceptance client cached across that failure.
         mlsClients.delete(groupOperationKey(operation, groupId));
+        let outcome: boolean | 'superseded' = false;
         try {
-          await operation.wait(() => groupCheckpoints.recoverAdd(groupId, operation, {
+          outcome = await operation.wait(() => groupCheckpoints.recoverAdd(groupId, operation, {
             publish: async (commit, epoch) => {
               // Publish the Welcome with the epoch. The outbox still verifies
               // exact receipts and handles legacy split writes under the guard.
@@ -1105,7 +1156,7 @@ export const useGroupStore = defineStore('groups', {
           this.lastError = error instanceof Error ? error.message : 'MLS Add/Welcome recovery required';
           throw error;
         }
-        return pending;
+        return outcome === 'superseded' ? null : pending;
       });
     },
 
@@ -1179,8 +1230,12 @@ export const useGroupStore = defineStore('groups', {
         const history = await operation.wait(() => groupCheckpoints.history<GroupMessage>(groupId, operation));
         if (!reader.rows.length) {
           if (reader.exhausted) return 'done';
-          const { data } = await operation.wait(() => api.get<{ messages: GroupHistoryRow[] }>(
-            '/api/v1/groups/' + groupId + '/messages', { params: { ...(history.cursor ? { after: history.cursor } : {}), limit: String(GROUP_HISTORY_PAGE) } }));
+          const { data } = await syncGet<{ messages: GroupHistoryRow[] }>(operation,
+            '/api/v1/groups/' + groupId + '/messages', { params: {
+              ...(history.cursor ? { after: history.cursor } : {}),
+              ...(history.cursor && history.cursorAt ? { afterAt: history.cursorAt } : {}),
+              limit: String(GROUP_HISTORY_PAGE),
+            } });
           reader.rows = data.messages ?? [];
           reader.exhausted = reader.rows.length < GROUP_HISTORY_PAGE;
           if (!reader.rows.length) return 'done';
@@ -1193,10 +1248,12 @@ export const useGroupStore = defineStore('groups', {
         const next = JSON.parse(JSON.stringify(history)) as GroupHistoryCheckpoint<GroupMessage>;
         const hidden = new Set(next.hiddenIds);
         let read = false;
+        const arrived = new Set<string>();
         for (const row of batch) {
           // Only ordered HTTP reduction advances this cursor. State, history
           // and this contiguous server-log position share one encrypted row.
           next.cursor = row.id;
+          next.cursorAt = row.createdAt;
           // A fresh Welcome cannot decrypt pre-join ciphertext, and our own is
           // already in local history.
           if (history.joinedEpoch !== undefined && row.epoch < history.joinedEpoch) continue;
@@ -1205,7 +1262,8 @@ export const useGroupStore = defineStore('groups', {
           const sender = this.groups.get(groupId)?.members.find((member) => member.userId === row.senderId);
           const base = { groupId, senderId: row.senderId, senderDeviceId: row.senderDeviceId,
             senderUsername: sender?.username ?? '', senderProfile: sender?.profile ?? null,
-            epoch: row.epoch, createdAt: row.createdAt, reactions: {} };
+            epoch: row.epoch, createdAt: row.createdAt, reactions: {},
+            ...(row.expiresAt ? { expiresAt: row.expiresAt } : {}) };
           let plaintext: string;
           try { plaintext = await operation.wait(() => working.decrypt(row.ciphertext)); }
           catch (error) {
@@ -1223,12 +1281,15 @@ export const useGroupStore = defineStore('groups', {
             next.messages = reduceGroupControl(next.messages, wire, row.senderId);
           } else if (!hidden.has(wire.id) && !next.messages.some((message) => message.id === wire.id)) {
             next.messages.push({ ...base, id: wire.id, content: wire.text, replyTo: wire.replyTo ?? null, attachment: wire.attachment ?? null });
+            if (row.senderId !== operation.uid) arrived.add(wire.id);
           }
         }
         // Nothing to save when the next epoch's cursor will pass these rows anyway.
         if (!read && beyond >= 0) return 'ahead';
+        next.messages = next.messages.filter(notExpired);
         next.messages.sort((a, b) => Date.parse(a.createdAt) - Date.parse(b.createdAt));
         await operation.wait(() => this.persistMls(groupId, deviceId, working, operation, next));
+        this.noteArrivals(groupId, next.messages.filter((message) => arrived.has(message.id)).length);
         if (beyond >= 0) return 'ahead';
       }
 
@@ -1275,11 +1336,19 @@ export const useGroupStore = defineStore('groups', {
       const me = this.groups.get(groupId)?.members.find((member) => member.userId === operation.uid);
       history.messages.push({ id: clientId, groupId, senderId: operation.uid, senderDeviceId: deviceId,
         senderUsername: me?.username ?? useAuthStore().user?.username ?? '', senderProfile: me?.profile ?? null,
-        content, replyTo, attachment, epoch: working.epoch, createdAt: new Date().toISOString(), reactions: {} });
+        content, replyTo, attachment, epoch: working.epoch, createdAt: new Date().toISOString(), reactions: {},
+        ...this.expiryFor(groupId) });
       await operation.wait(() => this.persistMls(groupId, deviceId, working, operation, history));
       operation.assertCurrent();
-      if (vault.transport !== transport) throw new Error('Vault transport changed before Suite send');
-      transport.sendGroupMessage(groupId, ciphertext, working.epoch);
+      try {
+        if (vault.transport !== transport) throw new Error('Vault transport changed before Suite send');
+        transport.sendGroupMessage(groupId, ciphertext, working.epoch, clientId);
+      } catch (error) {
+        // The message is already in the timeline; say so there instead of
+        // handing the draft back and ending up with it twice.
+        console.warn('[GroupStore] Suite message not sent', { groupId, error });
+        await operation.wait(() => this.setMessageFailed(groupId, clientId, operation));
+      }
       return clientId;
 
       });
@@ -1315,7 +1384,8 @@ export const useGroupStore = defineStore('groups', {
       await operation.wait(() => this.persistMls(groupId, deviceId, working, operation, history));
       operation.assertCurrent();
       if (vault.transport !== transport) throw new Error('Vault transport changed before Suite control send');
-      transport.sendGroupMessage(groupId, ciphertext, working.epoch);
+      // Its own id, so a refusal is never pinned on a chat message.
+      transport.sendGroupMessage(groupId, ciphertext, working.epoch, 'ctl_' + crypto.randomUUID());
       if (payload.type === 'delete') {
         history.messages = reduceGroupControl(history.messages, payload, operation.uid);
         await operation.wait(() => this.persistMls(groupId, deviceId, working, operation, history));
@@ -1332,41 +1402,53 @@ export const useGroupStore = defineStore('groups', {
       return !!(this.rateLimitedUntil && Date.now() < this.rateLimitedUntil);
     },
 
-    applyGroupReaction(
-      groupId: string,
-      targetId: string,
-      emoji: string,
-      actorId: string,
-      remove: boolean,
-    ): void {
-      const message = this.messages[groupId]?.find((item) => item.id === targetId);
-      if (!message || !actorId || !emoji) return;
-      if (!remove) {
-        for (const [otherEmoji, actors] of Object.entries(message.reactions)) {
-          if (otherEmoji === emoji) continue;
-          const remaining = actors.filter((id) => id !== actorId);
-          if (remaining.length === 0) delete message.reactions[otherEmoji];
-          else message.reactions[otherEmoji] = remaining;
-        }
-      }
-
-      const current = message.reactions[emoji] ?? [];
-      const next = remove
-        ? current.filter((id) => id !== actorId)
-        : current.includes(actorId)
-          ? current
-          : [...current, actorId];
-      if (next.length === 0) delete message.reactions[emoji];
-      else message.reactions[emoji] = next;
+    expiryFor(groupId: string): { expiresAt?: string } {
+      const group = this.groups.get(groupId);
+      if (!group?.disappearingMessagesEnabled || !group.disappearingMessagesDuration) return {};
+      return { expiresAt: new Date(Date.now() + group.disappearingMessagesDuration * 1000).toISOString() };
     },
 
-    applyGroupDelete(groupId: string, targetId: string, actorId: string): void {
-      const messages = this.messages[groupId] ?? [];
-      const target = messages.find((item) => item.id === targetId);
-      // Delete-for-everyone controls are honored only from the authenticated
-      // outer sender of the original message; encrypted JSON cannot spoof this.
-      if (!target || target.senderId !== actorId) return;
-      this.messages[groupId] = messages.filter((item) => item.id !== targetId);
+    async setMessageFailed(groupId: string, messageId: string, operation: GroupOperation = captureGroupScope()): Promise<void> {
+      return withGroupOperation(operation, groupId, async (operation) => {
+        const client = mlsClients.get(groupOperationKey(operation, groupId));
+        if (!client) return;
+        const history = await operation.wait(() => groupCheckpoints.history<GroupMessage>(groupId, operation));
+        const message = history.messages.find((item) => item.id === messageId && item.senderId === operation.uid);
+        if (!message) return;
+        message.failed = true;
+        await operation.wait(() => this.persistMls(groupId, requireGroupDevice(operation), client, operation, history));
+      });
+    },
+
+    /** Encrypt an unsent message again at the current epoch. Readers skip repeats by its id. */
+    async retryMessage(groupId: string, messageId: string, operation: GroupOperation = captureGroupScope()): Promise<void> {
+      return withGroupOperation(operation, groupId, async (operation) => {
+        const deviceId = requireGroupDevice(operation);
+        const vault = useVaultStore();
+        await operation.wait(() => vault.ensureTransportConnected());
+        const transport = vault.transport;
+        if (!transport || !await operation.wait(() => this.loadMlsClient(groupId, operation))) throw new Error('Suite encryption is not ready');
+        const current = mlsClients.get(groupOperationKey(operation, groupId));
+        if (!current) throw new Error('MLS state unavailable');
+        const history = await operation.wait(() => groupCheckpoints.history<GroupMessage>(groupId, operation));
+        const message = history.messages.find((item) => item.id === messageId && item.senderId === operation.uid);
+        if (!message) return;
+        const validator = await operation.wait(() => this.buildCredentialValidator(groupId, operation));
+        const working = cloneCheckpointClient(current, validator);
+        const wire: GroupWirePayload = { v: 1, type: 'message', id: message.id, text: message.content,
+          ...(message.replyTo ? { replyTo: message.replyTo } : {}), ...(message.attachment ? { attachment: message.attachment } : {}) };
+        const ciphertext = await operation.wait(() => working.encrypt(JSON.stringify(wire)));
+        message.epoch = working.epoch;
+        delete message.failed;
+        await operation.wait(() => this.persistMls(groupId, deviceId, working, operation, history));
+        operation.assertCurrent();
+        try {
+          transport.sendGroupMessage(groupId, ciphertext, working.epoch, message.id);
+        } catch (error) {
+          console.warn('[GroupStore] Suite message not sent', { groupId, error });
+          await operation.wait(() => this.setMessageFailed(groupId, messageId, operation));
+        }
+      });
     },
 
     async toggleGroupReaction(groupId: string, targetId: string, emoji: string, operation: GroupOperation = captureGroupScope()): Promise<void> {
@@ -1426,24 +1508,8 @@ export const useGroupStore = defineStore('groups', {
           this.messages[groupId] = checkpoint.messages;
           const group = this.groups.get(groupId);
           if (group) group.epoch = client.epoch;
+          this.noteLatest(groupId, checkpoint.messages, operation);
         }));
-
-      });
-    },
-
-    /**
-     * Persist reduced history in the same encrypted checkpoint as MLS state.
-     * Senders retain their local outbound plaintext because they cannot decrypt
-     * their own relayed application ciphertext again.
-     */
-    async persistGroupMessages(groupId: string, operation: GroupOperation): Promise<void> {
-      return withGroupOperation(operation, groupId, async (operation) => {
-      operation.assertCurrent();
-      const client = mlsClients.get(groupOperationKey(operation, groupId));
-      if (!client) throw new Error('Suite history requires a loaded MLS checkpoint');
-      const history = await operation.wait(() => groupCheckpoints.history<GroupMessage>(groupId, operation));
-      history.messages = JSON.parse(JSON.stringify(this.messages[groupId] ?? history.messages)) as GroupMessage[];
-      await operation.wait(() => this.persistMls(groupId, requireGroupDevice(operation), client, operation, history));
 
       });
     },
@@ -1601,7 +1667,10 @@ export const useGroupStore = defineStore('groups', {
       const authStore = useAuthStore();
       if (!authStore.isLoggedIn) return false;
       try {
-        await operation.wait(() => authed('delete', `/api/v1/groups/${groupId}`, undefined, operation));
+        // A Suite we left is only ours to forget; the server would refuse.
+        if (!this.groups.get(groupId)?.isLeft) {
+          await operation.wait(() => authed('delete', `/api/v1/groups/${groupId}`, undefined, operation));
+        }
         // Remove from local groups (this is the "leave a group AND delete" path —
         // the group will no longer show in the suites tab and its messages are dropped).
         this.groups.delete(groupId);
@@ -1626,22 +1695,6 @@ export const useGroupStore = defineStore('groups', {
       }
 
       });
-    },
-
-    /** Request to rejoin a group the user has left. Sends request to owner. */
-    async requestRejoin(groupId: string, operation: GroupOperation = captureGroupScope()): Promise<boolean> {
-      operation.assertCurrent();
-      const authStore = useAuthStore();
-      if (!authStore.isLoggedIn) return false;
-      try {
-        await operation.wait(() => authed('post', `/api/v1/groups/${groupId}/rejoin-request`, undefined, operation));
-        return true;
-      } catch (error) {
-        operation.assertCurrent();
-        console.error('[GroupStore] Failed to request rejoin:', error);
-        this.lastError = error instanceof Error ? error.message : 'Failed to request rejoin';
-        return false;
-      }
     },
 
     /** Configure disappearing messages for a group. OWNER/ADMIN only. */
@@ -1706,8 +1759,9 @@ export const useGroupStore = defineStore('groups', {
           // Then active (not left) groups
           if (!a?.isLeft && b?.isLeft) return -1;
           if (a?.isLeft && !b?.isLeft) return 1;
-          // Then by name
-          return (a?.name || '').localeCompare(b?.name || '');
+          // Then whatever was said most recently, then by name
+          const active = (b?.lastMessageAt || b?.createdAt || '').localeCompare(a?.lastMessageAt || a?.createdAt || '');
+          return active || (a?.name || '').localeCompare(b?.name || '');
         });
       } catch (e) {
         console.warn('[GroupStore] Failed to sort groups:', e);
@@ -1932,8 +1986,8 @@ export const useGroupStore = defineStore('groups', {
       let hasMore = true;
       while (hasMore) {
         const afterEpoch = client.epoch;
-        const { data } = await operation.wait(() => api.get<{ currentEpoch: number; commits: Array<{ epoch: number; commit: string; senderDeviceId: string }> }>(
-          '/api/v1/groups/' + groupId + '/mls/commits', { params: { afterEpoch } }));
+        const { data } = await syncGet<{ currentEpoch: number; commits: Array<{ epoch: number; commit: string; senderDeviceId: string }> }>(operation,
+          '/api/v1/groups/' + groupId + '/mls/commits', { params: { afterEpoch } });
         const commits = data.commits ?? [];
         if (data.currentEpoch > client.epoch && commits[0]?.epoch !== client.epoch + 1) throw new Error('MLS commit history gap; local evidence retained');
         for (const item of commits) {
@@ -2039,6 +2093,8 @@ export const useGroupStore = defineStore('groups', {
       return withGroupOperation(operation, groupId, async (operation) => {
         const deviceId = requireGroupDevice(operation);
         try {
+          // Another admin can win the epoch we prepared for; then start over.
+          for (let attempt = 0; attempt < 3; attempt++) {
           // Even duplicate events must drain an existing Welcome outbox first.
           if (!await operation.wait(() => this.loadMlsClient(groupId, operation))) {
             throw new Error('MLS Add incomplete: local state unavailable');
@@ -2073,10 +2129,21 @@ export const useGroupStore = defineStore('groups', {
             recipients: missing.map((member) => ({ userId: member.userId, deviceId: member.deviceId, status: 'pending' })),
           };
           await operation.wait(() => groupCheckpoints.stageAdd(groupId, pending, operation));
-          await operation.wait(() => this.recoverPendingAdd(groupId, operation));
+          let published: PreparedMlsAdd | null;
+          try {
+            published = await operation.wait(() => this.recoverPendingAdd(groupId, operation));
+          } catch (error) {
+            operation.assertCurrent();
+            if (!(error instanceof PendingMlsRecoveryError)) throw error;
+            // The ordered log can now say whether the commit got in.
+            published = await operation.wait(() => this.recoverPendingAdd(groupId, operation));
+          }
           // Recovery invalidates the old live client. Reload the accepted
           // checkpoint, then replay any subsequent ordered commits as usual.
           await operation.wait(() => this.loadMlsClient(groupId, operation));
+          if (published) return;
+          }
+          throw new Error('The Suite kept changing; try adding them again');
         } catch (error) {
           operation.assertCurrent();
           this.lastError = error instanceof Error ? error.message : 'MLS Add/Welcome recovery required';
@@ -2091,11 +2158,19 @@ export const useGroupStore = defineStore('groups', {
      * send just got rejected. Reconcile from server tree state, then notify the
      * user that a refresh is needed (their just-typed message was not stored).
      */
-    async handleEpochMismatch(groupId: string, receivedEpoch?: number, operation: GroupOperation = captureGroupScope()): Promise<void> {
+    async handleEpochMismatch(groupId: string, receivedEpoch?: number, operation: GroupOperation = captureGroupScope(), clientId?: string): Promise<void> {
       return withGroupOperation(operation, groupId, async (operation) => {
       operation.assertCurrent();
       try {
         await operation.wait(() => this.syncMlsCommits(groupId, operation));
+        const message = (this.messages[groupId] ?? []).find((item) => item.id === clientId);
+        if (!clientId || !message) return;
+        if (resentMessages.has(clientId)) {
+          await operation.wait(() => this.setMessageFailed(groupId, clientId, operation));
+          return;
+        }
+        resentMessages.add(clientId);
+        await operation.wait(() => this.retryMessage(groupId, clientId, operation));
       } catch (err) {
         operation.assertCurrent();
         console.error('[GroupStore] ordered commit replay failed after epoch mismatch', {
@@ -2103,6 +2178,7 @@ export const useGroupStore = defineStore('groups', {
           receivedEpoch,
           err,
         });
+        if (clientId) await operation.wait(() => this.setMessageFailed(groupId, clientId, operation));
       }
 
       });
@@ -2115,16 +2191,10 @@ export const useGroupStore = defineStore('groups', {
      * message this rejection names as failed — otherwise it keeps looking sent
      * while recipients never receive it.
      *
-     * Correlation: the frame carries (groupId, epoch). GROUP_MESSAGE_SUBMIT
-     * carries no client id and GROUP_MESSAGE_ACK carries the server id, so the
-     * local message is identified by the group and the epoch it was encrypted
-     * at; the newest pending (failed-free) own message there is the one the
-     * server just refused.
+     * The frame names the message by `clientId`. A server without it sends only
+     * the epoch, where the newest own message not yet failed is the one refused.
      */
-    handleMessageRejected(groupId: string, epoch?: number, reason?: string, operation: GroupOperation = captureGroupScope()): void {
-      // Synchronous local bookkeeping only: no persisted write, so it does not
-      // need the group-operation lease (and must not fake one — creating a lease
-      // without draining it would serialize unrelated work behind a no-op).
+    handleMessageRejected(groupId: string, epoch?: number, reason?: string, operation: GroupOperation = captureGroupScope(), clientId?: string): void {
       try {
         operation.assertCurrent();
       } catch {
@@ -2136,15 +2206,20 @@ export const useGroupStore = defineStore('groups', {
         (message) =>
           !message.failed &&
           message.senderId === operation.uid &&
-          (epoch === undefined || message.epoch === epoch),
+          (clientId ? message.id === clientId : epoch === undefined || message.epoch === epoch),
       );
       const target = mine[mine.length - 1];
+      this.lastError =
+        reason === 'NOT_ALLOWED' || reason === 'NOT_A_MEMBER'
+          ? 'You do not have permission to post in this Suite'
+          : reason === 'SERIALIZATION_CONFLICT'
+            ? 'A Suite message could not be delivered; it is marked failed and was not sent.'
+            : 'A Suite message was not delivered; it is marked failed.';
       if (!target) return;
       target.failed = true;
-      this.lastError =
-        reason === 'SERIALIZATION_CONFLICT'
-          ? 'A Suite message could not be delivered; it is marked failed and was not sent.'
-          : 'A Suite message was not delivered; it is marked failed.';
+      void this.setMessageFailed(groupId, target.id, operation).catch((error) => {
+        console.warn('[GroupStore] Failed to record an unsent Suite message', error);
+      });
     },
 
     /**
@@ -2325,10 +2400,7 @@ export const useGroupStore = defineStore('groups', {
       const arrived = (this.messages[payload.groupId] ?? []).filter((message) => !before.has(message.id) && message.senderId !== operation.uid);
       if (!arrived.length) return;
       if (this.activeGroupId === payload.groupId && (typeof document === 'undefined' || document.visibilityState === 'visible')) this.markGroupRead(payload.groupId);
-      else {
-        this.unreadCounts = { ...this.unreadCounts, [payload.groupId]: (this.unreadCounts[payload.groupId] ?? 0) + arrived.length };
-        await operation.wait(() => playNotificationSound().catch(() => {}));
-      }
+      else await operation.wait(() => playNotificationSound().catch(() => {}));
 
       });
     },
@@ -2336,73 +2408,53 @@ export const useGroupStore = defineStore('groups', {
     markGroupRead(groupId: string): void {
       if (!this.unreadCounts[groupId]) return;
       this.unreadCounts = { ...this.unreadCounts, [groupId]: 0 };
+      this.saveUnread();
     },
 
-    async getLocalDb(): Promise<{ rooms: { put: (data: unknown) => Promise<void> } }> {
-      // Placeholder - actual implementation would use IndexedDB or similar
-      return {
-        rooms: {
-          put: async () => {
-            console.log('[GroupStore] LocalDB rooms.put called (placeholder)');
-          },
-        },
-      };
+    /** Counts what was just decrypted, however it arrived. */
+    noteArrivals(groupId: string, count: number): void {
+      if (!count) return;
+      if (this.activeGroupId === groupId && (typeof document === 'undefined' || document.visibilityState === 'visible')) return;
+      this.unreadCounts = { ...this.unreadCounts, [groupId]: (this.unreadCounts[groupId] ?? 0) + count };
+      this.saveUnread();
     },
 
-    /**
-     * Update group metadata (name, avatar, description, isPublic)
-     */
-    async updateGroupMeta(
-      groupId: string,
-      updates: { name?: string; avatarUrl?: string; description?: string; isPublic?: boolean },
-      operation: GroupOperation = captureGroupScope()): Promise<boolean> {
-      operation.assertCurrent();
-      try {
-        const response = await operation.wait(() => authed<{
-          groupId: string;
-          name: string;
-          avatarUrl: string | null;
-          description: string | null;
-          isPublic: boolean;
-          epoch: number;
-          updatedAt: string;
-        }>('patch', `/api/v1/groups/${groupId}/meta`, updates, operation));
+    /** Counts only, never content. */
+    saveUnread(): void {
+      const uid = useAuthStore().user?.id;
+      if (!uid) return;
+      try { localStorage.setItem(unreadKey(uid), JSON.stringify(this.unreadCounts)); } catch { /* a lost badge is harmless */ }
+    },
 
-        const group = this.groups.get(groupId);
-        if (group) {
-          const updated = {
-            ...group,
-            name: response.name,
-            avatarUrl: response.avatarUrl,
-            description: response.description,
-            isPublic: response.isPublic,
-            epoch: response.epoch,
-            updatedAt: response.updatedAt,
-          };
-          this.groups = new Map(this.groups).set(groupId, updated);
-          this.myGroups = this.myGroups.map((item) =>
-            item.id === groupId
-              ? {
-                  ...item,
-                  name: response.name,
-                  avatarUrl: response.avatarUrl,
-                  description: response.description,
-                  isPublic: response.isPublic,
-                  epoch: response.epoch,
-                  updatedAt: response.updatedAt,
-                }
-              : item,
-          );
-          await operation.wait(() => this.persistGroupsToLocalVault(operation));
+    noteLatest(groupId: string, messages: GroupMessage[], operation: GroupOperation): void {
+      const last = messages[messages.length - 1];
+      const index = this.myGroups.findIndex((group) => group.id === groupId);
+      const summary = this.myGroups[index];
+      if (!last || !summary) return;
+      const lastPreview = last.content.trim().slice(0, 80) || (last.attachment ? 'attachment' : '');
+      if (summary.lastMessageAt === last.createdAt && summary.lastPreview === lastPreview) return;
+      this.myGroups[index] = { ...summary, lastMessageAt: last.createdAt, lastPreview };
+      const group = this.groups.get(groupId);
+      if (group) Object.assign(group, { lastMessageAt: last.createdAt, lastPreview });
+      // The list is stored encrypted, so the preview may live in it.
+      void this.persistGroupsToLocalVault(operation).catch((error) => {
+        console.warn('[GroupStore] Failed to persist Suite preview', error);
+      });
+    },
+
+    /** Remove disappearing messages whose time has passed. */
+    async purgeExpiredMessages(groupId: string, operation: GroupOperation = captureGroupScope()): Promise<void> {
+      if ((this.messages[groupId] ?? []).every(notExpired)) return;
+      return withGroupOperation(operation, groupId, async (operation) => {
+        const client = mlsClients.get(groupOperationKey(operation, groupId));
+        if (!client) {
+          this.messages[groupId] = (this.messages[groupId] ?? []).filter(notExpired);
+          return;
         }
-
-        return true;
-      } catch (error) {
-        operation.assertCurrent();
-        console.error('[GroupStore] Failed to update group meta:', error);
-        this.lastError = error instanceof Error ? error.message : 'Failed to update group';
-        return false;
-      }
+        const history = await operation.wait(() => groupCheckpoints.history<GroupMessage>(groupId, operation));
+        history.messages = history.messages.filter(notExpired);
+        await operation.wait(() => this.persistMls(groupId, requireGroupDevice(operation), client, operation, history));
+      });
     },
 
     /**
@@ -2717,10 +2769,12 @@ export const useGroupStore = defineStore('groups', {
       if (!removedDeviceIds.length) return;
       if (!await operation.wait(() => this.loadMlsClient(groupId, operation))) throw new Error('MLS removal incomplete: local state unavailable');
       for (const removedDeviceId of removedDeviceIds) {
+        for (let attempt = 0; ; attempt++) {
         await operation.wait(() => this.drainBeforeCommit(groupId, operation));
         const client = mlsClients.get(groupOperationKey(operation, groupId));
         if (!client) throw new Error('MLS state unavailable');
-        if (!client.listMemberDeviceIds().includes(removedDeviceId)) continue;
+        if (!client.listMemberDeviceIds().includes(removedDeviceId)) break;
+        if (attempt === 3) throw new Error('The Suite kept changing; try removing them again');
         const validator = await operation.wait(() => this.buildCredentialValidator(groupId, operation));
         const working = MlsGroupClient.cloneWithValidator(client, validator);
         const { commitB64 } = await operation.wait(() => working.removeMember(removedDeviceId));
@@ -2728,36 +2782,72 @@ export const useGroupStore = defineStore('groups', {
           beforeSerialized: client.serialize(), serialized: working.serialize(), cipherSuite: working.ciphersuite,
           epoch: working.epoch, commit: commitB64 };
         await operation.wait(() => groupCheckpoints.stageRemoval(groupId, pending, operation));
-        await operation.wait(() => this.recoverPendingRemoval(groupId, true, operation));
+        try {
+          await operation.wait(() => this.recoverPendingRemoval(groupId, true, operation));
+        } catch (error) {
+          operation.assertCurrent();
+          if (!(error instanceof PendingMlsRecoveryError)) throw error;
+          await operation.wait(() => this.recoverPendingRemoval(groupId, true, operation));
+        }
         await operation.wait(() => this.loadMlsClient(groupId, operation));
+        }
       }
 
       });
     },
 
     /**
-     * Update group permissions
+     * Update group metadata (name, avatar, description, isPublic)
      */
-    async updatePermissions(
+    async updateGroupMeta(
       groupId: string,
-      targetUserId: string | null,
-      permissions: Partial<GroupPermissions>,
+      updates: { name?: string; avatarUrl?: string; description?: string; isPublic?: boolean },
       operation: GroupOperation = captureGroupScope()): Promise<boolean> {
       operation.assertCurrent();
-      // Default (group-wide) permission editing is not yet supported by the
-      // backend — permissions are per-member only. Fail explicitly rather than
-      // hitting a nonexistent endpoint.
-      if (!targetUserId) {
-        this.lastError = 'permissions are per-member; select a member first';
-        return false;
-      }
       try {
-        await operation.wait(() => authed('patch', `/api/v1/groups/${groupId}/permissions/${targetUserId}`, permissions, operation));
+        const response = await operation.wait(() => authed<{
+          groupId: string;
+          name: string;
+          avatarUrl: string | null;
+          description: string | null;
+          isPublic: boolean;
+          epoch: number;
+          updatedAt: string;
+        }>('patch', `/api/v1/groups/${groupId}/meta`, updates, operation));
+
+        const group = this.groups.get(groupId);
+        if (group) {
+          const updated = {
+            ...group,
+            name: response.name,
+            avatarUrl: response.avatarUrl,
+            description: response.description,
+            isPublic: response.isPublic,
+            epoch: response.epoch,
+            updatedAt: response.updatedAt,
+          };
+          this.groups = new Map(this.groups).set(groupId, updated);
+          this.myGroups = this.myGroups.map((item) =>
+            item.id === groupId
+              ? {
+                  ...item,
+                  name: response.name,
+                  avatarUrl: response.avatarUrl,
+                  description: response.description,
+                  isPublic: response.isPublic,
+                  epoch: response.epoch,
+                  updatedAt: response.updatedAt,
+                }
+              : item,
+          );
+          await operation.wait(() => this.persistGroupsToLocalVault(operation));
+        }
+
         return true;
       } catch (error) {
         operation.assertCurrent();
-        console.error('[GroupStore] Failed to update permissions:', error);
-        this.lastError = error instanceof Error ? error.message : 'Failed to update permissions';
+        console.error('[GroupStore] Failed to update group meta:', error);
+        this.lastError = error instanceof Error ? error.message : 'Failed to update group';
         return false;
       }
     },
@@ -2805,6 +2895,35 @@ export const useGroupStore = defineStore('groups', {
           backendMessage || (error instanceof Error ? error.message : 'Failed to create suite');
         return null;
       }
+    },
+
+    async fetchGroupInvites(groupId: string, operation: GroupOperation = captureGroupScope()): Promise<Array<{ id: string; username: string; createdAt: string }>> {
+      try {
+        const { data } = await operation.wait(() => api.get<{ invites: Array<{ id: string; username: string; createdAt: string }> }>(
+          `/api/v1/groups/${groupId}/invites`));
+        return data.invites ?? [];
+      } catch (error) {
+        operation.assertCurrent();
+        console.warn('[GroupStore] Failed to fetch pending invites', error);
+        return [];
+      }
+    },
+
+    async cancelGroupInvite(groupId: string, inviteId: string, operation: GroupOperation = captureGroupScope()): Promise<boolean> {
+      try {
+        await operation.wait(() => authed('delete', `/api/v1/groups/${groupId}/invites/${inviteId}`, undefined, operation));
+        return true;
+      } catch (error) {
+        operation.assertCurrent();
+        this.lastError = (error as { response?: { data?: { error?: string } } }).response?.data?.error ?? 'Could not cancel the invite';
+        return false;
+      }
+    },
+
+    /** Name, roles or settings changed elsewhere. */
+    async handleGroupUpdated(groupId: string, operation: GroupOperation = captureGroupScope()): Promise<void> {
+      await operation.wait(() => this.fetchGroups(operation));
+      await operation.wait(() => this.fetchGroupDetails(groupId, operation));
     },
 
     /** Send an invite to join a suite (owner/admin only). */
@@ -2855,6 +2974,7 @@ export const useGroupStore = defineStore('groups', {
       missingMlsWelcomes.clear();
       mlsMembershipReconciliations.clear();
       pendingKeyPackages.clear();
+      resentMessages.clear();
       this.groupsLoading = false;
       this.messagesLoading = false;
       this.lastError = null;

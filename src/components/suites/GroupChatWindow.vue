@@ -404,6 +404,15 @@
                 </div>
               </div>
 
+              <button
+                v-if="message.failed && isOwnMessage(message)"
+                type="button"
+                class="group-message-retry"
+                @click.stop="retryMessage(message)"
+              >
+                not sent · retry
+              </button>
+
               <MessageReactions
                 :reactions="message.reactions"
                 :current-actor="authStore.user?.id || ''"
@@ -1185,7 +1194,9 @@ onMounted(() => {
   void scrollToBottom(false);
   detailsPoll = setInterval(() => {
     const groupId = groupStore.activeGroupId;
-    if (groupId) void groupStore.fetchGroupDetails(groupId);
+    if (!groupId) return;
+    void groupStore.fetchGroupDetails(groupId);
+    void groupStore.purgeExpiredMessages(groupId).catch(() => {});
   }, 15_000);
 });
 
@@ -1420,6 +1431,16 @@ function onInputKeydown(event: KeyboardEvent) {
   if (isSendEnter(event)) {
     event.preventDefault();
     void handleSendMessage();
+  }
+}
+
+async function retryMessage(message: GroupMessage) {
+  const groupId = groupStore.activeGroupId;
+  if (!groupId) return;
+  try {
+    await groupStore.retryMessage(groupId, message.id);
+  } catch {
+    $q.notify({ type: 'negative', message: 'could not send' });
   }
 }
 
@@ -1956,6 +1977,17 @@ async function pickReaction(emoji: string) {
 
 .group-message-text--lost {
   opacity: 0.55;
+}
+
+.group-message-retry {
+  align-self: flex-start;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--q-negative);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  cursor: pointer;
 }
 
 .group-message-gif {
