@@ -48,7 +48,7 @@
   letter-spacing: var(--ls-tight);
 }
 .vault-msg-time {
-  color: rgba(255, 255, 255, 0.2);
+  color: rgb(var(--m-textDim-rgb));
   font-family: var(--font-mono);
   font-size: var(--fs-xs);
   letter-spacing: var(--ls-tight);
@@ -136,7 +136,7 @@
   overflow: hidden;
   min-width: 0;
   flex: 1 1 auto;
-  color: rgba(255, 255, 255, 0.35);
+  color: rgb(var(--m-textMuted-rgb));
   font-family: var(--font-mono);
   font-size: var(--fs-xs);
   text-overflow: ellipsis;

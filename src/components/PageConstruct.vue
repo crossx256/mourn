@@ -681,7 +681,7 @@ onUnmounted(() => {
   justify-content: space-between;
   font-size: 10px;
   letter-spacing: 0.25em;
-  color: rgb(var(--m-accent-rgb, 255 0 0) / 0.6);
+  color: rgb(var(--m-accent-rgb, 255 0 0));
   margin-bottom: 6px;
   text-transform: lowercase;
 }
@@ -741,7 +741,7 @@ onUnmounted(() => {
 .status-line {
   font-size: 9px;
   letter-spacing: 0.15em;
-  color: #333;
+  color: rgb(var(--m-textDim-rgb));
   text-transform: uppercase;
   transition: all 0.3s;
   display: flex;
@@ -773,7 +773,7 @@ onUnmounted(() => {
   text-align: center;
   font-size: 9px;
   letter-spacing: 0.2em;
-  color: #333;
+  color: rgb(var(--m-textDim-rgb));
   z-index: 30;
   cursor: pointer;
   transition: color 0.3s;

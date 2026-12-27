@@ -295,3 +295,17 @@ body,
 .q-field__suffix {
   color: rgb(var(--m-textMuted-rgb)) !important;
 }
+
+/* Quasar's own defaults are black text for light pages. Components without the
+   `dark` prop fell back to them and were unreadable on this app's black. */
+.q-table__card,
+.q-tree__node-header-content,
+.q-loading {
+  color: rgb(var(--m-text-rgb));
+}
+.q-field__marginal,
+.q-field__bottom,
+.q-checkbox__inner--falsy,
+.q-radio__inner--falsy {
+  color: rgb(var(--m-textMuted-rgb));
+}

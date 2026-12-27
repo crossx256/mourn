@@ -672,7 +672,7 @@ onUnmounted(cleanup);
 .ritual-status-line {
   font-size: 9px;
   letter-spacing: 0.15em;
-  color: #333;
+  color: rgb(var(--m-textDim-rgb));
   text-transform: uppercase;
   transition:
     color 0.4s,
@@ -707,7 +707,7 @@ onUnmounted(cleanup);
   text-align: center;
   font-size: 10px;
   letter-spacing: 0.08em;
-  color: #333;
+  color: rgb(var(--m-textDim-rgb));
   z-index: 5;
   font-style: italic;
   text-shadow:

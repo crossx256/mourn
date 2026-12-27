@@ -8158,7 +8158,7 @@ $vault-warning: #ffaa00;
 :global(html[data-client-theme='on']:is(:not([data-theme='crimson']), [data-theme-accent]) .messaging-page-root) {
   --vault-picker-accent-rgb: var(--m-accent-rgb, 255 0 0);
   --vault-picker-border: rgb(var(--m-accent-rgb, 255 0 0));
-  --vault-pull-muted: rgb(var(--m-accent-rgb, 255 0 0) / 0.48);
+  --vault-pull-muted: rgb(var(--m-accent-rgb, 255 0 0) / 0.85);
 }
 
 /* prettier-ignore */
@@ -8701,7 +8701,7 @@ $vault-warning: #ffaa00;
 
 .vault-cat-count {
   font-size: var(--fs-xs);
-  color: rgba(255, 255, 255, 0.25);
+  color: rgb(var(--m-textDim-rgb));
   margin-left: auto;
 }
 
@@ -8717,7 +8717,7 @@ $vault-warning: #ffaa00;
 }
 
 .vault-empty-icon {
-  color: rgba(255, 255, 255, 0.1);
+  color: rgb(var(--m-textDim-rgb));
 }
 
 .vault-empty-label {
@@ -8731,7 +8731,7 @@ $vault-warning: #ffaa00;
 .vault-empty-sub {
   font-family: var(--font-mono);
   font-size: var(--fs-xs);
-  color: rgba(255, 255, 255, 0.25);
+  color: rgb(var(--m-textDim-rgb));
 }
 
 .vault-empty-action {
@@ -8899,7 +8899,7 @@ $vault-warning: #ffaa00;
 .vault-center-empty-sub {
   font-family: var(--font-mono);
   font-size: var(--fs-xs);
-  color: rgba(255, 255, 255, 0.25);
+  color: rgb(var(--m-textDim-rgb));
   text-align: center;
   line-height: 1.6;
 }
@@ -9200,7 +9200,7 @@ $vault-warning: #ffaa00;
 .vault-messages-empty-sub {
   font-family: var(--font-mono);
   font-size: var(--fs-xs);
-  color: rgba(255, 255, 255, 0.2);
+  color: rgb(var(--m-textDim-rgb));
   text-align: center;
   line-height: 1.7;
 }
@@ -9234,7 +9234,7 @@ $vault-warning: #ffaa00;
   font-size: var(--fs-xs);
   letter-spacing: var(--ls-wide);
   text-transform: lowercase;
-  color: rgba(255, 255, 255, 0.25);
+  color: rgb(var(--m-textDim-rgb));
   white-space: nowrap;
   padding: 0 4px;
 }
@@ -9321,7 +9321,7 @@ $vault-warning: #ffaa00;
 .vault-msg-time {
   font-family: var(--font-mono);
   font-size: var(--fs-xs);
-  color: rgba(255, 255, 255, 0.2);
+  color: rgb(var(--m-textDim-rgb));
   letter-spacing: var(--ls-tight);
 }
 
@@ -9621,7 +9621,7 @@ $vault-warning: #ffaa00;
 }
 
 .vault-expired-icon {
-  color: rgba(255, 0, 0, 0.5);
+  color: rgb(var(--m-danger-rgb));
 }
 
 .vault-expired-title {
@@ -10058,7 +10058,7 @@ $vault-warning: #ffaa00;
 .vault-device-lastseen {
   font-family: var(--font-mono);
   font-size: var(--fs-xs);
-  color: rgba(255, 255, 255, 0.4);
+  color: rgb(var(--m-textDim-rgb));
 }
 
 /* Link Health Info */
@@ -10174,7 +10174,7 @@ $vault-warning: #ffaa00;
   }
 
   &--danger {
-    color: rgba(255, 0, 0, 0.6);
+    color: rgb(var(--m-danger-rgb));
 
     &:hover {
       color: $vault-danger;
@@ -10559,7 +10559,7 @@ $vault-warning: #ffaa00;
 }
 
 .vault-reaction-bar-plus {
-  color: rgba(255, 255, 255, 0.4);
+  color: rgb(var(--m-textMuted-rgb));
 
   &:hover {
     color: rgba(255, 255, 255, 0.7);
@@ -10591,11 +10591,11 @@ $vault-warning: #ffaa00;
   cursor: pointer;
   border-radius: 0;
   transition: background 0.1s;
-  color: rgba(220, 20, 60, 0.7);
+  color: rgb(var(--m-danger-rgb));
 
   &:hover {
     background: rgba(220, 20, 60, 0.3);
-    color: rgba(220, 20, 60, 1);
+    color: rgb(var(--m-danger-rgb));
   }
 }
 
@@ -10637,7 +10637,7 @@ $vault-warning: #ffaa00;
 }
 
 .vault-ctx-emoji-plus {
-  color: rgba(255, 255, 255, 0.4);
+  color: rgb(var(--m-textMuted-rgb));
 
   &:hover {
     color: rgba(255, 255, 255, 0.7);
@@ -10730,7 +10730,7 @@ $vault-warning: #ffaa00;
 .vault-embed-path {
   font-family: var(--font-mono);
   font-size: var(--fs-xs);
-  color: rgba(255, 255, 255, 0.3);
+  color: rgb(var(--m-textDim-rgb));
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -10738,7 +10738,7 @@ $vault-warning: #ffaa00;
 
 .vault-embed-external {
   flex-shrink: 0;
-  color: rgba(255, 255, 255, 0.2);
+  color: rgb(var(--m-textDim-rgb));
 }
 
 /* ─── CONTEXT MENU ─────────────────────────────────────────────────────── */
@@ -11183,7 +11183,7 @@ $vault-warning: #ffaa00;
 .vault-gif-powered {
   font-family: var(--font-mono);
   font-size: var(--fs-xs);
-  color: rgba(255, 255, 255, 0.2);
+  color: rgb(var(--m-textDim-rgb));
   text-transform: lowercase;
   letter-spacing: var(--ls-label);
 }
@@ -11391,7 +11391,7 @@ $vault-warning: #ffaa00;
   margin-left: 0;
   font-family: var(--font-mono);
   font-size: var(--fs-xs);
-  color: rgba(255, 255, 255, 0.35);
+  color: rgb(var(--m-textDim-rgb));
 }
 
 .vault-blob-filename {
@@ -11515,7 +11515,7 @@ $vault-warning: #ffaa00;
   flex-shrink: 0;
   font-family: var(--font-mono);
   font-size: var(--fs-xs);
-  color: rgba(255, 255, 255, 0.35);
+  color: rgb(var(--m-textDim-rgb));
 }
 
 .vault-video-wrapper--expanded {
