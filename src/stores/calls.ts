@@ -7,6 +7,7 @@ import type { CallBody, EndReason, ServerCall, ServerCallState } from 'src/calls
 import { END_REASONS } from 'src/calls/codec';
 import type { CallStats } from 'src/calls/media/browserMedia';
 import { BrowserMedia, browserMediaSupport } from 'src/calls/media/browserMedia';
+import { NativeMedia, isNativeCallShell, nativeMediaSupport, nativeMicrophones } from 'src/calls/media/nativeMedia';
 import { callsApi } from 'src/calls/api';
 import { AndroidCalls, isAndroidCallsPlatform } from 'src/calls/android';
 import { callErrorMessage, isMissedCall } from 'src/components/calls/presentation';
@@ -49,6 +50,8 @@ export const useCallsStore = defineStore('calls', () => {
   const microphones = shallowRef<{ label: string; value: string }[]>([]);
   const microphoneLoading = ref(false);
   const microphoneError = ref<string | null>(null);
+  // The Linux desktop places calls outside the webview.
+  let nativeCalls = false;
   function setMicrophone(id: string) { if (!busy.value) micDeviceId.value = id; }
   async function loadMicrophones() {
     const current = epoch;
@@ -56,9 +59,13 @@ export const useCallsStore = defineStore('calls', () => {
     microphoneLoading.value = true;
     microphoneError.value = null;
     try {
-      const rows = await navigator.mediaDevices.enumerateDevices();
+      const rows = nativeCalls
+        ? await nativeMicrophones()
+        : (await navigator.mediaDevices.enumerateDevices())
+          .filter(row => row.kind === 'audioinput' && row.deviceId)
+          .map((row, index) => ({ label: row.label || `Microphone ${index + 1}`, value: row.deviceId }));
       if (current !== epoch) return;
-      microphones.value = rows.filter(row => row.kind === 'audioinput' && row.deviceId).map((row, index) => ({ label: row.label || `Microphone ${index + 1}`, value: row.deviceId }));
+      microphones.value = rows;
     } catch {
       if (current === epoch) microphoneError.value = 'Microphone list unavailable. Allow microphone access during a call, then refresh.';
     } finally { if (current === epoch) microphoneLoading.value = false; }
@@ -163,7 +170,10 @@ export const useCallsStore = defineStore('calls', () => {
     if (current !== epoch) return;
     accountId = userId;
     lastAccountId = userId;
-    supported.value = browserMediaSupport().available && mobilePlatform() !== 'ios';
+    const native = isNativeCallShell() && await nativeMediaSupport();
+    if (current !== epoch) return;
+    nativeCalls = native;
+    supported.value = native || (browserMediaSupport().available && mobilePlatform() !== 'ios');
     loadMissedSeen();
     try {
       alwaysRelay.value = localStorage.getItem(relayKey()) === 'true';
@@ -209,12 +219,10 @@ export const useCallsStore = defineStore('calls', () => {
         }
         if (id && (current === epoch || !manager.value)) await AndroidCalls.stopCallService({ callId: id });
       },
-      createMedia: (events) =>
-        new BrowserMedia({
-          alwaysRelay: sessionRelay.value,
-          micDeviceId: micDeviceId.value,
-          events, 
-        }),
+      createMedia: (events) => {
+        const options = { alwaysRelay: sessionRelay.value, micDeviceId: micDeviceId.value, events };
+        return nativeCalls ? new NativeMedia(options) : new BrowserMedia(options);
+      },
       onStats: value => { if (current === epoch) stats.value = value; },
       onError: code => {
         if (current === epoch) {

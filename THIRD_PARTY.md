@@ -89,6 +89,14 @@ original upstream patch, and `glib.provenance.json` for exact source revisions,
 archive checksum, modifications and the complete file-hash inventory. The local
 Flatpak recipe installs `glib/LICENSE` with the package notices.
 
+## Linux call engine
+
+The Linux desktop build links two Rust ports of BSD-3-Clause C/C++ libraries:
+`unsafe-libopus` (a transpilation of Xiph.Org's libopus) and `sonora` (a port of
+the WebRTC project's audio processing). Both, and the `rtc`/`webrtc` crates
+(MIT or Apache-2.0), keep their upstream authorship; their notices belong with
+Linux packages. Exact versions are listed in `THIRD_PARTY_INVENTORY.md`.
+
 ## Retained effects and artwork
 
 The origin, authorship and redistribution permissions for the starfield

@@ -61,6 +61,16 @@
     "allow-establish-secure-link",
     "allow-anchor-link",
     "allow-get-link-expiry",
-    "allow-set-badge-count"
+    "allow-set-badge-count",
+    "allow-native-call-support",
+    "allow-native-call-microphones",
+    "allow-native-call-open",
+    "allow-native-call-offer",
+    "allow-native-call-accept",
+    "allow-native-call-answer",
+    "allow-native-call-ice",
+    "allow-native-call-restart",
+    "allow-native-call-mute",
+    "allow-native-call-close"
   ]
 }

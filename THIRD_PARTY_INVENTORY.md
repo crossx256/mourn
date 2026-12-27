@@ -202,15 +202,17 @@ The team’s approval/ownership statement for original Mourn logos and sounds is
 
 ## Rust: lockfile plus cached registry-source inventory
 
-Lockfile: `src-tauri/Cargo.lock` (563 total package entries, including this project). `CARGO_CACHE/<name>-<version>/...` is a portable placeholder for an already-cached crates.io registry source directory, not a repository path or a promise to ship that cache. Each row below is one lock entry; license declarations come from its cached `Cargo.toml`, never guessed from a crate name. Cache-relative source/notice paths preserve the observations without disclosing a reviewer’s local filesystem; uncached entries remain explicit. Direct declarations are in `src-tauri/Cargo.toml`; `tauri-build` is build-time and `libc` Linux-targeted.
+Lockfile: `src-tauri/Cargo.lock` (667 total package entries, including this project). `CARGO_CACHE/<name>-<version>/...` is a portable placeholder for an already-cached crates.io registry source directory, not a repository path or a promise to ship that cache. Each row below is one lock entry; license declarations come from its cached `Cargo.toml`, never guessed from a crate name. Cache-relative source/notice paths preserve the observations without disclosing a reviewer’s local filesystem; uncached entries remain explicit. Direct declarations are in `src-tauri/Cargo.toml`; `tauri-build` is build-time and `libc` Linux-targeted.
 
-**413 registry entries have cached manifests; 149 have no cached source.** Cross-platform and build dependencies are included; this table does not establish which are linked or bundled. MPL-2.0-only declarations observed for cssparser, cssparser-macros, dtoa-short, option-ext and selectors require file-level/source review, including any incompatibility notice; they are not automatically a whole-application copyleft finding. `ring` and other combined-license expressions require preserving all applicable notices. Unicode/LLVM-exception texts and embedded third-party code must not be discarded.
+**494 registry entries have cached manifests; 149 have no cached source.** Rows for the Linux call engine’s dependencies were added on 2026-12-27. Cross-platform and build dependencies are included; this table does not establish which are linked or bundled. MPL-2.0-only declarations observed for cssparser, cssparser-macros, dtoa-short, option-ext and selectors require file-level/source review, including any incompatibility notice; they are not automatically a whole-application copyleft finding. `ring` and other combined-license expressions require preserving all applicable notices. Unicode/LLVM-exception texts and embedded third-party code must not be discarded.
 
 `rusqlite` enables `bundled`: cached libsqlite3-sys source and SQLite notices must be considered, not just the Rust wrapper license. `native-tls`, OpenSSL, GTK/WebKit/GStreamer and platform frameworks can add native redistribution obligations outside Cargo metadata. No system-library/installer payload clearance was performed.
 
 | Crate | Locked version | Cached license declaration | Cached manifest and observed notice paths |
 | --- | --- | --- | --- |
 | adler2 | 2.0.1 | 0BSD OR MIT OR Apache-2.0 | `CARGO_CACHE/adler2-2.0.1/Cargo.toml`; `CARGO_CACHE/adler2-2.0.1/LICENSE-0BSD`; `CARGO_CACHE/adler2-2.0.1/LICENSE-APACHE`; `CARGO_CACHE/adler2-2.0.1/LICENSE-MIT` |
+| aead | 0.6.1 | MIT OR Apache-2.0 | `CARGO_CACHE/aead-0.6.1/Cargo.toml`; `CARGO_CACHE/aead-0.6.1/LICENSE-APACHE`; `CARGO_CACHE/aead-0.6.1/LICENSE-MIT` |
+| aes | 0.9.4 | MIT OR Apache-2.0 | `CARGO_CACHE/aes-0.9.4/Cargo.toml`; `CARGO_CACHE/aes-0.9.4/LICENSE-APACHE`; `CARGO_CACHE/aes-0.9.4/LICENSE-MIT` |
 | ahash | 0.8.12 | MIT OR Apache-2.0 | `CARGO_CACHE/ahash-0.8.12/Cargo.toml`; `CARGO_CACHE/ahash-0.8.12/LICENSE-APACHE`; `CARGO_CACHE/ahash-0.8.12/LICENSE-MIT` |
 | aho-corasick | 1.1.5 | Unlicense OR MIT | `CARGO_CACHE/aho-corasick-1.1.5/Cargo.toml`; `CARGO_CACHE/aho-corasick-1.1.5/COPYING`; `CARGO_CACHE/aho-corasick-1.1.5/LICENSE-MIT`; `CARGO_CACHE/aho-corasick-1.1.5/UNLICENSE` |
 | alloc-no-stdlib | 2.0.4 | BSD-3-Clause | `CARGO_CACHE/alloc-no-stdlib-2.0.4/Cargo.toml`; `CARGO_CACHE/alloc-no-stdlib-2.0.4/LICENSE` |
@@ -218,6 +220,9 @@ Lockfile: `src-tauri/Cargo.lock` (563 total package entries, including this proj
 | android_system_properties | 0.1.6 | UNKNOWN — source not cached | Lock source: `registry+https://github.com/rust-lang/crates.io-index`; no cached source/notice observed |
 | anyhow | 1.0.104 | MIT OR Apache-2.0 | `CARGO_CACHE/anyhow-1.0.104/Cargo.toml`; `CARGO_CACHE/anyhow-1.0.104/LICENSE-APACHE`; `CARGO_CACHE/anyhow-1.0.104/LICENSE-MIT` |
 | arbitrary | 1.4.2 | UNKNOWN — source not cached | Lock source: `registry+https://github.com/rust-lang/crates.io-index`; no cached source/notice observed |
+| asn1-rs | 0.7.2 | MIT OR Apache-2.0 | `CARGO_CACHE/asn1-rs-0.7.2/Cargo.toml`; `CARGO_CACHE/asn1-rs-0.7.2/LICENSE-APACHE`; `CARGO_CACHE/asn1-rs-0.7.2/LICENSE-MIT` |
+| asn1-rs-derive | 0.6.0 | MIT OR Apache-2.0 | `CARGO_CACHE/asn1-rs-derive-0.6.0/Cargo.toml`; `CARGO_CACHE/asn1-rs-derive-0.6.0/LICENSE-APACHE`; `CARGO_CACHE/asn1-rs-derive-0.6.0/LICENSE-MIT` |
+| asn1-rs-impl | 0.2.0 | MIT/Apache-2.0 | `CARGO_CACHE/asn1-rs-impl-0.2.0/Cargo.toml`; no root notice found |
 | async-broadcast | 0.7.2 | MIT OR Apache-2.0 | `CARGO_CACHE/async-broadcast-0.7.2/Cargo.toml`; `CARGO_CACHE/async-broadcast-0.7.2/LICENSE-APACHE`; `CARGO_CACHE/async-broadcast-0.7.2/LICENSE-MIT` |
 | async-channel | 2.5.0 | Apache-2.0 OR MIT | `CARGO_CACHE/async-channel-2.5.0/Cargo.toml`; `CARGO_CACHE/async-channel-2.5.0/LICENSE-APACHE`; `CARGO_CACHE/async-channel-2.5.0/LICENSE-MIT` |
 | async-executor | 1.14.0 | Apache-2.0 OR MIT | `CARGO_CACHE/async-executor-1.14.0/Cargo.toml`; `CARGO_CACHE/async-executor-1.14.0/LICENSE-APACHE`; `CARGO_CACHE/async-executor-1.14.0/LICENSE-MIT` |
@@ -236,6 +241,7 @@ Lockfile: `src-tauri/Cargo.lock` (563 total package entries, including this proj
 | base64 | 0.22.1 | MIT OR Apache-2.0 | `CARGO_CACHE/base64-0.22.1/Cargo.toml`; `CARGO_CACHE/base64-0.22.1/LICENSE-APACHE`; `CARGO_CACHE/base64-0.22.1/LICENSE-MIT` |
 | bit-set | 0.8.0 | Apache-2.0 OR MIT | `CARGO_CACHE/bit-set-0.8.0/Cargo.toml`; `CARGO_CACHE/bit-set-0.8.0/LICENSE-APACHE`; `CARGO_CACHE/bit-set-0.8.0/LICENSE-MIT` |
 | bit-vec | 0.8.0 | Apache-2.0 OR MIT | `CARGO_CACHE/bit-vec-0.8.0/Cargo.toml`; `CARGO_CACHE/bit-vec-0.8.0/LICENSE-APACHE`; `CARGO_CACHE/bit-vec-0.8.0/LICENSE-MIT` |
+| bit-vec | 0.9.1 | Apache-2.0 OR MIT | `CARGO_CACHE/bit-vec-0.9.1/Cargo.toml`; `CARGO_CACHE/bit-vec-0.9.1/LICENSE-APACHE`; `CARGO_CACHE/bit-vec-0.9.1/LICENSE-MIT` |
 | bitflags | 1.3.2 | MIT/Apache-2.0 | `CARGO_CACHE/bitflags-1.3.2/Cargo.toml`; `CARGO_CACHE/bitflags-1.3.2/LICENSE-APACHE`; `CARGO_CACHE/bitflags-1.3.2/LICENSE-MIT` |
 | bitflags | 2.13.1 | MIT OR Apache-2.0 | `CARGO_CACHE/bitflags-2.13.1/Cargo.toml`; `CARGO_CACHE/bitflags-2.13.1/LICENSE-APACHE`; `CARGO_CACHE/bitflags-2.13.1/LICENSE-MIT` |
 | block-buffer | 0.10.4 | MIT OR Apache-2.0 | `CARGO_CACHE/block-buffer-0.10.4/Cargo.toml`; `CARGO_CACHE/block-buffer-0.10.4/LICENSE-APACHE`; `CARGO_CACHE/block-buffer-0.10.4/LICENSE-MIT` |
@@ -245,7 +251,10 @@ Lockfile: `src-tauri/Cargo.lock` (563 total package entries, including this proj
 | brotli-decompressor | 5.0.3 | BSD-3-Clause/MIT | `CARGO_CACHE/brotli-decompressor-5.0.3/Cargo.toml`; `CARGO_CACHE/brotli-decompressor-5.0.3/LICENSE` |
 | bs58 | 0.5.1 | MIT/Apache-2.0 | `CARGO_CACHE/bs58-0.5.1/Cargo.toml`; `CARGO_CACHE/bs58-0.5.1/LICENSE-APACHE`; `CARGO_CACHE/bs58-0.5.1/LICENSE-MIT` |
 | bumpalo | 3.20.3 | UNKNOWN — source not cached | Lock source: `registry+https://github.com/rust-lang/crates.io-index`; no cached source/notice observed |
+| bytecheck | 0.8.3 | MIT | `CARGO_CACHE/bytecheck-0.8.3/Cargo.toml`; `CARGO_CACHE/bytecheck-0.8.3/LICENSE` |
+| bytecheck_derive | 0.8.3 | MIT | `CARGO_CACHE/bytecheck_derive-0.8.3/Cargo.toml`; `CARGO_CACHE/bytecheck_derive-0.8.3/LICENSE` |
 | bytemuck | 1.25.2 | UNKNOWN — source not cached | Lock source: `registry+https://github.com/rust-lang/crates.io-index`; no cached source/notice observed |
+| bytemuck_derive | 1.12.1 | Zlib OR Apache-2.0 OR MIT | `CARGO_CACHE/bytemuck_derive-1.12.1/Cargo.toml`; `CARGO_CACHE/bytemuck_derive-1.12.1/LICENSE-APACHE`; `CARGO_CACHE/bytemuck_derive-1.12.1/LICENSE-MIT`; `CARGO_CACHE/bytemuck_derive-1.12.1/LICENSE-ZLIB` |
 | byteorder | 1.5.0 | Unlicense OR MIT | `CARGO_CACHE/byteorder-1.5.0/Cargo.toml`; `CARGO_CACHE/byteorder-1.5.0/COPYING`; `CARGO_CACHE/byteorder-1.5.0/LICENSE-MIT`; `CARGO_CACHE/byteorder-1.5.0/UNLICENSE` |
 | bytes | 1.12.1 | MIT | `CARGO_CACHE/bytes-1.12.1/Cargo.toml`; `CARGO_CACHE/bytes-1.12.1/LICENSE` |
 | cairo-rs | 0.18.5 | MIT | `CARGO_CACHE/cairo-rs-0.18.5/Cargo.toml`; `CARGO_CACHE/cairo-rs-0.18.5/COPYRIGHT`; `CARGO_CACHE/cairo-rs-0.18.5/LICENSE` |
@@ -255,11 +264,15 @@ Lockfile: `src-tauri/Cargo.lock` (563 total package entries, including this proj
 | cargo_metadata | 0.19.2 | MIT | `CARGO_CACHE/cargo_metadata-0.19.2/Cargo.toml`; `CARGO_CACHE/cargo_metadata-0.19.2/LICENSE-MIT` |
 | cargo_toml | 0.22.3 | Apache-2.0 OR MIT | `CARGO_CACHE/cargo_toml-0.22.3/Cargo.toml`; `CARGO_CACHE/cargo_toml-0.22.3/LICENSE` |
 | cc | 1.4.3 | MIT OR Apache-2.0 | `CARGO_CACHE/cc-1.4.3/Cargo.toml`; `CARGO_CACHE/cc-1.4.3/LICENSE-APACHE`; `CARGO_CACHE/cc-1.4.3/LICENSE-MIT` |
+| ccm | 0.6.1 | Apache-2.0 OR MIT | `CARGO_CACHE/ccm-0.6.1/Cargo.toml`; `CARGO_CACHE/ccm-0.6.1/LICENSE-APACHE`; `CARGO_CACHE/ccm-0.6.1/LICENSE-MIT` |
 | cesu8 | 1.1.0 | UNKNOWN — source not cached | Lock source: `registry+https://github.com/rust-lang/crates.io-index`; no cached source/notice observed |
 | cfb | 0.7.3 | MIT | `CARGO_CACHE/cfb-0.7.3/Cargo.toml`; `CARGO_CACHE/cfb-0.7.3/LICENSE` |
 | cfg-expr | 0.15.8 | MIT OR Apache-2.0 | `CARGO_CACHE/cfg-expr-0.15.8/Cargo.toml`; `CARGO_CACHE/cfg-expr-0.15.8/LICENSE-APACHE`; `CARGO_CACHE/cfg-expr-0.15.8/LICENSE-MIT` |
 | cfg-if | 1.0.4 | MIT OR Apache-2.0 | `CARGO_CACHE/cfg-if-1.0.4/Cargo.toml`; `CARGO_CACHE/cfg-if-1.0.4/LICENSE-APACHE`; `CARGO_CACHE/cfg-if-1.0.4/LICENSE-MIT` |
+| chacha20 | 0.10.2 | MIT OR Apache-2.0 | `CARGO_CACHE/chacha20-0.10.2/Cargo.toml`; `CARGO_CACHE/chacha20-0.10.2/LICENSE-APACHE`; `CARGO_CACHE/chacha20-0.10.2/LICENSE-MIT` |
 | chrono | 0.4.45 | MIT OR Apache-2.0 | `CARGO_CACHE/chrono-0.4.45/Cargo.toml`; `CARGO_CACHE/chrono-0.4.45/LICENSE.txt` |
+| cipher | 0.5.3 | MIT OR Apache-2.0 | `CARGO_CACHE/cipher-0.5.3/Cargo.toml`; `CARGO_CACHE/cipher-0.5.3/LICENSE-APACHE`; `CARGO_CACHE/cipher-0.5.3/LICENSE-MIT` |
+| cmov | 0.5.4 | Apache-2.0 OR MIT | `CARGO_CACHE/cmov-0.5.4/Cargo.toml`; `CARGO_CACHE/cmov-0.5.4/LICENSE-APACHE`; `CARGO_CACHE/cmov-0.5.4/LICENSE-MIT` |
 | combine | 4.6.7 | UNKNOWN — source not cached | Lock source: `registry+https://github.com/rust-lang/crates.io-index`; no cached source/notice observed |
 | concurrent-queue | 2.5.0 | Apache-2.0 OR MIT | `CARGO_CACHE/concurrent-queue-2.5.0/Cargo.toml`; `CARGO_CACHE/concurrent-queue-2.5.0/LICENSE-APACHE`; `CARGO_CACHE/concurrent-queue-2.5.0/LICENSE-MIT` |
 | cookie | 0.18.2 | MIT OR Apache-2.0 | `CARGO_CACHE/cookie-0.18.2/Cargo.toml`; `CARGO_CACHE/cookie-0.18.2/LICENSE-APACHE`; `CARGO_CACHE/cookie-0.18.2/LICENSE-MIT` |
@@ -269,7 +282,11 @@ Lockfile: `src-tauri/Cargo.lock` (563 total package entries, including this proj
 | core-foundation-sys | 0.8.7 | UNKNOWN — source not cached | Lock source: `registry+https://github.com/rust-lang/crates.io-index`; no cached source/notice observed |
 | core-graphics | 0.25.0 | UNKNOWN — source not cached | Lock source: `registry+https://github.com/rust-lang/crates.io-index`; no cached source/notice observed |
 | core-graphics-types | 0.2.0 | UNKNOWN — source not cached | Lock source: `registry+https://github.com/rust-lang/crates.io-index`; no cached source/notice observed |
+| cpubits | 0.1.1 | MIT OR Apache-2.0 | `CARGO_CACHE/cpubits-0.1.1/Cargo.toml`; `CARGO_CACHE/cpubits-0.1.1/LICENSE-APACHE`; `CARGO_CACHE/cpubits-0.1.1/LICENSE-MIT` |
 | cpufeatures | 0.2.17 | MIT OR Apache-2.0 | `CARGO_CACHE/cpufeatures-0.2.17/Cargo.toml`; `CARGO_CACHE/cpufeatures-0.2.17/LICENSE-APACHE`; `CARGO_CACHE/cpufeatures-0.2.17/LICENSE-MIT` |
+| crc | 3.4.0 | MIT OR Apache-2.0 | `CARGO_CACHE/crc-3.4.0/Cargo.toml`; `CARGO_CACHE/crc-3.4.0/LICENSE-APACHE`; `CARGO_CACHE/crc-3.4.0/LICENSE-MIT` |
+| crc-catalog | 2.5.0 | MIT OR Apache-2.0 | `CARGO_CACHE/crc-catalog-2.5.0/Cargo.toml`; no root notice found |
+| crc32c | 0.6.9 | MIT OR Apache-2.0 | `CARGO_CACHE/crc32c-0.6.9/Cargo.toml`; `CARGO_CACHE/crc32c-0.6.9/LICENSE-APACHE`; `CARGO_CACHE/crc32c-0.6.9/LICENSE-MIT` |
 | crc32fast | 1.5.0 | MIT OR Apache-2.0 | `CARGO_CACHE/crc32fast-1.5.0/Cargo.toml`; `CARGO_CACHE/crc32fast-1.5.0/LICENSE-APACHE`; `CARGO_CACHE/crc32fast-1.5.0/LICENSE-MIT` |
 | crossbeam-channel | 0.5.16 | MIT OR Apache-2.0 | `CARGO_CACHE/crossbeam-channel-0.5.16/Cargo.toml`; `CARGO_CACHE/crossbeam-channel-0.5.16/LICENSE-APACHE`; `CARGO_CACHE/crossbeam-channel-0.5.16/LICENSE-MIT`; `CARGO_CACHE/crossbeam-channel-0.5.16/LICENSE-THIRD-PARTY` |
 | crossbeam-utils | 0.8.22 | MIT OR Apache-2.0 | `CARGO_CACHE/crossbeam-utils-0.8.22/Cargo.toml`; `CARGO_CACHE/crossbeam-utils-0.8.22/LICENSE-APACHE`; `CARGO_CACHE/crossbeam-utils-0.8.22/LICENSE-MIT` |
@@ -278,14 +295,18 @@ Lockfile: `src-tauri/Cargo.lock` (563 total package entries, including this proj
 | cssparser-macros | 0.6.1 | MPL-2.0 | `CARGO_CACHE/cssparser-macros-0.6.1/Cargo.toml`; `CARGO_CACHE/cssparser-macros-0.6.1/LICENSE` |
 | ctor | 0.8.0 | Apache-2.0 OR MIT | `CARGO_CACHE/ctor-0.8.0/Cargo.toml`; `CARGO_CACHE/ctor-0.8.0/LICENSE-APACHE`; `CARGO_CACHE/ctor-0.8.0/LICENSE-MIT` |
 | ctor-proc-macro | 0.0.7 | Apache-2.0 OR MIT | `CARGO_CACHE/ctor-proc-macro-0.0.7/Cargo.toml`; `CARGO_CACHE/ctor-proc-macro-0.0.7/LICENSE-APACHE`; `CARGO_CACHE/ctor-proc-macro-0.0.7/LICENSE-MIT` |
+| ctr | 0.10.1 | MIT OR Apache-2.0 | `CARGO_CACHE/ctr-0.10.1/Cargo.toml`; `CARGO_CACHE/ctr-0.10.1/LICENSE-APACHE`; `CARGO_CACHE/ctr-0.10.1/LICENSE-MIT` |
+| ctutils | 0.4.9 | Apache-2.0 OR MIT | `CARGO_CACHE/ctutils-0.4.9/Cargo.toml`; `CARGO_CACHE/ctutils-0.4.9/LICENSE-APACHE`; `CARGO_CACHE/ctutils-0.4.9/LICENSE-MIT` |
 | darling | 0.23.0 | MIT | `CARGO_CACHE/darling-0.23.0/Cargo.toml`; `CARGO_CACHE/darling-0.23.0/LICENSE` |
 | darling_core | 0.23.0 | MIT | `CARGO_CACHE/darling_core-0.23.0/Cargo.toml`; `CARGO_CACHE/darling_core-0.23.0/LICENSE` |
 | darling_macro | 0.23.0 | MIT | `CARGO_CACHE/darling_macro-0.23.0/Cargo.toml`; `CARGO_CACHE/darling_macro-0.23.0/LICENSE` |
+| data-encoding | 2.11.1 | MIT | `CARGO_CACHE/data-encoding-2.11.1/Cargo.toml`; `CARGO_CACHE/data-encoding-2.11.1/LICENSE` |
 | dbus | 0.9.12 | Apache-2.0/MIT | `CARGO_CACHE/dbus-0.9.12/Cargo.toml`; `CARGO_CACHE/dbus-0.9.12/LICENSE-APACHE`; `CARGO_CACHE/dbus-0.9.12/LICENSE-MIT` |
 | dbus-secret-service | 4.1.0 | MIT OR Apache-2.0 | `CARGO_CACHE/dbus-secret-service-4.1.0/Cargo.toml`; `CARGO_CACHE/dbus-secret-service-4.1.0/LICENSE-APACHE`; `CARGO_CACHE/dbus-secret-service-4.1.0/LICENSE-MIT` |
 | defmt | 1.1.1 | MIT OR Apache-2.0 | `CARGO_CACHE/defmt-1.1.1/Cargo.toml`; `CARGO_CACHE/defmt-1.1.1/LICENSE-APACHE`; `CARGO_CACHE/defmt-1.1.1/LICENSE-MIT` |
 | defmt-macros | 1.1.1 | MIT OR Apache-2.0 | `CARGO_CACHE/defmt-macros-1.1.1/Cargo.toml`; `CARGO_CACHE/defmt-macros-1.1.1/LICENSE-APACHE`; `CARGO_CACHE/defmt-macros-1.1.1/LICENSE-MIT` |
 | defmt-parser | 1.0.0 | MIT OR Apache-2.0 | `CARGO_CACHE/defmt-parser-1.0.0/Cargo.toml`; no root notice found |
+| der-parser | 10.0.0 | MIT OR Apache-2.0 | `CARGO_CACHE/der-parser-10.0.0/Cargo.toml`; `CARGO_CACHE/der-parser-10.0.0/LICENSE-APACHE`; `CARGO_CACHE/der-parser-10.0.0/LICENSE-MIT` |
 | deranged | 0.5.8 | MIT OR Apache-2.0 | `CARGO_CACHE/deranged-0.5.8/Cargo.toml`; `CARGO_CACHE/deranged-0.5.8/LICENSE-Apache`; `CARGO_CACHE/deranged-0.5.8/LICENSE-MIT` |
 | derive_arbitrary | 1.4.2 | UNKNOWN — source not cached | Lock source: `registry+https://github.com/rust-lang/crates.io-index`; no cached source/notice observed |
 | derive_more | 2.1.1 | MIT | `CARGO_CACHE/derive_more-2.1.1/Cargo.toml`; `CARGO_CACHE/derive_more-2.1.1/LICENSE` |
@@ -311,6 +332,7 @@ Lockfile: `src-tauri/Cargo.lock` (563 total package entries, including this proj
 | embed_plist | 1.2.2 | UNKNOWN — source not cached | Lock source: `registry+https://github.com/rust-lang/crates.io-index`; no cached source/notice observed |
 | encoding_rs | 0.8.35 | (Apache-2.0 OR MIT) AND BSD-3-Clause | `CARGO_CACHE/encoding_rs-0.8.35/Cargo.toml`; `CARGO_CACHE/encoding_rs-0.8.35/COPYRIGHT`; `CARGO_CACHE/encoding_rs-0.8.35/LICENSE-APACHE`; `CARGO_CACHE/encoding_rs-0.8.35/LICENSE-MIT`; `CARGO_CACHE/encoding_rs-0.8.35/LICENSE-WHATWG` |
 | endi | 1.1.1 | MIT | `CARGO_CACHE/endi-1.1.1/Cargo.toml`; `CARGO_CACHE/endi-1.1.1/LICENSE-MIT` |
+| enum-primitive-derive | 0.3.0 | MIT | `CARGO_CACHE/enum-primitive-derive-0.3.0/Cargo.toml`; `CARGO_CACHE/enum-primitive-derive-0.3.0/LICENSE` |
 | enumflags2 | 0.7.12 | MIT OR Apache-2.0 | `CARGO_CACHE/enumflags2-0.7.12/Cargo.toml`; `CARGO_CACHE/enumflags2-0.7.12/LICENSE-APACHE`; `CARGO_CACHE/enumflags2-0.7.12/LICENSE-MIT` |
 | enumflags2_derive | 0.7.12 | MIT OR Apache-2.0 | `CARGO_CACHE/enumflags2_derive-0.7.12/Cargo.toml`; `CARGO_CACHE/enumflags2_derive-0.7.12/LICENSE-APACHE`; `CARGO_CACHE/enumflags2_derive-0.7.12/LICENSE-MIT` |
 | equivalent | 1.0.2 | Apache-2.0 OR MIT | `CARGO_CACHE/equivalent-1.0.2/Cargo.toml`; `CARGO_CACHE/equivalent-1.0.2/LICENSE-APACHE`; `CARGO_CACHE/equivalent-1.0.2/LICENSE-MIT` |
@@ -334,6 +356,7 @@ Lockfile: `src-tauri/Cargo.lock` (563 total package entries, including this proj
 | foreign-types-shared | 0.1.1 | MIT/Apache-2.0 | `CARGO_CACHE/foreign-types-shared-0.1.1/Cargo.toml`; `CARGO_CACHE/foreign-types-shared-0.1.1/LICENSE-APACHE`; `CARGO_CACHE/foreign-types-shared-0.1.1/LICENSE-MIT` |
 | foreign-types-shared | 0.3.1 | UNKNOWN — source not cached | Lock source: `registry+https://github.com/rust-lang/crates.io-index`; no cached source/notice observed |
 | form_urlencoded | 1.2.2 | MIT OR Apache-2.0 | `CARGO_CACHE/form_urlencoded-1.2.2/Cargo.toml`; `CARGO_CACHE/form_urlencoded-1.2.2/LICENSE-APACHE`; `CARGO_CACHE/form_urlencoded-1.2.2/LICENSE-MIT` |
+| futures | 0.3.34 | MIT OR Apache-2.0 | `CARGO_CACHE/futures-0.3.34/Cargo.toml`; `CARGO_CACHE/futures-0.3.34/LICENSE-APACHE`; `CARGO_CACHE/futures-0.3.34/LICENSE-MIT` |
 | futures-channel | 0.3.34 | MIT OR Apache-2.0 | `CARGO_CACHE/futures-channel-0.3.34/Cargo.toml`; `CARGO_CACHE/futures-channel-0.3.34/LICENSE-APACHE`; `CARGO_CACHE/futures-channel-0.3.34/LICENSE-MIT` |
 | futures-core | 0.3.34 | MIT OR Apache-2.0 | `CARGO_CACHE/futures-core-0.3.34/Cargo.toml`; `CARGO_CACHE/futures-core-0.3.34/LICENSE-APACHE`; `CARGO_CACHE/futures-core-0.3.34/LICENSE-MIT` |
 | futures-executor | 0.3.34 | MIT OR Apache-2.0 | `CARGO_CACHE/futures-executor-0.3.34/Cargo.toml`; `CARGO_CACHE/futures-executor-0.3.34/LICENSE-APACHE`; `CARGO_CACHE/futures-executor-0.3.34/LICENSE-MIT` |
@@ -373,6 +396,7 @@ Lockfile: `src-tauri/Cargo.lock` (563 total package entries, including this proj
 | heck | 0.5.0 | MIT OR Apache-2.0 | `CARGO_CACHE/heck-0.5.0/Cargo.toml`; `CARGO_CACHE/heck-0.5.0/LICENSE-APACHE`; `CARGO_CACHE/heck-0.5.0/LICENSE-MIT` |
 | hermit-abi | 0.5.2 | UNKNOWN — source not cached | Lock source: `registry+https://github.com/rust-lang/crates.io-index`; no cached source/notice observed |
 | hex | 0.4.3 | MIT OR Apache-2.0 | `CARGO_CACHE/hex-0.4.3/Cargo.toml`; `CARGO_CACHE/hex-0.4.3/LICENSE-APACHE`; `CARGO_CACHE/hex-0.4.3/LICENSE-MIT` |
+| hmac | 0.13.0 | MIT OR Apache-2.0 | `CARGO_CACHE/hmac-0.13.0/Cargo.toml`; `CARGO_CACHE/hmac-0.13.0/LICENSE-APACHE`; `CARGO_CACHE/hmac-0.13.0/LICENSE-MIT` |
 | html5ever | 0.38.0 | MIT OR Apache-2.0 | `CARGO_CACHE/html5ever-0.38.0/Cargo.toml`; `CARGO_CACHE/html5ever-0.38.0/LICENSE-APACHE`; `CARGO_CACHE/html5ever-0.38.0/LICENSE-MIT` |
 | http | 1.5.0 | MIT OR Apache-2.0 | `CARGO_CACHE/http-1.5.0/Cargo.toml`; `CARGO_CACHE/http-1.5.0/LICENSE-APACHE`; `CARGO_CACHE/http-1.5.0/LICENSE-MIT` |
 | http-body | 1.1.0 | MIT | `CARGO_CACHE/http-body-1.1.0/Cargo.toml`; `CARGO_CACHE/http-body-1.1.0/LICENSE` |
@@ -398,6 +422,7 @@ Lockfile: `src-tauri/Cargo.lock` (563 total package entries, including this proj
 | indexmap | 1.9.3 | Apache-2.0 OR MIT | `CARGO_CACHE/indexmap-1.9.3/Cargo.toml`; `CARGO_CACHE/indexmap-1.9.3/LICENSE-APACHE`; `CARGO_CACHE/indexmap-1.9.3/LICENSE-MIT` |
 | indexmap | 2.14.0 | Apache-2.0 OR MIT | `CARGO_CACHE/indexmap-2.14.0/Cargo.toml`; `CARGO_CACHE/indexmap-2.14.0/LICENSE-APACHE`; `CARGO_CACHE/indexmap-2.14.0/LICENSE-MIT` |
 | infer | 0.19.0 | MIT | `CARGO_CACHE/infer-0.19.0/Cargo.toml`; `CARGO_CACHE/infer-0.19.0/LICENSE` |
+| inout | 0.2.6 | MIT OR Apache-2.0 | `CARGO_CACHE/inout-0.2.6/Cargo.toml`; `CARGO_CACHE/inout-0.2.6/LICENSE-APACHE`; `CARGO_CACHE/inout-0.2.6/LICENSE-MIT` |
 | ipnet | 2.12.1 | MIT OR Apache-2.0 | `CARGO_CACHE/ipnet-2.12.1/Cargo.toml`; `CARGO_CACHE/ipnet-2.12.1/LICENSE-APACHE`; `CARGO_CACHE/ipnet-2.12.1/LICENSE-MIT` |
 | is-docker | 0.2.0 | MIT | `CARGO_CACHE/is-docker-0.2.0/Cargo.toml`; `CARGO_CACHE/is-docker-0.2.0/LICENSE` |
 | is-wsl | 0.4.0 | MIT | `CARGO_CACHE/is-wsl-0.4.0/Cargo.toml`; `CARGO_CACHE/is-wsl-0.4.0/LICENSE` |
@@ -420,6 +445,7 @@ Lockfile: `src-tauri/Cargo.lock` (563 total package entries, including this proj
 | jsonptr | 0.6.3 | MIT OR Apache-2.0 | `CARGO_CACHE/jsonptr-0.6.3/Cargo.toml`; `CARGO_CACHE/jsonptr-0.6.3/LICENSE-APACHE`; `CARGO_CACHE/jsonptr-0.6.3/LICENSE-MIT` |
 | keyboard-types | 0.7.0 | MIT OR Apache-2.0 | `CARGO_CACHE/keyboard-types-0.7.0/Cargo.toml`; `CARGO_CACHE/keyboard-types-0.7.0/LICENSE-APACHE`; `CARGO_CACHE/keyboard-types-0.7.0/LICENSE-MIT` |
 | keyring | 3.6.3 | MIT OR Apache-2.0 | `CARGO_CACHE/keyring-3.6.3/Cargo.toml`; `CARGO_CACHE/keyring-3.6.3/LICENSE-APACHE`; `CARGO_CACHE/keyring-3.6.3/LICENSE-MIT` |
+| lazy_static | 1.5.1 | MIT OR Apache-2.0 | `CARGO_CACHE/lazy_static-1.5.1/Cargo.toml`; `CARGO_CACHE/lazy_static-1.5.1/LICENSE-APACHE`; `CARGO_CACHE/lazy_static-1.5.1/LICENSE-MIT` |
 | libappindicator | 0.9.0 | Apache-2.0 OR MIT | `CARGO_CACHE/libappindicator-0.9.0/Cargo.toml`; `CARGO_CACHE/libappindicator-0.9.0/.license_template`; `CARGO_CACHE/libappindicator-0.9.0/LICENSE-APACHE`; `CARGO_CACHE/libappindicator-0.9.0/LICENSE-MIT` |
 | libappindicator-sys | 0.9.0 | Apache-2.0 OR MIT | `CARGO_CACHE/libappindicator-sys-0.9.0/Cargo.toml`; no root notice found |
 | libc | 0.2.189 | MIT OR Apache-2.0 | `CARGO_CACHE/libc-0.2.189/Cargo.toml`; `CARGO_CACHE/libc-0.2.189/LICENSE-APACHE`; `CARGO_CACHE/libc-0.2.189/LICENSE-MIT` |
@@ -434,19 +460,27 @@ Lockfile: `src-tauri/Cargo.lock` (563 total package entries, including this proj
 | log | 0.4.33 | MIT OR Apache-2.0 | `CARGO_CACHE/log-0.4.33/Cargo.toml`; `CARGO_CACHE/log-0.4.33/LICENSE-APACHE`; `CARGO_CACHE/log-0.4.33/LICENSE-MIT` |
 | mac-notification-sys | 0.6.15 | UNKNOWN — source not cached | Lock source: `registry+https://github.com/rust-lang/crates.io-index`; no cached source/notice observed |
 | markup5ever | 0.38.0 | MIT OR Apache-2.0 | `CARGO_CACHE/markup5ever-0.38.0/Cargo.toml`; `CARGO_CACHE/markup5ever-0.38.0/LICENSE-APACHE`; `CARGO_CACHE/markup5ever-0.38.0/LICENSE-MIT` |
+| md-5 | 0.11.0 | MIT OR Apache-2.0 | `CARGO_CACHE/md-5-0.11.0/Cargo.toml`; `CARGO_CACHE/md-5-0.11.0/LICENSE-APACHE`; `CARGO_CACHE/md-5-0.11.0/LICENSE-MIT` |
 | memchr | 2.8.3 | Unlicense OR MIT | `CARGO_CACHE/memchr-2.8.3/Cargo.toml`; `CARGO_CACHE/memchr-2.8.3/COPYING`; `CARGO_CACHE/memchr-2.8.3/LICENSE-MIT`; `CARGO_CACHE/memchr-2.8.3/UNLICENSE` |
 | memoffset | 0.9.1 | MIT | `CARGO_CACHE/memoffset-0.9.1/Cargo.toml`; `CARGO_CACHE/memoffset-0.9.1/LICENSE` |
 | mime | 0.3.17 | MIT OR Apache-2.0 | `CARGO_CACHE/mime-0.3.17/Cargo.toml`; `CARGO_CACHE/mime-0.3.17/LICENSE-APACHE`; `CARGO_CACHE/mime-0.3.17/LICENSE-MIT` |
+| minimal-lexical | 0.2.1 | MIT/Apache-2.0 | `CARGO_CACHE/minimal-lexical-0.2.1/Cargo.toml`; `CARGO_CACHE/minimal-lexical-0.2.1/LICENSE-APACHE`; `CARGO_CACHE/minimal-lexical-0.2.1/LICENSE-MIT`; `CARGO_CACHE/minimal-lexical-0.2.1/LICENSE.md` |
 | minisign-verify | 0.2.5 | MIT | `CARGO_CACHE/minisign-verify-0.2.5/Cargo.toml`; `CARGO_CACHE/minisign-verify-0.2.5/LICENSE` |
 | miniz_oxide | 0.8.9 | MIT OR Zlib OR Apache-2.0 | `CARGO_CACHE/miniz_oxide-0.8.9/Cargo.toml`; `CARGO_CACHE/miniz_oxide-0.8.9/LICENSE`; `CARGO_CACHE/miniz_oxide-0.8.9/LICENSE-APACHE.md`; `CARGO_CACHE/miniz_oxide-0.8.9/LICENSE-MIT.md`; `CARGO_CACHE/miniz_oxide-0.8.9/LICENSE-ZLIB.md` |
 | mio | 1.2.2 | MIT | `CARGO_CACHE/mio-1.2.2/Cargo.toml`; `CARGO_CACHE/mio-1.2.2/LICENSE` |
 | muda | 0.19.3 | Apache-2.0 OR MIT | `CARGO_CACHE/muda-0.19.3/Cargo.toml`; `CARGO_CACHE/muda-0.19.3/LICENSE-APACHE`; `CARGO_CACHE/muda-0.19.3/LICENSE-MIT`; `CARGO_CACHE/muda-0.19.3/LICENSE.spdx` |
+| munge | 0.4.7 | MIT | `CARGO_CACHE/munge-0.4.7/Cargo.toml`; `CARGO_CACHE/munge-0.4.7/LICENSE` |
+| munge_macro | 0.4.7 | MIT | `CARGO_CACHE/munge_macro-0.4.7/Cargo.toml`; `CARGO_CACHE/munge_macro-0.4.7/LICENSE` |
 | native-tls | 0.2.18 | MIT OR Apache-2.0 | `CARGO_CACHE/native-tls-0.2.18/Cargo.toml`; `CARGO_CACHE/native-tls-0.2.18/LICENSE-APACHE`; `CARGO_CACHE/native-tls-0.2.18/LICENSE-MIT` |
 | ndk | 0.9.0 | UNKNOWN — source not cached | Lock source: `registry+https://github.com/rust-lang/crates.io-index`; no cached source/notice observed |
 | ndk-sys | 0.6.0+11769913 | UNKNOWN — source not cached | Lock source: `registry+https://github.com/rust-lang/crates.io-index`; no cached source/notice observed |
 | new_debug_unreachable | 1.0.6 | MIT | `CARGO_CACHE/new_debug_unreachable-1.0.6/Cargo.toml`; `CARGO_CACHE/new_debug_unreachable-1.0.6/LICENSE-MIT` |
+| nix | 0.31.4 | MIT | `CARGO_CACHE/nix-0.31.4/Cargo.toml`; `CARGO_CACHE/nix-0.31.4/LICENSE` |
+| nom | 7.1.3 | MIT | `CARGO_CACHE/nom-7.1.3/Cargo.toml`; `CARGO_CACHE/nom-7.1.3/LICENSE` |
 | notify-rust | 4.18.0 | MIT OR Apache-2.0 | `CARGO_CACHE/notify-rust-4.18.0/Cargo.toml`; `CARGO_CACHE/notify-rust-4.18.0/LICENSE-Apache`; `CARGO_CACHE/notify-rust-4.18.0/LICENSE-MIT` |
+| num-bigint | 0.4.8 | MIT OR Apache-2.0 | `CARGO_CACHE/num-bigint-0.4.8/Cargo.toml`; `CARGO_CACHE/num-bigint-0.4.8/LICENSE-APACHE`; `CARGO_CACHE/num-bigint-0.4.8/LICENSE-MIT` |
 | num-conv | 0.2.2 | MIT OR Apache-2.0 | `CARGO_CACHE/num-conv-0.2.2/Cargo.toml`; `CARGO_CACHE/num-conv-0.2.2/LICENSE-Apache`; `CARGO_CACHE/num-conv-0.2.2/LICENSE-MIT` |
+| num-integer | 0.1.47 | MIT OR Apache-2.0 | `CARGO_CACHE/num-integer-0.1.47/Cargo.toml`; `CARGO_CACHE/num-integer-0.1.47/LICENSE-APACHE`; `CARGO_CACHE/num-integer-0.1.47/LICENSE-MIT` |
 | num-traits | 0.2.19 | MIT OR Apache-2.0 | `CARGO_CACHE/num-traits-0.2.19/Cargo.toml`; `CARGO_CACHE/num-traits-0.2.19/LICENSE-APACHE`; `CARGO_CACHE/num-traits-0.2.19/LICENSE-MIT` |
 | num_enum | 0.7.6 | UNKNOWN — source not cached | Lock source: `registry+https://github.com/rust-lang/crates.io-index`; no cached source/notice observed |
 | num_enum_derive | 0.7.6 | UNKNOWN — source not cached | Lock source: `registry+https://github.com/rust-lang/crates.io-index`; no cached source/notice observed |
@@ -468,6 +502,7 @@ Lockfile: `src-tauri/Cargo.lock` (563 total package entries, including this proj
 | objc2-ui-kit | 0.3.2 | UNKNOWN — source not cached | Lock source: `registry+https://github.com/rust-lang/crates.io-index`; no cached source/notice observed |
 | objc2-user-notifications | 0.3.2 | UNKNOWN — source not cached | Lock source: `registry+https://github.com/rust-lang/crates.io-index`; no cached source/notice observed |
 | objc2-web-kit | 0.3.2 | UNKNOWN — source not cached | Lock source: `registry+https://github.com/rust-lang/crates.io-index`; no cached source/notice observed |
+| oid-registry | 0.8.1 | MIT OR Apache-2.0 | `CARGO_CACHE/oid-registry-0.8.1/Cargo.toml`; `CARGO_CACHE/oid-registry-0.8.1/LICENSE-APACHE`; `CARGO_CACHE/oid-registry-0.8.1/LICENSE-MIT` |
 | once_cell | 1.21.4 | MIT OR Apache-2.0 | `CARGO_CACHE/once_cell-1.21.4/Cargo.toml`; `CARGO_CACHE/once_cell-1.21.4/LICENSE-APACHE`; `CARGO_CACHE/once_cell-1.21.4/LICENSE-MIT` |
 | open | 5.4.1 | MIT | `CARGO_CACHE/open-5.4.1/Cargo.toml`; `CARGO_CACHE/open-5.4.1/LICENSE.md` |
 | openssl | 0.10.81 | Apache-2.0 | `CARGO_CACHE/openssl-0.10.81/Cargo.toml`; `CARGO_CACHE/openssl-0.10.81/LICENSE`; `CARGO_CACHE/openssl-0.10.81/LICENSE-APACHE` |
@@ -482,6 +517,7 @@ Lockfile: `src-tauri/Cargo.lock` (563 total package entries, including this proj
 | parking | 2.2.1 | Apache-2.0 OR MIT | `CARGO_CACHE/parking-2.2.1/Cargo.toml`; `CARGO_CACHE/parking-2.2.1/LICENSE-APACHE`; `CARGO_CACHE/parking-2.2.1/LICENSE-MIT`; `CARGO_CACHE/parking-2.2.1/LICENSE-THIRD-PARTY` |
 | parking_lot | 0.12.5 | MIT OR Apache-2.0 | `CARGO_CACHE/parking_lot-0.12.5/Cargo.toml`; `CARGO_CACHE/parking_lot-0.12.5/LICENSE-APACHE`; `CARGO_CACHE/parking_lot-0.12.5/LICENSE-MIT` |
 | parking_lot_core | 0.9.12 | MIT OR Apache-2.0 | `CARGO_CACHE/parking_lot_core-0.9.12/Cargo.toml`; `CARGO_CACHE/parking_lot_core-0.9.12/LICENSE-APACHE`; `CARGO_CACHE/parking_lot_core-0.9.12/LICENSE-MIT` |
+| pem | 4.0.1 | MIT | `CARGO_CACHE/pem-4.0.1/Cargo.toml`; `CARGO_CACHE/pem-4.0.1/LICENSE.md` |
 | percent-encoding | 2.3.2 | MIT OR Apache-2.0 | `CARGO_CACHE/percent-encoding-2.3.2/Cargo.toml`; `CARGO_CACHE/percent-encoding-2.3.2/LICENSE-APACHE`; `CARGO_CACHE/percent-encoding-2.3.2/LICENSE-MIT` |
 | phf | 0.13.1 | MIT | `CARGO_CACHE/phf-0.13.1/Cargo.toml`; `CARGO_CACHE/phf-0.13.1/LICENSE` |
 | phf_codegen | 0.13.1 | MIT | `CARGO_CACHE/phf_codegen-0.13.1/Cargo.toml`; `CARGO_CACHE/phf_codegen-0.13.1/LICENSE` |
@@ -508,15 +544,23 @@ Lockfile: `src-tauri/Cargo.lock` (563 total package entries, including this proj
 | proc-macro-error-attr | 1.0.4 | MIT OR Apache-2.0 | `CARGO_CACHE/proc-macro-error-attr-1.0.4/Cargo.toml`; `CARGO_CACHE/proc-macro-error-attr-1.0.4/LICENSE-APACHE`; `CARGO_CACHE/proc-macro-error-attr-1.0.4/LICENSE-MIT` |
 | proc-macro2 | 1.0.107 | MIT OR Apache-2.0 | `CARGO_CACHE/proc-macro2-1.0.107/Cargo.toml`; `CARGO_CACHE/proc-macro2-1.0.107/LICENSE-APACHE`; `CARGO_CACHE/proc-macro2-1.0.107/LICENSE-MIT` |
 | psl-types | 2.0.11 | MIT/Apache-2.0 | `CARGO_CACHE/psl-types-2.0.11/Cargo.toml`; `CARGO_CACHE/psl-types-2.0.11/LICENSE`; `CARGO_CACHE/psl-types-2.0.11/LICENSE-APACHE` |
+| ptr_meta | 0.3.2 | MIT | `CARGO_CACHE/ptr_meta-0.3.2/Cargo.toml`; `CARGO_CACHE/ptr_meta-0.3.2/LICENSE` |
+| ptr_meta_derive | 0.3.2 | MIT | `CARGO_CACHE/ptr_meta_derive-0.3.2/Cargo.toml`; `CARGO_CACHE/ptr_meta_derive-0.3.2/LICENSE` |
 | publicsuffix | 2.3.0 | MIT/Apache-2.0 | `CARGO_CACHE/publicsuffix-2.3.0/Cargo.toml`; `CARGO_CACHE/publicsuffix-2.3.0/LICENSE`; `CARGO_CACHE/publicsuffix-2.3.0/LICENSE-APACHE` |
+| pulseaudio | 0.3.2 | MIT | `CARGO_CACHE/pulseaudio-0.3.2/Cargo.toml`; `CARGO_CACHE/pulseaudio-0.3.2/LICENSE.md` |
 | quick-xml | 0.41.0 | MIT | `CARGO_CACHE/quick-xml-0.41.0/Cargo.toml`; `CARGO_CACHE/quick-xml-0.41.0/LICENSE-MIT.md` |
+| quinn-udp | 0.6.3 | MIT OR Apache-2.0 | `CARGO_CACHE/quinn-udp-0.6.3/Cargo.toml`; `CARGO_CACHE/quinn-udp-0.6.3/LICENSE-APACHE`; `CARGO_CACHE/quinn-udp-0.6.3/LICENSE-MIT` |
 | quote | 1.0.47 | MIT OR Apache-2.0 | `CARGO_CACHE/quote-1.0.47/Cargo.toml`; `CARGO_CACHE/quote-1.0.47/LICENSE-APACHE`; `CARGO_CACHE/quote-1.0.47/LICENSE-MIT` |
 | r-efi | 5.3.0 | UNKNOWN — source not cached | Lock source: `registry+https://github.com/rust-lang/crates.io-index`; no cached source/notice observed |
 | r-efi | 6.0.0 | UNKNOWN — source not cached | Lock source: `registry+https://github.com/rust-lang/crates.io-index`; no cached source/notice observed |
+| rancor | 0.1.3 | MIT | `CARGO_CACHE/rancor-0.1.3/Cargo.toml`; `CARGO_CACHE/rancor-0.1.3/LICENSE` |
+| rand | 0.10.5 | MIT OR Apache-2.0 | `CARGO_CACHE/rand-0.10.5/Cargo.toml`; `CARGO_CACHE/rand-0.10.5/COPYRIGHT`; `CARGO_CACHE/rand-0.10.5/LICENSE-APACHE`; `CARGO_CACHE/rand-0.10.5/LICENSE-MIT` |
 | rand | 0.9.2 | MIT OR Apache-2.0 | `CARGO_CACHE/rand-0.9.2/Cargo.toml`; `CARGO_CACHE/rand-0.9.2/COPYRIGHT`; `CARGO_CACHE/rand-0.9.2/LICENSE-APACHE`; `CARGO_CACHE/rand-0.9.2/LICENSE-MIT` |
 | rand_chacha | 0.9.0 | MIT OR Apache-2.0 | `CARGO_CACHE/rand_chacha-0.9.0/Cargo.toml`; `CARGO_CACHE/rand_chacha-0.9.0/COPYRIGHT`; `CARGO_CACHE/rand_chacha-0.9.0/LICENSE-APACHE`; `CARGO_CACHE/rand_chacha-0.9.0/LICENSE-MIT` |
+| rand_core | 0.10.1 | MIT OR Apache-2.0 | `CARGO_CACHE/rand_core-0.10.1/Cargo.toml`; `CARGO_CACHE/rand_core-0.10.1/COPYRIGHT`; `CARGO_CACHE/rand_core-0.10.1/LICENSE-APACHE`; `CARGO_CACHE/rand_core-0.10.1/LICENSE-MIT` |
 | rand_core | 0.9.5 | MIT OR Apache-2.0 | `CARGO_CACHE/rand_core-0.9.5/Cargo.toml`; `CARGO_CACHE/rand_core-0.9.5/COPYRIGHT`; `CARGO_CACHE/rand_core-0.9.5/LICENSE-APACHE`; `CARGO_CACHE/rand_core-0.9.5/LICENSE-MIT` |
 | raw-window-handle | 0.6.2 | MIT OR Apache-2.0 OR Zlib | `CARGO_CACHE/raw-window-handle-0.6.2/Cargo.toml`; `CARGO_CACHE/raw-window-handle-0.6.2/LICENSE-APACHE.md`; `CARGO_CACHE/raw-window-handle-0.6.2/LICENSE-MIT.md`; `CARGO_CACHE/raw-window-handle-0.6.2/LICENSE-ZLIB.md` |
+| rcgen | 0.14.12 | MIT OR Apache-2.0 | `CARGO_CACHE/rcgen-0.14.12/Cargo.toml`; `CARGO_CACHE/rcgen-0.14.12/LICENSE` |
 | redox_syscall | 0.5.18 | UNKNOWN — source not cached | Lock source: `registry+https://github.com/rust-lang/crates.io-index`; no cached source/notice observed |
 | redox_users | 0.5.2 | UNKNOWN — source not cached | Lock source: `registry+https://github.com/rust-lang/crates.io-index`; no cached source/notice observed |
 | ref-cast | 1.0.26 | MIT OR Apache-2.0 | `CARGO_CACHE/ref-cast-1.0.26/Cargo.toml`; `CARGO_CACHE/ref-cast-1.0.26/LICENSE-APACHE`; `CARGO_CACHE/ref-cast-1.0.26/LICENSE-MIT` |
@@ -524,13 +568,33 @@ Lockfile: `src-tauri/Cargo.lock` (563 total package entries, including this proj
 | regex | 1.13.1 | MIT OR Apache-2.0 | `CARGO_CACHE/regex-1.13.1/Cargo.toml`; `CARGO_CACHE/regex-1.13.1/LICENSE-APACHE`; `CARGO_CACHE/regex-1.13.1/LICENSE-MIT` |
 | regex-automata | 0.4.18 | MIT OR Apache-2.0 | `CARGO_CACHE/regex-automata-0.4.18/Cargo.toml`; `CARGO_CACHE/regex-automata-0.4.18/LICENSE-APACHE`; `CARGO_CACHE/regex-automata-0.4.18/LICENSE-MIT` |
 | regex-syntax | 0.8.11 | MIT OR Apache-2.0 | `CARGO_CACHE/regex-syntax-0.8.11/Cargo.toml`; `CARGO_CACHE/regex-syntax-0.8.11/LICENSE-APACHE`; `CARGO_CACHE/regex-syntax-0.8.11/LICENSE-MIT` |
+| rend | 0.5.4 | MIT | `CARGO_CACHE/rend-0.5.4/Cargo.toml`; `CARGO_CACHE/rend-0.5.4/LICENSE` |
 | reqwest | 0.12.28 | MIT OR Apache-2.0 | `CARGO_CACHE/reqwest-0.12.28/Cargo.toml`; `CARGO_CACHE/reqwest-0.12.28/LICENSE-APACHE`; `CARGO_CACHE/reqwest-0.12.28/LICENSE-MIT` |
 | reqwest | 0.13.4 | MIT OR Apache-2.0 | `CARGO_CACHE/reqwest-0.13.4/Cargo.toml`; `CARGO_CACHE/reqwest-0.13.4/LICENSE-APACHE`; `CARGO_CACHE/reqwest-0.13.4/LICENSE-MIT` |
 | rfd | 0.16.0 | MIT | `CARGO_CACHE/rfd-0.16.0/Cargo.toml`; `CARGO_CACHE/rfd-0.16.0/LICENSE` |
 | ring | 0.17.14 | Apache-2.0 AND ISC | `CARGO_CACHE/ring-0.17.14/Cargo.toml`; `CARGO_CACHE/ring-0.17.14/LICENSE`; `CARGO_CACHE/ring-0.17.14/LICENSE-BoringSSL`; `CARGO_CACHE/ring-0.17.14/LICENSE-other-bits` |
+| rkyv | 0.8.18 | MIT | `CARGO_CACHE/rkyv-0.8.18/Cargo.toml`; `CARGO_CACHE/rkyv-0.8.18/LICENSE` |
+| rkyv_derive | 0.8.18 | MIT | `CARGO_CACHE/rkyv_derive-0.8.18/Cargo.toml`; `CARGO_CACHE/rkyv_derive-0.8.18/LICENSE` |
+| rtc | 0.21.5 | MIT/Apache-2.0 | `CARGO_CACHE/rtc-0.21.5/Cargo.toml`; `CARGO_CACHE/rtc-0.21.5/LICENSE-APACHE`; `CARGO_CACHE/rtc-0.21.5/LICENSE-MIT` |
+| rtc-crypto | 0.21.5 | MIT/Apache-2.0 | `CARGO_CACHE/rtc-crypto-0.21.5/Cargo.toml`; no root notice found |
+| rtc-datachannel | 0.21.5 | MIT/Apache-2.0 | `CARGO_CACHE/rtc-datachannel-0.21.5/Cargo.toml`; no root notice found |
+| rtc-dtls | 0.21.5 | MIT/Apache-2.0 | `CARGO_CACHE/rtc-dtls-0.21.5/Cargo.toml`; no root notice found |
+| rtc-ice | 0.21.5 | MIT/Apache-2.0 | `CARGO_CACHE/rtc-ice-0.21.5/Cargo.toml`; no root notice found |
+| rtc-interceptor | 0.21.5 | MIT/Apache-2.0 | `CARGO_CACHE/rtc-interceptor-0.21.5/Cargo.toml`; no root notice found |
+| rtc-mdns | 0.21.5 | MIT/Apache-2.0 | `CARGO_CACHE/rtc-mdns-0.21.5/Cargo.toml`; no root notice found |
+| rtc-media | 0.21.5 | MIT/Apache-2.0 | `CARGO_CACHE/rtc-media-0.21.5/Cargo.toml`; no root notice found |
+| rtc-rtcp | 0.21.5 | MIT/Apache-2.0 | `CARGO_CACHE/rtc-rtcp-0.21.5/Cargo.toml`; no root notice found |
+| rtc-rtp | 0.21.5 | MIT/Apache-2.0 | `CARGO_CACHE/rtc-rtp-0.21.5/Cargo.toml`; no root notice found |
+| rtc-sctp | 0.21.5 | MIT/Apache-2.0 | `CARGO_CACHE/rtc-sctp-0.21.5/Cargo.toml`; no root notice found |
+| rtc-sdp | 0.21.5 | MIT/Apache-2.0 | `CARGO_CACHE/rtc-sdp-0.21.5/Cargo.toml`; no root notice found |
+| rtc-shared | 0.21.5 | MIT/Apache-2.0 | `CARGO_CACHE/rtc-shared-0.21.5/Cargo.toml`; no root notice found |
+| rtc-srtp | 0.21.5 | MIT/Apache-2.0 | `CARGO_CACHE/rtc-srtp-0.21.5/Cargo.toml`; no root notice found |
+| rtc-stun | 0.21.5 | MIT/Apache-2.0 | `CARGO_CACHE/rtc-stun-0.21.5/Cargo.toml`; no root notice found |
+| rtc-turn | 0.21.5 | MIT/Apache-2.0 | `CARGO_CACHE/rtc-turn-0.21.5/Cargo.toml`; no root notice found |
 | rusqlite | 0.31.0 | MIT | `CARGO_CACHE/rusqlite-0.31.0/Cargo.toml`; `CARGO_CACHE/rusqlite-0.31.0/LICENSE` |
 | rustc-hash | 2.1.3 | Apache-2.0 OR MIT | `CARGO_CACHE/rustc-hash-2.1.3/Cargo.toml`; `CARGO_CACHE/rustc-hash-2.1.3/LICENSE-APACHE`; `CARGO_CACHE/rustc-hash-2.1.3/LICENSE-MIT` |
 | rustc_version | 0.4.1 | MIT OR Apache-2.0 | `CARGO_CACHE/rustc_version-0.4.1/Cargo.toml`; `CARGO_CACHE/rustc_version-0.4.1/LICENSE-APACHE`; `CARGO_CACHE/rustc_version-0.4.1/LICENSE-MIT` |
+| rusticata-macros | 4.1.0 | MIT/Apache-2.0 | `CARGO_CACHE/rusticata-macros-4.1.0/Cargo.toml`; `CARGO_CACHE/rusticata-macros-4.1.0/LICENSE-APACHE`; `CARGO_CACHE/rusticata-macros-4.1.0/LICENSE-MIT` |
 | rustix | 1.1.4 | Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT | `CARGO_CACHE/rustix-1.1.4/Cargo.toml`; `CARGO_CACHE/rustix-1.1.4/COPYRIGHT`; `CARGO_CACHE/rustix-1.1.4/LICENSE-APACHE`; `CARGO_CACHE/rustix-1.1.4/LICENSE-Apache-2.0_WITH_LLVM-exception`; `CARGO_CACHE/rustix-1.1.4/LICENSE-MIT` |
 | rustls | 0.23.43 | Apache-2.0 OR ISC OR MIT | `CARGO_CACHE/rustls-0.23.43/Cargo.toml`; `CARGO_CACHE/rustls-0.23.43/LICENSE-APACHE`; `CARGO_CACHE/rustls-0.23.43/LICENSE-ISC`; `CARGO_CACHE/rustls-0.23.43/LICENSE-MIT` |
 | rustls-native-certs | 0.8.4 | Apache-2.0 OR ISC OR MIT | `CARGO_CACHE/rustls-native-certs-0.8.4/Cargo.toml`; `CARGO_CACHE/rustls-native-certs-0.8.4/LICENSE`; `CARGO_CACHE/rustls-native-certs-0.8.4/LICENSE-APACHE`; `CARGO_CACHE/rustls-native-certs-0.8.4/LICENSE-ISC`; `CARGO_CACHE/rustls-native-certs-0.8.4/LICENSE-MIT` |
@@ -541,6 +605,7 @@ Lockfile: `src-tauri/Cargo.lock` (563 total package entries, including this proj
 | rustversion | 1.0.23 | UNKNOWN — source not cached | Lock source: `registry+https://github.com/rust-lang/crates.io-index`; no cached source/notice observed |
 | ryu | 1.0.23 | Apache-2.0 OR BSL-1.0 | `CARGO_CACHE/ryu-1.0.23/Cargo.toml`; `CARGO_CACHE/ryu-1.0.23/LICENSE-APACHE`; `CARGO_CACHE/ryu-1.0.23/LICENSE-BOOST` |
 | same-file | 1.0.6 | Unlicense/MIT | `CARGO_CACHE/same-file-1.0.6/Cargo.toml`; `CARGO_CACHE/same-file-1.0.6/COPYING`; `CARGO_CACHE/same-file-1.0.6/LICENSE-MIT`; `CARGO_CACHE/same-file-1.0.6/UNLICENSE` |
+| sansio | 1.0.1 | MIT/Apache-2.0 | `CARGO_CACHE/sansio-1.0.1/Cargo.toml`; `CARGO_CACHE/sansio-1.0.1/LICENSE-APACHE`; `CARGO_CACHE/sansio-1.0.1/LICENSE-MIT` |
 | schannel | 0.1.29 | UNKNOWN — source not cached | Lock source: `registry+https://github.com/rust-lang/crates.io-index`; no cached source/notice observed |
 | schemars | 0.8.22 | MIT | `CARGO_CACHE/schemars-0.8.22/Cargo.toml`; `CARGO_CACHE/schemars-0.8.22/LICENSE` |
 | schemars | 0.9.0 | MIT | `CARGO_CACHE/schemars-0.9.0/Cargo.toml`; `CARGO_CACHE/schemars-0.9.0/LICENSE` |
@@ -567,6 +632,7 @@ Lockfile: `src-tauri/Cargo.lock` (563 total package entries, including this proj
 | serialize-to-javascript | 0.1.2 | MIT OR Apache-2.0 | `CARGO_CACHE/serialize-to-javascript-0.1.2/Cargo.toml`; `CARGO_CACHE/serialize-to-javascript-0.1.2/LICENSE-APACHE`; `CARGO_CACHE/serialize-to-javascript-0.1.2/LICENSE-MIT` |
 | serialize-to-javascript-impl | 0.1.2 | MIT OR Apache-2.0 | `CARGO_CACHE/serialize-to-javascript-impl-0.1.2/Cargo.toml`; `CARGO_CACHE/serialize-to-javascript-impl-0.1.2/LICENSE-APACHE`; `CARGO_CACHE/serialize-to-javascript-impl-0.1.2/LICENSE-MIT` |
 | servo_arc | 0.4.3 | MIT OR Apache-2.0 | `CARGO_CACHE/servo_arc-0.4.3/Cargo.toml`; `CARGO_CACHE/servo_arc-0.4.3/LICENSE-APACHE`; `CARGO_CACHE/servo_arc-0.4.3/LICENSE-MIT` |
+| sha1 | 0.11.0 | MIT OR Apache-2.0 | `CARGO_CACHE/sha1-0.11.0/Cargo.toml`; `CARGO_CACHE/sha1-0.11.0/LICENSE-APACHE`; `CARGO_CACHE/sha1-0.11.0/LICENSE-MIT` |
 | sha2 | 0.10.9 | MIT OR Apache-2.0 | `CARGO_CACHE/sha2-0.10.9/Cargo.toml`; `CARGO_CACHE/sha2-0.10.9/LICENSE-APACHE`; `CARGO_CACHE/sha2-0.10.9/LICENSE-MIT` |
 | shlex | 2.0.1 | MIT OR Apache-2.0 | `CARGO_CACHE/shlex-2.0.1/Cargo.toml`; `CARGO_CACHE/shlex-2.0.1/LICENSE-APACHE`; `CARGO_CACHE/shlex-2.0.1/LICENSE-MIT` |
 | signal-hook-registry | 1.4.8 | MIT OR Apache-2.0 | `CARGO_CACHE/signal-hook-registry-1.4.8/Cargo.toml`; `CARGO_CACHE/signal-hook-registry-1.4.8/LICENSE-APACHE`; `CARGO_CACHE/signal-hook-registry-1.4.8/LICENSE-MIT` |
@@ -578,12 +644,20 @@ Lockfile: `src-tauri/Cargo.lock` (563 total package entries, including this proj
 | smallvec | 1.15.2 | MIT OR Apache-2.0 | `CARGO_CACHE/smallvec-1.15.2/Cargo.toml`; `CARGO_CACHE/smallvec-1.15.2/LICENSE-APACHE`; `CARGO_CACHE/smallvec-1.15.2/LICENSE-MIT` |
 | socket2 | 0.6.5 | MIT OR Apache-2.0 | `CARGO_CACHE/socket2-0.6.5/Cargo.toml`; `CARGO_CACHE/socket2-0.6.5/LICENSE-APACHE`; `CARGO_CACHE/socket2-0.6.5/LICENSE-MIT` |
 | softbuffer | 0.4.8 | UNKNOWN — source not cached | Lock source: `registry+https://github.com/rust-lang/crates.io-index`; no cached source/notice observed |
+| sonora | 0.3.0 | BSD-3-Clause | `CARGO_CACHE/sonora-0.3.0/Cargo.toml`; `CARGO_CACHE/sonora-0.3.0/LICENSE` |
+| sonora-aec3 | 0.3.0 | BSD-3-Clause | `CARGO_CACHE/sonora-aec3-0.3.0/Cargo.toml`; no root notice found |
+| sonora-agc2 | 0.3.0 | BSD-3-Clause | `CARGO_CACHE/sonora-agc2-0.3.0/Cargo.toml`; `CARGO_CACHE/sonora-agc2-0.3.0/LICENSE` |
+| sonora-common-audio | 0.3.0 | BSD-3-Clause | `CARGO_CACHE/sonora-common-audio-0.3.0/Cargo.toml`; `CARGO_CACHE/sonora-common-audio-0.3.0/LICENSE` |
+| sonora-fft | 0.3.0 | BSD-3-Clause | `CARGO_CACHE/sonora-fft-0.3.0/Cargo.toml`; `CARGO_CACHE/sonora-fft-0.3.0/LICENSE` |
+| sonora-ns | 0.3.0 | BSD-3-Clause | `CARGO_CACHE/sonora-ns-0.3.0/Cargo.toml`; `CARGO_CACHE/sonora-ns-0.3.0/LICENSE` |
+| sonora-simd | 0.3.0 | BSD-3-Clause | `CARGO_CACHE/sonora-simd-0.3.0/Cargo.toml`; `CARGO_CACHE/sonora-simd-0.3.0/LICENSE` |
 | soup3 | 0.5.0 | MIT | `CARGO_CACHE/soup3-0.5.0/Cargo.toml`; `CARGO_CACHE/soup3-0.5.0/LICENSE` |
 | soup3-sys | 0.5.0 | MIT | `CARGO_CACHE/soup3-sys-0.5.0/Cargo.toml`; `CARGO_CACHE/soup3-sys-0.5.0/LICENSE` |
 | stable_deref_trait | 1.2.1 | MIT OR Apache-2.0 | `CARGO_CACHE/stable_deref_trait-1.2.1/Cargo.toml`; `CARGO_CACHE/stable_deref_trait-1.2.1/LICENSE-APACHE`; `CARGO_CACHE/stable_deref_trait-1.2.1/LICENSE-MIT` |
 | string_cache | 0.9.0 | MIT OR Apache-2.0 | `CARGO_CACHE/string_cache-0.9.0/Cargo.toml`; `CARGO_CACHE/string_cache-0.9.0/LICENSE-APACHE`; `CARGO_CACHE/string_cache-0.9.0/LICENSE-MIT` |
 | string_cache_codegen | 0.6.1 | MIT OR Apache-2.0 | `CARGO_CACHE/string_cache_codegen-0.6.1/Cargo.toml`; `CARGO_CACHE/string_cache_codegen-0.6.1/LICENSE-APACHE`; `CARGO_CACHE/string_cache_codegen-0.6.1/LICENSE-MIT` |
 | strsim | 0.11.1 | MIT | `CARGO_CACHE/strsim-0.11.1/Cargo.toml`; `CARGO_CACHE/strsim-0.11.1/LICENSE` |
+| substring | 1.4.5 | MIT OR Apache-2.0 | `CARGO_CACHE/substring-1.4.5/Cargo.toml`; `CARGO_CACHE/substring-1.4.5/LICENSE-APACHE`; `CARGO_CACHE/substring-1.4.5/LICENSE-MIT` |
 | subtle | 2.6.1 | BSD-3-Clause | `CARGO_CACHE/subtle-2.6.1/Cargo.toml`; `CARGO_CACHE/subtle-2.6.1/LICENSE` |
 | swift-rs | 1.0.7 | UNKNOWN — source not cached | Lock source: `registry+https://github.com/rust-lang/crates.io-index`; no cached source/notice observed |
 | syn | 1.0.109 | MIT OR Apache-2.0 | `CARGO_CACHE/syn-1.0.109/Cargo.toml`; `CARGO_CACHE/syn-1.0.109/LICENSE-APACHE`; `CARGO_CACHE/syn-1.0.109/LICENSE-MIT` |
@@ -627,6 +701,7 @@ Lockfile: `src-tauri/Cargo.lock` (563 total package entries, including this proj
 | tinyvec | 1.12.0 | Zlib OR Apache-2.0 OR MIT | `CARGO_CACHE/tinyvec-1.12.0/Cargo.toml`; `CARGO_CACHE/tinyvec-1.12.0/LICENSE-APACHE.md`; `CARGO_CACHE/tinyvec-1.12.0/LICENSE-MIT.md`; `CARGO_CACHE/tinyvec-1.12.0/LICENSE-ZLIB.md` |
 | tinyvec_macros | 0.1.1 | MIT OR Apache-2.0 OR Zlib | `CARGO_CACHE/tinyvec_macros-0.1.1/Cargo.toml`; `CARGO_CACHE/tinyvec_macros-0.1.1/LICENSE-APACHE.md`; `CARGO_CACHE/tinyvec_macros-0.1.1/LICENSE-MIT.md`; `CARGO_CACHE/tinyvec_macros-0.1.1/LICENSE-ZLIB.md` |
 | tokio | 1.53.1 | MIT | `CARGO_CACHE/tokio-1.53.1/Cargo.toml`; `CARGO_CACHE/tokio-1.53.1/LICENSE` |
+| tokio-macros | 2.7.2 | MIT | `CARGO_CACHE/tokio-macros-2.7.2/Cargo.toml`; `CARGO_CACHE/tokio-macros-2.7.2/LICENSE` |
 | tokio-native-tls | 0.3.1 | MIT | `CARGO_CACHE/tokio-native-tls-0.3.1/Cargo.toml`; `CARGO_CACHE/tokio-native-tls-0.3.1/LICENSE` |
 | tokio-rustls | 0.26.4 | MIT OR Apache-2.0 | `CARGO_CACHE/tokio-rustls-0.26.4/Cargo.toml`; `CARGO_CACHE/tokio-rustls-0.26.4/LICENSE-APACHE`; `CARGO_CACHE/tokio-rustls-0.26.4/LICENSE-MIT` |
 | tokio-util | 0.7.19 | MIT | `CARGO_CACHE/tokio-util-0.7.19/Cargo.toml`; `CARGO_CACHE/tokio-util-0.7.19/LICENSE` |
@@ -658,8 +733,11 @@ Lockfile: `src-tauri/Cargo.lock` (563 total package entries, including this proj
 | unic-common | 0.9.0 | MIT/Apache-2.0 | `CARGO_CACHE/unic-common-0.9.0/Cargo.toml`; no root notice found |
 | unic-ucd-ident | 0.9.0 | MIT/Apache-2.0 | `CARGO_CACHE/unic-ucd-ident-0.9.0/Cargo.toml`; no root notice found |
 | unic-ucd-version | 0.9.0 | MIT/Apache-2.0 | `CARGO_CACHE/unic-ucd-version-0.9.0/Cargo.toml`; no root notice found |
+| unicase | 2.10.0 | MIT OR Apache-2.0 | `CARGO_CACHE/unicase-2.10.0/Cargo.toml`; `CARGO_CACHE/unicase-2.10.0/LICENSE-APACHE`; `CARGO_CACHE/unicase-2.10.0/LICENSE-MIT` |
 | unicode-ident | 1.0.24 | (MIT OR Apache-2.0) AND Unicode-3.0 | `CARGO_CACHE/unicode-ident-1.0.24/Cargo.toml`; `CARGO_CACHE/unicode-ident-1.0.24/LICENSE-APACHE`; `CARGO_CACHE/unicode-ident-1.0.24/LICENSE-MIT`; `CARGO_CACHE/unicode-ident-1.0.24/LICENSE-UNICODE` |
 | unicode-segmentation | 1.13.3 | MIT OR Apache-2.0 | `CARGO_CACHE/unicode-segmentation-1.13.3/Cargo.toml`; `CARGO_CACHE/unicode-segmentation-1.13.3/COPYRIGHT`; `CARGO_CACHE/unicode-segmentation-1.13.3/LICENSE-APACHE`; `CARGO_CACHE/unicode-segmentation-1.13.3/LICENSE-MIT` |
+| unicode-xid | 0.2.6 | MIT OR Apache-2.0 | `CARGO_CACHE/unicode-xid-0.2.6/Cargo.toml`; `CARGO_CACHE/unicode-xid-0.2.6/COPYRIGHT`; `CARGO_CACHE/unicode-xid-0.2.6/LICENSE-APACHE`; `CARGO_CACHE/unicode-xid-0.2.6/LICENSE-MIT` |
+| unsafe-libopus | 0.1.3 | BSD-3-Clause | `CARGO_CACHE/unsafe-libopus-0.1.3/Cargo.toml`; `CARGO_CACHE/unsafe-libopus-0.1.3/LICENSE` |
 | untrusted | 0.9.0 | ISC | `CARGO_CACHE/untrusted-0.9.0/Cargo.toml`; `CARGO_CACHE/untrusted-0.9.0/LICENSE.txt` |
 | url | 2.5.8 | MIT OR Apache-2.0 | `CARGO_CACHE/url-2.5.8/Cargo.toml`; `CARGO_CACHE/url-2.5.8/LICENSE-APACHE`; `CARGO_CACHE/url-2.5.8/LICENSE-MIT` |
 | urlpattern | 0.3.0 | MIT | `CARGO_CACHE/urlpattern-0.3.0/Cargo.toml`; `CARGO_CACHE/urlpattern-0.3.0/LICENSE` |
@@ -686,6 +764,7 @@ Lockfile: `src-tauri/Cargo.lock` (563 total package entries, including this proj
 | webkit2gtk | 2.0.2 | MIT | `CARGO_CACHE/webkit2gtk-2.0.2/Cargo.toml`; `CARGO_CACHE/webkit2gtk-2.0.2/LICENSE` |
 | webkit2gtk-sys | 2.0.2 | MIT | `CARGO_CACHE/webkit2gtk-sys-2.0.2/Cargo.toml`; `CARGO_CACHE/webkit2gtk-sys-2.0.2/LICENSE` |
 | webpki-root-certs | 1.0.9 | UNKNOWN — source not cached | Lock source: `registry+https://github.com/rust-lang/crates.io-index`; no cached source/notice observed |
+| webrtc | 0.21.5 | MIT/Apache-2.0 | `CARGO_CACHE/webrtc-0.21.5/Cargo.toml`; `CARGO_CACHE/webrtc-0.21.5/LICENSE-APACHE`; `CARGO_CACHE/webrtc-0.21.5/LICENSE-MIT` |
 | webview2-com | 0.38.2 | UNKNOWN — source not cached | Lock source: `registry+https://github.com/rust-lang/crates.io-index`; no cached source/notice observed |
 | webview2-com-macros | 0.8.1 | UNKNOWN — source not cached | Lock source: `registry+https://github.com/rust-lang/crates.io-index`; no cached source/notice observed |
 | webview2-com-sys | 0.38.2 | UNKNOWN — source not cached | Lock source: `registry+https://github.com/rust-lang/crates.io-index`; no cached source/notice observed |
@@ -751,7 +830,9 @@ Lockfile: `src-tauri/Cargo.lock` (563 total package entries, including this proj
 | wry | 0.55.1 | Apache-2.0 OR MIT | `CARGO_CACHE/wry-0.55.1/Cargo.toml`; `CARGO_CACHE/wry-0.55.1/.license_template`; `CARGO_CACHE/wry-0.55.1/LICENSE-APACHE`; `CARGO_CACHE/wry-0.55.1/LICENSE-MIT`; `CARGO_CACHE/wry-0.55.1/LICENSE.spdx` |
 | x11 | 2.21.0 | MIT | `CARGO_CACHE/x11-2.21.0/Cargo.toml`; `CARGO_CACHE/x11-2.21.0/LICENSE-MIT` |
 | x11-dl | 2.21.0 | MIT | `CARGO_CACHE/x11-dl-2.21.0/Cargo.toml`; `CARGO_CACHE/x11-dl-2.21.0/LICENSE-MIT` |
+| x509-parser | 0.18.1 | MIT OR Apache-2.0 | `CARGO_CACHE/x509-parser-0.18.1/Cargo.toml`; `CARGO_CACHE/x509-parser-0.18.1/LICENSE-APACHE`; `CARGO_CACHE/x509-parser-0.18.1/LICENSE-MIT` |
 | xattr | 1.6.1 | MIT OR Apache-2.0 | `CARGO_CACHE/xattr-1.6.1/Cargo.toml`; `CARGO_CACHE/xattr-1.6.1/LICENSE-APACHE`; `CARGO_CACHE/xattr-1.6.1/LICENSE-MIT` |
+| yasna | 0.6.0 | MIT OR Apache-2.0 | `CARGO_CACHE/yasna-0.6.0/Cargo.toml`; `CARGO_CACHE/yasna-0.6.0/LICENSE-APACHE`; `CARGO_CACHE/yasna-0.6.0/LICENSE-MIT` |
 | yoke | 0.8.3 | Unicode-3.0 | `CARGO_CACHE/yoke-0.8.3/Cargo.toml`; `CARGO_CACHE/yoke-0.8.3/LICENSE` |
 | yoke-derive | 0.8.2 | Unicode-3.0 | `CARGO_CACHE/yoke-derive-0.8.2/Cargo.toml`; `CARGO_CACHE/yoke-derive-0.8.2/LICENSE` |
 | zbus | 5.19.0 | MIT | `CARGO_CACHE/zbus-5.19.0/Cargo.toml`; `CARGO_CACHE/zbus-5.19.0/LICENSE` |

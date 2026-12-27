@@ -46,6 +46,17 @@ fn main() {
             "anchor_link",
             "get_link_expiry",
             "set_badge_count",
+            // Linux only; see src/native_call.
+            "native_call_support",
+            "native_call_microphones",
+            "native_call_open",
+            "native_call_offer",
+            "native_call_accept",
+            "native_call_answer",
+            "native_call_ice",
+            "native_call_restart",
+            "native_call_mute",
+            "native_call_close",
         ]),
     ))
     .expect("failed to build application ACL");

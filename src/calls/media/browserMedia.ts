@@ -9,6 +9,10 @@ export interface CallStats {
   /** Peer inbound audio level, 0..1, for local visual feedback only. */
   level: number;
 }
+export function qualityBucket(stats: Pick<CallStats, 'rttMs' | 'jitterMs' | 'lossPct'>): QualityBucket {
+  const rtt = stats.rttMs ?? 0; const jitter = stats.jitterMs ?? 0; const loss = stats.lossPct ?? 0;
+  return loss > 5 || rtt > 500 || jitter > 80 ? 'poor' : loss > 2 || rtt > 250 || jitter > 30 ? 'fair' : 'good';
+}
 export interface BrowserMediaEvents {
   onIce(candidate: RTCIceCandidateInit | null, attempt: number): void;
   onConnectionState(state: RTCPeerConnectionState, attempt: number): void;
@@ -215,9 +219,8 @@ export class BrowserMedia {
       if (rttMs === null && typeof pair.currentRoundTripTime === 'number') rttMs = pair.currentRoundTripTime * 1000;
     }
     const lossPct = lost + received > 0 ? lost / (lost + received) * 100 : null;
-    const qualityBucket: QualityBucket = (lossPct ?? 0) > 5 || (rttMs ?? 0) > 500 || (jitterMs ?? 0) > 80 ? 'poor'
-      : (lossPct ?? 0) > 2 || (rttMs ?? 0) > 250 || (jitterMs ?? 0) > 30 ? 'fair' : 'good';
-    return { rttMs, jitterMs, lossPct, relayed, qualityBucket, level };
+    const stats = { rttMs, jitterMs, lossPct };
+    return { ...stats, relayed, qualityBucket: qualityBucket(stats), level };
   }
   async close(): Promise<void> {
     if (this.closed) return;

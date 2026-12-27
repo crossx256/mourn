@@ -48,7 +48,7 @@ rusqlite = { version = "0.41", default-features = false, features = ["cache", "l
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 reqwest = { version = "0.12", features = ["json", "cookies"] }
-tokio = { version = "1", features = ["time", "sync"] }
+tokio = { version = "1", features = ["rt", "time", "sync"] }
 chrono = { version = "0.4", features = ["serde"] }
 getrandom = "0.2"
 hex = "0.4"
@@ -62,9 +62,18 @@ dirs = "6"
 [target.'cfg(target_os = "linux")'.dependencies]
 libc = "0.2"
 webkit2gtk = { version = "2", features = ["v2_40"] }
+# Native voice calls (src/native_call). All Rust: no extra system library.
+webrtc = { version = "=0.21.5", features = ["turn-tls"] }
+rtc = "=0.21.5"
+pulseaudio = "0.3.2"
+unsafe-libopus = "0.1.3"
+sonora = "0.3"
+rustls-native-certs = "0.8"
+async-trait = "0.1"
 
 [target.'cfg(target_os = "linux")'.dev-dependencies]
 glib = "=0.18.5"
+tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
 
 # GTK3 requires glib 0.18; retain its API and backport the upstream safety fix.
 [patch.crates-io]
