@@ -94,15 +94,18 @@ export class VaultTransport {
     groupId: string;
     expectedEpoch: number;
     receivedEpoch: number;
+    clientId?: string;
   }) => void;
-  /** The server refused to persist a GROUP_MESSAGE_SUBMIT (Serializable conflict
-   *  that outlived its retries). Carries the epoch the message was encrypted at
-   *  because GROUP_MESSAGE_SUBMIT has no client id. */
+  public onGroupUpdated?: (payload: { groupId: string }) => void;
+  public onInviteCancelled?: (payload: { groupId: string; inviteId: string }) => void;
+  /** The server refused to persist a GROUP_MESSAGE_SUBMIT. `clientId` names it;
+   *  servers that predate it send only the epoch. */
   public onGroupMessageRejected?: (payload: {
     groupId: string;
     epoch?: number;
     reason?: string;
     retryable?: boolean;
+    clientId?: string;
   }) => void;
   public onGroupMemberLeft?: (payload: {
     groupId: string;
@@ -465,7 +468,19 @@ export class VaultTransport {
               groupId: payload.groupId,
               expectedEpoch: payload.expectedEpoch,
               receivedEpoch: payload.receivedEpoch,
+              ...(typeof payload.clientId === 'string' ? { clientId: payload.clientId } : {}),
             });
+            return;
+          }
+
+          if (payload.type === 'GROUP_UPDATED') {
+            if (typeof payload.groupId === 'string' && payload.groupId) this.onGroupUpdated?.({ groupId: payload.groupId });
+            return;
+          }
+
+          if (payload.type === 'INVITE_CANCELLED') {
+            const data = payload.data ?? payload;
+            if (typeof data.inviteId === 'string') this.onInviteCancelled?.({ groupId: data.groupId, inviteId: data.inviteId });
             return;
           }
 
@@ -477,6 +492,7 @@ export class VaultTransport {
               epoch: typeof payload.epoch === 'number' ? payload.epoch : undefined,
               reason: typeof payload.reason === 'string' ? payload.reason : undefined,
               retryable: payload.retryable === true,
+              ...(typeof payload.clientId === 'string' ? { clientId: payload.clientId } : {}),
             });
             return;
           }
@@ -802,7 +818,7 @@ export class VaultTransport {
    * ciphertext via the MLS crypto layer; this wrapper just frames + sends it
    * over the authenticated vault socket.
    */
-  sendGroupMessage(groupId: string, ciphertextHex: string, epoch: number) {
+  sendGroupMessage(groupId: string, ciphertextHex: string, epoch: number, clientId?: string) {
     if (!this.ws || this.ws.readyState !== WebSocket.OPEN) {
       throw new Error('WSS transport is not connected.');
     }
@@ -813,6 +829,7 @@ export class VaultTransport {
         groupId,
         ciphertextHex,
         epoch,
+        clientId,
       }),
     );
   }

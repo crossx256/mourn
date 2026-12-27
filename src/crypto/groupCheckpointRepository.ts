@@ -106,12 +106,16 @@ export class GroupCheckpointRepository {
     groupId: string,
     operation: GroupOperation,
     relay: Pick<AddRecoveryPorts, 'publish' | 'findPublished' | 'receipt' | 'welcome'>,
-  ): Promise<boolean> {
+  ): Promise<boolean | 'superseded'> {
     const record = await this.load(groupId, operation);
     if (!record?.pendingAdd) return false;
-    await recoverMlsAdd(groupId, record.pendingAdd, {
+    const outcome = await recoverMlsAdd(groupId, record.pendingAdd, {
       ...relay,
       assertCurrent: operation.assertCurrent,
+      discard: async () => {
+        const latest = this.records.get(groupOperationKey(operation, groupId))!;
+        await this.write(groupId, { ...latest, pendingAdd: undefined }, operation);
+      },
       savePending: async (pending) => {
         const latest = this.records.get(groupOperationKey(operation, groupId))!;
         await this.write(groupId, { ...latest, pendingAdd: pending }, operation);
@@ -126,7 +130,7 @@ export class GroupCheckpointRepository {
         await this.write(groupId, { ...latest, pendingAdd: undefined }, operation);
       },
     });
-    return true;
+    return outcome === 'superseded' ? outcome : true;
   }
 
   async stageRemoval(groupId: string, pending: PreparedMlsRemoval, operation: GroupOperation): Promise<void> {
@@ -144,13 +148,16 @@ export class GroupCheckpointRepository {
     operation: GroupOperation,
     relay: Pick<RemovalRecoveryPorts, 'publish' | 'findPublished'>,
     publishPrepared = false,
-  ): Promise<boolean> {
+  ): Promise<boolean | 'superseded'> {
     const record = await this.load(groupId, operation);
     const pending = record?.pendingRemoval;
     if (!record || !pending) return false;
-    await recoverMlsRemoval(groupId, pending, {
+    const outcome = await recoverMlsRemoval(groupId, pending, {
       ...relay,
       assertCurrent: operation.assertCurrent,
+      discard: async () => {
+        await this.write(groupId, { ...record, checkpoint: await this.history(groupId, operation), pendingRemoval: undefined }, operation);
+      },
       savePending: async (next) => {
         await this.write(groupId, { ...record, checkpoint: await this.history(groupId, operation), pendingRemoval: next }, operation);
       },
@@ -166,6 +173,6 @@ export class GroupCheckpointRepository {
         }, operation);
       },
     }, publishPrepared);
-    return true;
+    return outcome === 'superseded' ? outcome : true;
   }
 }

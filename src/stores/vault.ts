@@ -1600,7 +1600,7 @@ export const useVaultStore = defineStore('vault', {
             // a commit). Reconcile from server tree state so the next send works
             // instead of silently dropping the message.
             import('stores/groupStore')
-              .then((m) => m.useGroupStore().handleEpochMismatch(p.groupId, p.receivedEpoch))
+              .then((m) => m.useGroupStore().handleEpochMismatch(p.groupId, p.receivedEpoch, undefined, p.clientId))
               .catch((err) => console.error('[Vault] group epoch mismatch handler failed', err));
           };
           this.transport.onGroupMessageRejected = (p) => {
@@ -1608,8 +1608,18 @@ export const useVaultStore = defineStore('vault', {
             // message and refused it. The local row was written before the send,
             // so mark it failed instead of leaving it looking delivered.
             import('stores/groupStore')
-              .then((m) => m.useGroupStore().handleMessageRejected(p.groupId, p.epoch, p.reason))
+              .then((m) => m.useGroupStore().handleMessageRejected(p.groupId, p.epoch, p.reason, undefined, p.clientId))
               .catch((err) => console.error('[Vault] group message rejected handler failed', err));
+          };
+          this.transport.onGroupUpdated = (p) => {
+            import('stores/groupStore')
+              .then((m) => m.useGroupStore().handleGroupUpdated(p.groupId))
+              .catch((err) => console.error('[Vault] suite update handler failed', err));
+          };
+          this.transport.onInviteCancelled = (p) => {
+            import('stores/groupStore')
+              .then((m) => m.useGroupStore().removeInvite(p.inviteId))
+              .catch((err) => console.error('[Vault] invite cancel handler failed', err));
           };
           this.transport.onGroupMemberLeft = (p) => {
             // A member left voluntarily. If we are the group's remaining owner

@@ -218,6 +218,18 @@ it.each(['phase', 'epoch', 'device', 'base', 'duplicate-device', 'progress-befor
   },
 );
 
+it('drops an Add that another device beat to its epoch, so the Suite keeps working', async () => {
+  const f = fixture();
+  f.pending.phase = 'publishing';
+  f.replace({ ...f.disk(), pendingAdd: f.pending });
+  f.relay.findPublished.mockResolvedValue({ currentEpoch: 2, commits: [{ epoch: 2, commit: 'their-commit', senderDeviceId: 'other-device' }] });
+  await expect(f.repo().recoverAdd('group', f.operation, f.relay)).resolves.toBe('superseded');
+  expect(f.disk().pendingAdd).toBeUndefined();
+  expect(f.disk().serialized).toBe('before-private');
+  expect(f.relay.publish).not.toHaveBeenCalled();
+  expect(f.relay.welcome).not.toHaveBeenCalled();
+});
+
 it.each(['missing', 'different-commit', 'different-device', 'different-epoch', 'unreachable'] as const)(
   'retains an ambiguous Add and blocks Welcome when ordered-log evidence is %s', async (scenario) => {
     const f = fixture();

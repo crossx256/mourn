@@ -161,8 +161,11 @@
                   isOwnMessage(message) ? 'vault-msg-bubble--sent' : 'vault-msg-bubble--recv',
                 ]"
               >
+                <p v-if="message.undecryptable" class="group-message-text group-message-text--lost">
+                  can't be decrypted on this device
+                </p>
                 <img
-                  v-if="isGifUrl(message.content)"
+                  v-else-if="isGifUrl(message.content)"
                   :src="message.content"
                   alt="GIF"
                   class="group-message-gif"
@@ -400,6 +403,15 @@
                   </button>
                 </div>
               </div>
+
+              <button
+                v-if="message.failed && isOwnMessage(message)"
+                type="button"
+                class="group-message-retry"
+                @click.stop="retryMessage(message)"
+              >
+                not sent · retry
+              </button>
 
               <MessageReactions
                 :reactions="message.reactions"
@@ -1106,6 +1118,7 @@ function insertMention(username: string): void {
  */
 function hasSuiteBubbleContent(message: GroupMessage): boolean {
   try {
+    if (message.undecryptable) return true;
     if (typeof message.content === 'string' && message.content.trim().length > 0) return true;
     return false;
   } catch {
@@ -1181,7 +1194,9 @@ onMounted(() => {
   void scrollToBottom(false);
   detailsPoll = setInterval(() => {
     const groupId = groupStore.activeGroupId;
-    if (groupId) void groupStore.fetchGroupDetails(groupId);
+    if (!groupId) return;
+    void groupStore.fetchGroupDetails(groupId);
+    void groupStore.purgeExpiredMessages(groupId).catch(() => {});
   }, 15_000);
 });
 
@@ -1416,6 +1431,16 @@ function onInputKeydown(event: KeyboardEvent) {
   if (isSendEnter(event)) {
     event.preventDefault();
     void handleSendMessage();
+  }
+}
+
+async function retryMessage(message: GroupMessage) {
+  const groupId = groupStore.activeGroupId;
+  if (!groupId) return;
+  try {
+    await groupStore.retryMessage(groupId, message.id);
+  } catch {
+    $q.notify({ type: 'negative', message: 'could not send' });
   }
 }
 
@@ -1948,6 +1973,21 @@ async function pickReaction(emoji: string) {
   line-height: 1.45;
   overflow-wrap: anywhere;
   white-space: pre-wrap;
+}
+
+.group-message-text--lost {
+  opacity: 0.55;
+}
+
+.group-message-retry {
+  align-self: flex-start;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--q-negative);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  cursor: pointer;
 }
 
 .group-message-gif {

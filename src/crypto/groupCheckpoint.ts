@@ -6,6 +6,8 @@ export interface GroupHistoryCheckpoint<T = unknown> {
   hiddenIds: string[];
   /** Only the ordered HTTP reducer may advance this cursor. */
   cursor: string | null;
+  /** When the cursor message was sent; places the cursor if it has expired since. */
+  cursorAt?: string;
 }
 
 export interface PreparedMlsRemoval {
@@ -77,6 +79,8 @@ export interface AddRecoveryPorts {
   }>;
   /** Promote successor secrets atomically, retaining the Welcome outbox. */
   accept(pending: PreparedMlsAdd): Promise<void>;
+  /** Drop an Add the server can never have accepted. */
+  discard(): Promise<void>;
   receipt(identity: WelcomeIdentity): Promise<unknown>;
   welcome(recipient: MlsAddRecipient, welcome: string, identity: WelcomeIdentity): Promise<unknown>;
   complete(): Promise<void>;
@@ -98,6 +102,19 @@ export interface RemovalRecoveryPorts {
   findPublished(epoch: number): Promise<Array<{ epoch: number; commit: string; senderDeviceId: string }>>;
   /** Atomically promote the prepared state + existing history/cursor and clear pending. */
   promote(pending: PreparedMlsRemoval): Promise<void>;
+  /** Drop a removal the server can never have accepted. */
+  discard(): Promise<void>;
+}
+
+/** The server keeps one commit per epoch, so another device's commit there
+ * proves ours was refused. Anything less certain keeps the saved operation.
+ */
+function supersededBy(
+  entry: { epoch: number; commit: string; senderDeviceId: string } | undefined,
+  pending: { epoch: number; commit: string; deviceId: string },
+): boolean {
+  return !!entry && entry.epoch === pending.epoch && entry.commit !== pending.commit &&
+    entry.senderDeviceId !== pending.deviceId;
 }
 
 /** A lost response is not proof of rejection. The existing ordered commit log
@@ -109,7 +126,7 @@ export async function recoverMlsRemoval(
   pending: PreparedMlsRemoval,
   ports: RemovalRecoveryPorts,
   publishPrepared = false,
-): Promise<void> {
+): Promise<'accepted' | 'superseded'> {
   ports.assertCurrent();
   if (pending.phase === 'prepared') {
     if (!publishPrepared) {
@@ -127,7 +144,7 @@ export async function recoverMlsRemoval(
     }
     await ports.promote(publishing);
     ports.assertCurrent();
-    return;
+    return 'accepted';
   }
 
   let commits: Awaited<ReturnType<RemovalRecoveryPorts['findPublished']>>;
@@ -137,11 +154,17 @@ export async function recoverMlsRemoval(
     throw new PendingMlsRecoveryError(groupId, 'Cannot inspect the ordered commit log. Reconnect and retry recovery.');
   }
   ports.assertCurrent();
+  if (supersededBy(commits.find((item) => item.epoch === pending.epoch), pending)) {
+    await ports.discard();
+    ports.assertCurrent();
+    return 'superseded';
+  }
   if (!commits.some((item) => item.epoch === pending.epoch && item.commit === pending.commit && item.senderDeviceId === pending.deviceId)) {
     throw new PendingMlsRecoveryError(groupId, `The commit log does not confirm the exact saved commit at epoch ${pending.epoch}. Keep this device's data for manual recovery; publication will not be guessed or repeated.`);
   }
   await ports.promote(pending);
   ports.assertCurrent();
+  return 'accepted';
 }
 
 export interface WelcomeIdentity extends Record<string, unknown> {
@@ -172,7 +195,7 @@ function welcomeResponse(value: unknown, identity: WelcomeIdentity, stored = fal
 }
 
 /** Receipt support and exact identity must be confirmed before every guarded write. */
-export async function recoverMlsAdd(groupId: string, saved: PreparedMlsAdd, ports: AddRecoveryPorts): Promise<void> {
+export async function recoverMlsAdd(groupId: string, saved: PreparedMlsAdd, ports: AddRecoveryPorts): Promise<'accepted' | 'superseded'> {
   let pending = saved;
   ports.assertCurrent();
   if (pending.phase === 'prepared') {
@@ -198,6 +221,11 @@ export async function recoverMlsAdd(groupId: string, saved: PreparedMlsAdd, port
     }
     ports.assertCurrent();
     const entry = log.commits[0];
+    if (supersededBy(entry, pending)) {
+      await ports.discard();
+      ports.assertCurrent();
+      return 'superseded';
+    }
     if (!entry || entry.epoch !== pending.epoch || entry.commit !== pending.commit || entry.senderDeviceId !== pending.deviceId) {
       throw new PendingMlsRecoveryError(groupId, 'The ordered log does not confirm this exact Add. Publication will not be guessed or regenerated.', 'Add/Welcome');
     }
@@ -234,6 +262,7 @@ export async function recoverMlsAdd(groupId: string, saved: PreparedMlsAdd, port
   }
   await ports.complete();
   ports.assertCurrent();
+  return 'accepted';
 }
 
 export function copyGroupHistory<T>(history: GroupHistoryCheckpoint<T>): GroupHistoryCheckpoint<T> {
