@@ -1,0 +1,289 @@
+//! Microphone and speaker through PulseAudio, or PipeWire's stand-in for it.
+//! Speaks the protocol directly: no system library to be missing at startup.
+use super::call::Device;
+use super::opus::RATE;
+use super::voice::Voice;
+use pulseaudio::protocol::{
+    self, BufferAttr, ChannelMap, PlaybackStreamParams, Prop, Props, RecordStreamParams,
+    SampleFormat, SampleSpec, SourceInfo, StreamFlags,
+};
+use pulseaudio::{AsPlaybackSource, Client};
+use serde::Serialize;
+use std::ffi::CString;
+use std::time::Duration;
+
+const SAMPLE: usize = size_of::<f32>();
+const TIMEOUT: Duration = Duration::from_secs(5);
+
+#[derive(Serialize)]
+pub struct Microphone {
+    pub label: String,
+    pub value: String,
+}
+
+async fn within<T>(work: impl std::future::Future<Output = T>) -> Result<T, &'static str> {
+    tokio::time::timeout(TIMEOUT, work)
+        .await
+        .map_err(|_| "MEDIA_FAILED")
+}
+
+async fn connect() -> Result<Client, &'static str> {
+    let attempt = tokio::task::spawn_blocking(|| Client::from_env(c"mourn"));
+    within(attempt)
+        .await?
+        .ok()
+        .and_then(Result::ok)
+        .ok_or("UNAVAILABLE")
+}
+
+/// A speaker's own output is listed as a source too. It is never a microphone.
+fn is_microphone(source: &SourceInfo) -> bool {
+    source.monitor_of_sink_index.is_none() && source.monitor_of_sink_name.is_none()
+}
+
+pub async fn available() -> bool {
+    connect().await.is_ok()
+}
+
+pub async fn microphones() -> Result<Vec<Microphone>, &'static str> {
+    let client = connect().await?;
+    let sources = within(client.list_sources())
+        .await?
+        .map_err(|_| "UNAVAILABLE")?;
+    Ok(sources
+        .into_iter()
+        .filter(is_microphone)
+        .map(|source| {
+            let value = source.name.to_string_lossy().into_owned();
+            let label = source
+                .description
+                .map(|text| text.to_string_lossy().into_owned());
+            Microphone {
+                label: label.unwrap_or_else(|| value.clone()),
+                value,
+            }
+        })
+        .collect())
+}
+
+fn milliseconds(count: usize) -> u32 {
+    (RATE / 1000 * count * SAMPLE) as u32
+}
+
+pub async fn open(voice: Voice, microphone: Option<String>) -> Result<Device, &'static str> {
+    let client = connect().await?;
+    let name = match microphone {
+        Some(name) => CString::new(name).map_err(|_| "MICROPHONE_UNAVAILABLE")?,
+        None => protocol::DEFAULT_SOURCE.to_owned(),
+    };
+    // With no microphone plugged in the default is the speaker's own output, and
+    // a call would send whatever the computer is playing.
+    let source = within(client.source_info_by_name(name))
+        .await?
+        .ok()
+        .filter(is_microphone)
+        .ok_or("MICROPHONE_UNAVAILABLE")?;
+
+    let sample_spec = SampleSpec {
+        format: SampleFormat::Float32Le,
+        channels: 1,
+        sample_rate: RATE as u32,
+    };
+    let mut props = Props::new();
+    props.set(Prop::MediaName, c"voice call");
+    props.set(Prop::MediaRole, c"phone");
+    // We cancel echo ourselves; doing it twice eats words.
+    props.set(Prop::FilterSuppress, c"echo-cancel");
+    let flags = StreamFlags {
+        adjust_latency: true,
+        ..Default::default()
+    };
+
+    let captured = voice.clone();
+    let mut samples = Vec::new();
+    let mut rest = Vec::new();
+    let record = within(client.create_record_stream(
+        RecordStreamParams {
+            sample_spec,
+            channel_map: ChannelMap::mono(),
+            source_index: Some(source.index),
+            buffer_attr: BufferAttr {
+                fragment_size: milliseconds(10),
+                ..Default::default()
+            },
+            flags,
+            props: props.clone(),
+            ..Default::default()
+        },
+        move |data: &[u8]| {
+            rest.extend_from_slice(data);
+            let whole = rest.len() - rest.len() % SAMPLE;
+            samples.clear();
+            samples.extend(
+                rest[..whole]
+                    .chunks_exact(SAMPLE)
+                    .map(|bytes| f32::from_le_bytes([bytes[0], bytes[1], bytes[2], bytes[3]])),
+            );
+            rest.drain(..whole);
+            captured.capture(&samples);
+        },
+    ))
+    .await?
+    .map_err(|_| "MICROPHONE_UNAVAILABLE")?;
+
+    let mut samples = Vec::new();
+    let playback = within(
+        client.create_playback_stream(
+            PlaybackStreamParams {
+                sample_spec,
+                channel_map: ChannelMap::mono(),
+                sink_name: Some(protocol::DEFAULT_SINK.to_owned()),
+                buffer_attr: BufferAttr {
+                    target_length: milliseconds(40),
+                    minimum_request_length: milliseconds(10),
+                    ..Default::default()
+                },
+                flags,
+                props,
+                ..Default::default()
+            },
+            (move |data: &mut [u8]| {
+                // Always answer in full: zero bytes would end the stream for good.
+                samples.resize(data.len().div_ceil(SAMPLE), 0.0);
+                voice.play(&mut samples);
+                for (bytes, sample) in data.chunks_mut(SAMPLE).zip(&samples) {
+                    let encoded = sample.clamp(-1.0, 1.0).to_le_bytes();
+                    bytes.copy_from_slice(&encoded[..bytes.len()]);
+                }
+                data.len()
+            })
+            .as_playback_source(),
+        ),
+    )
+    .await?
+    .map_err(|_| "MEDIA_FAILED")?;
+
+    Ok(Box::new((record, playback, client)))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::super::opus::{Decoder, Encoder, FRAME};
+    use super::*;
+    use std::io::{Read, Write};
+    use std::process::{Command, Stdio};
+    use tokio::sync::mpsc;
+
+    /// A wavering tone; a steady one would be removed as background noise.
+    fn speech(at: usize, pitch: f32) -> f32 {
+        let seconds = at as f32 / RATE as f32;
+        let syllable = (seconds * 5.0 * std::f32::consts::PI).sin().max(0.0);
+        (seconds * pitch * std::f32::consts::TAU).sin() * syllable * 0.4
+    }
+    fn loudness(samples: &[f32]) -> f32 {
+        (samples.iter().map(|s| s * s).sum::<f32>() / samples.len().max(1) as f32).sqrt()
+    }
+    fn pacat(arguments: &[&str]) -> Command {
+        let mut command = Command::new("pacat");
+        command.args([
+            "--format=float32le",
+            "--rate=48000",
+            "--channels=1",
+            "--latency-msec=20",
+        ]);
+        command.args(arguments);
+        command
+    }
+
+    /// Needs a sound server set up as in the `linux-calls` CI job: a sink called
+    /// `speaker`, and `mic`, a virtual microphone fed by the sink `mic_input`.
+    #[tokio::test(flavor = "multi_thread")]
+    async fn carries_sound_through_a_real_sound_server() {
+        if std::env::var_os("MOURN_PULSE_TEST").is_none() {
+            return;
+        }
+        assert!(available().await);
+        let listed: Vec<String> = microphones()
+            .await
+            .unwrap()
+            .into_iter()
+            .map(|m| m.value)
+            .collect();
+        assert!(listed.contains(&"mic".to_owned()), "{listed:?}");
+        assert!(
+            listed.iter().all(|name| !name.ends_with(".monitor")),
+            "{listed:?}"
+        );
+
+        let (packets, mut sent) = mpsc::channel(25);
+        let voice = Voice::new(false, packets).unwrap();
+        let device = open(voice.clone(), Some("mic".to_owned())).await.unwrap();
+
+        // Microphone: what is played into it comes out as Opus.
+        let mut talker = pacat(&["--device=mic_input"])
+            .stdin(Stdio::piped())
+            .spawn()
+            .unwrap();
+        let mut input = talker.stdin.take().unwrap();
+        let feeder = std::thread::spawn(move || {
+            let bytes: Vec<u8> = (0..RATE * 3)
+                .flat_map(|i| speech(i, 440.0).to_le_bytes())
+                .collect();
+            let _ = input.write_all(&bytes);
+        });
+        let mut decoder = Decoder::new().unwrap();
+        let mut heard = Vec::new();
+        tokio::time::timeout(Duration::from_secs(10), async {
+            while heard.len() < RATE * 2 {
+                heard.extend(decoder.decode(&sent.recv().await.unwrap()).unwrap());
+            }
+        })
+        .await
+        .expect("the microphone delivered nothing");
+        assert!(voice.take_microphone_alive());
+        assert!(
+            loudness(&heard) > 0.02,
+            "microphone heard {}",
+            loudness(&heard)
+        );
+        let _ = talker.kill();
+        let _ = talker.wait();
+        let _ = feeder.join();
+
+        // Speaker: packets from the other side reach the default sink.
+        let mut listener = pacat(&["--record", "--device=speaker.monitor"])
+            .stdout(Stdio::piped())
+            .spawn()
+            .unwrap();
+        let mut output = listener.stdout.take().unwrap();
+        let recording = std::thread::spawn(move || {
+            let mut bytes = vec![0u8; RATE * 2 * SAMPLE];
+            let _ = output.read_exact(&mut bytes);
+            bytes
+                .chunks_exact(SAMPLE)
+                .map(|b| f32::from_le_bytes([b[0], b[1], b[2], b[3]]))
+                .collect::<Vec<_>>()
+        });
+        let mut encoder = Encoder::new(32_000).unwrap();
+        let mut clock = tokio::time::interval(Duration::from_millis(20));
+        for index in 0..150u16 {
+            clock.tick().await;
+            let start = usize::from(index) * FRAME;
+            let frame: [f32; FRAME] = std::array::from_fn(|i| speech(start + i, 660.0));
+            voice.receive(index, &encoder.encode(&frame).unwrap());
+        }
+        let played = recording.join().unwrap();
+        let _ = listener.kill();
+        let _ = listener.wait();
+        assert!(
+            loudness(&played) > 0.02,
+            "speaker played {}",
+            loudness(&played)
+        );
+        drop(device);
+
+        // A speaker's own output is never accepted as a microphone.
+        let refused = open(voice, Some("speaker.monitor".to_owned())).await;
+        assert_eq!(refused.err(), Some("MICROPHONE_UNAVAILABLE"));
+    }
+}

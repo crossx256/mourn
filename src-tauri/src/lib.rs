@@ -12,6 +12,8 @@ mod atomic_file;
 mod credentials;
 mod deb_update;
 mod expiry;
+#[cfg(target_os = "linux")]
+mod native_call;
 mod watcher_storage;
 pub mod close_policy;
 use credentials::{
@@ -1020,7 +1022,27 @@ pub fn run() {
             establish_secure_link,
             anchor_link,
             get_link_expiry,
-            set_badge_count
+            set_badge_count,
+            #[cfg(target_os = "linux")]
+            native_call::native_call_support,
+            #[cfg(target_os = "linux")]
+            native_call::native_call_microphones,
+            #[cfg(target_os = "linux")]
+            native_call::native_call_open,
+            #[cfg(target_os = "linux")]
+            native_call::native_call_offer,
+            #[cfg(target_os = "linux")]
+            native_call::native_call_accept,
+            #[cfg(target_os = "linux")]
+            native_call::native_call_answer,
+            #[cfg(target_os = "linux")]
+            native_call::native_call_ice,
+            #[cfg(target_os = "linux")]
+            native_call::native_call_restart,
+            #[cfg(target_os = "linux")]
+            native_call::native_call_mute,
+            #[cfg(target_os = "linux")]
+            native_call::native_call_close
         ])
         .manage(expiry::ExpiryNotifications::default())
         .manage(StayMinimizedState::default())
@@ -1135,7 +1157,10 @@ pub fn run() {
                 window.set_icon(app_icon.clone())?;
             }
             #[cfg(target_os = "linux")]
-            enable_linux_webview_runtime(app.handle());
+            {
+                enable_linux_webview_runtime(app.handle());
+                app.manage(native_call::NativeCalls::default());
+            }
 
             let app_handle = app.handle().clone();
             let tray = TrayIconBuilder::with_id("main")
@@ -1239,6 +1264,15 @@ pub fn run() {
             Ok(())
         })
         .on_page_load(|webview, payload| {
+            // A reload drops the page's end of a call; drop ours with it.
+            #[cfg(target_os = "linux")]
+            if webview.label() == "main"
+                && matches!(payload.event(), tauri::webview::PageLoadEvent::Started)
+            {
+                if let Some(calls) = webview.try_state::<native_call::NativeCalls>() {
+                    calls.close_all();
+                }
+            }
             // Show only the main window after its first paint. The tray launcher
             // must remain hidden until a right-click on the notification icon.
             if webview.label() == "main"
