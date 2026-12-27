@@ -70,6 +70,8 @@ export class VaultTransport {
     transferId: string;
   }) => void;
   public onMessageNack?: (nack: { messageId: string; senderDeviceId?: string }) => void;
+  /** The server holds our message, or refused it. `clientRef` is our row id. */
+  public onMessageReceipt?: (receipt: { clientRef: string; stored: boolean; reason?: string }) => void;
   /** Fired for each delete-for-everyone notice (both real-time and catch-up on reconnect). */
   public onDeleteNotice?: (notice: DeleteNotice) => void;
   public onAccountLogin?: (payload: unknown) => void;
@@ -361,7 +363,7 @@ export class VaultTransport {
             return;
           }
 
-          if (payload.type === 'MESSAGE_NACK' && this.onMessageNack) {
+          if ((payload.type === 'MESSAGE_UNDECRYPTABLE' || payload.type === 'MESSAGE_NACK') && this.onMessageNack) {
             if (typeof payload.messageId !== 'string' || payload.messageId.trim() === '') {
               console.warn('[Vault Transport] Ignoring malformed MESSAGE_NACK payload');
               return;
@@ -375,6 +377,16 @@ export class VaultTransport {
               messageId: payload.messageId,
               senderDeviceId:
                 typeof payload.senderDeviceId === 'string' ? payload.senderDeviceId : undefined,
+            });
+            return;
+          }
+
+          if (payload.type === 'MESSAGE_STORED' || payload.type === 'MESSAGE_REJECTED') {
+            if (typeof payload.clientRef !== 'string' || !payload.clientRef) return;
+            this.onMessageReceipt?.({
+              clientRef: payload.clientRef,
+              stored: payload.type === 'MESSAGE_STORED',
+              ...(typeof payload.reason === 'string' ? { reason: payload.reason } : {}),
             });
             return;
           }
@@ -682,7 +694,7 @@ export class VaultTransport {
       /** Link this frame belongs to (required for self-only backfill packets). */
       linkId?: string;
     }>,
-    options?: { deleteTargetMessageId?: string },
+    options?: { deleteTargetMessageId?: string; clientRef?: string },
   ) {
     if (this.connectPromise) {
       if (!this.isOpen()) {
@@ -700,6 +712,7 @@ export class VaultTransport {
       targetUserId,
       frames,
       deleteTargetMessageId: options?.deleteTargetMessageId,
+      clientRef: options?.clientRef,
     };
 
     this.ws.send(JSON.stringify(packet));

@@ -272,6 +272,26 @@ const sendFramesByRow = new WeakMap<ClientMessage, {
   frames: SendFrame[];
 }>();
 const retryingRows = new WeakSet<ClientMessage>();
+
+/** Sent rows the server has not answered for yet, by row id. */
+const awaitingReceipt = new Map<string, {
+  linkId: string;
+  timer: ReturnType<typeof setTimeout>;
+  partnerUserId: string;
+  deviceKeys: Map<string, string>;
+  frames: SendFrame[];
+}>();
+const RECEIPT_TIMEOUT_MS = 20_000;
+/** Set once this server has answered anything. Older servers never do, and
+ * silence from them must not turn delivered messages into failures. */
+const RECEIPTS_KEY = 'mourn_vault_receipts';
+const serverSendsReceipts = (): boolean => {
+  try { return localStorage.getItem(RECEIPTS_KEY) === '1'; } catch { return false; }
+};
+function forgetReceipts(): void {
+  for (const entry of awaitingReceipt.values()) clearTimeout(entry.timer);
+  awaitingReceipt.clear();
+}
 /** Monotonic suffix for locally-created row ids (see `nextLocalMessageId`). */
 let nextLocalMessageSeq = 0;
 
@@ -418,17 +438,13 @@ interface VaultState {
   processedMessageIds: Record<string, number>; // SAFETY: Skip duplicate redelivery after successful handling
   pendingFetchInProgress: boolean; // Buffer realtime WS messages during pending fetch
   realtimeBuffer: InternalMessagePacket[]; // Buffered realtime messages during pending fetch
-  deliveryStatusUnavailable: boolean;
   lastHeartbeatTimes: Record<string, number>; // Track last heartbeat time per linkId to enable rate limiting
   attemptedMessageIds: Set<string>; // SAFETY: Track messages attempted for decryption to prevent re-attempts
   sessionId: string; // SECURITY: Session ID to invalidate ratchet state from prior sessions
   initializationPromise: Promise<void> | null;
   skRecoveryAttempted: Set<string>; // SAFETY: Track messages already retried for SK recovery (device pub mismatch)
-  nackRetryQueue: Record<
-    string,
-    { messageText: string; partnerUserId: string; retryCount: number }
-  >; // Transient queue for NACK retries
-  reestablishingLinks: Set<string>; // Links currently re-establishing after NACK
+  /** Frames that arrived and could not be decrypted, by link. Memory only. */
+  unreadableByLink: Record<string, string[]>;
   appFocused: boolean;
   /**
    * When true, per-message notification sounds are suppressed (batch sync /
@@ -553,14 +569,12 @@ export const useVaultStore = defineStore('vault', {
     processedMessageIds: {},
     pendingFetchInProgress: false,
     realtimeBuffer: [] as InternalMessagePacket[],
-    deliveryStatusUnavailable: false,
     lastHeartbeatTimes: {},
     attemptedMessageIds: new Set(),
     sessionId: '',
     initializationPromise: null,
     skRecoveryAttempted: new Set(),
-    nackRetryQueue: {},
-    reestablishingLinks: new Set(),
+    unreadableByLink: {},
     appFocused: true,
     batchSyncInProgress: false,
     batchUnreadAccumulated: 0,
@@ -934,8 +948,7 @@ export const useVaultStore = defineStore('vault', {
         // SECURITY: Generate unique session ID to reject ratchet states from prior sessions
         // This prevents loading stale encryption state if purge didn't fully clear
         this.sessionId = 'session_' + Date.now() + '_' + Math.random().toString(36).slice(2, 9);
-        this.deliveryStatusUnavailable = false;
-        console.debug('[Vault] Generated session ID', { sessionId: this.sessionId });
+          console.debug('[Vault] Generated session ID', { sessionId: this.sessionId });
 
         const initSessionId = this.sessionId;
         const assertInitCurrent = () => {
@@ -1506,8 +1519,8 @@ export const useVaultStore = defineStore('vault', {
           // Desktop answers another own-device's request to relay history.
           this.transport.onVaultHistoryRequest = this.handleVaultHistoryRequest.bind(this);
 
-          // SIGNAL-LIKE RECOVERY: Handle incoming NACKs to trigger reestablishment
           this.transport.onMessageNack = this.handleMessageNack.bind(this);
+          this.transport.onMessageReceipt = (receipt) => void this.handleMessageReceipt(receipt);
 
           // Handle delete-for-everyone notices (both real-time and queued on reconnect)
           this.transport.onDeleteNotice = ({ linkId, targetMessageId, senderUserId }) => {
@@ -2648,6 +2661,7 @@ export const useVaultStore = defineStore('vault', {
             try {
               this.transport.sendEncryptedPayloadToUser(partnerUserId, frames, {
                 deleteTargetMessageId,
+                ...(outgoingRow ? { clientRef: outgoingRow.id } : {}),
               });
               sendSucceeded = true;
               break;
@@ -2713,7 +2727,10 @@ export const useVaultStore = defineStore('vault', {
         }
       }
 
-      if (outgoingRow) markRowDelivered(outgoingRow);
+      if (outgoingRow) {
+        markRowDelivered(outgoingRow);
+        this.awaitReceipt(outgoingRow.id, { linkId, partnerUserId, deviceKeys, frames });
+      }
 
       // Mirrored for this account's other devices. Best-effort: the recipient
       // send already completed, so nothing here may surface as a send failure.
@@ -2880,8 +2897,8 @@ export const useVaultStore = defineStore('vault', {
       this.attemptedMessageIds = new Set(); // Clear attempted messages on logout
       this.sessionId = ''; // SECURITY: Clear session ID on logout
       this.skRecoveryAttempted = new Set(); // SAFETY: Clear SK recovery attempts on logout
-      this.nackRetryQueue = {}; // SAFETY: Clear NACK retry queue on logout
-      this.reestablishingLinks.clear(); // SAFETY: Clear reestablishing links on logout
+      forgetReceipts();
+      this.unreadableByLink = {};
 
       void this.syncUnreadBadge();
       if (outgoingUid && outgoingUid !== 'unknown') await purgeAttachmentSession(outgoingUid, oldSession);
@@ -2969,202 +2986,73 @@ export const useVaultStore = defineStore('vault', {
       this.processedMessageIds = { ...this.processedMessageIds };
     },
 
+    /** The server answered for a message of ours. */
+    async handleMessageReceipt(receipt: { clientRef: string; stored: boolean; reason?: string }) {
+      try { localStorage.setItem(RECEIPTS_KEY, '1'); } catch { /* learned again next time */ }
+      const waiting = awaitingReceipt.get(receipt.clientRef);
+      if (waiting) clearTimeout(waiting.timer);
+      awaitingReceipt.delete(receipt.clientRef);
+      if (receipt.stored) return;
+      console.warn('[Vault] The server refused a message', { messageId: receipt.clientRef, reason: receipt.reason });
+      // Re-encrypted on retry: the recipient's devices may be what changed.
+      await this.failSentMessage(receipt.clientRef, 'FAILED_PROTOCOL');
+    },
+
+    /** The recipient could not decrypt it. The same ciphertext would fail again,
+     * so a retry encrypts it afresh. */
     async handleMessageNack(nack: { messageId: string; senderDeviceId?: string }) {
       const messageId = typeof nack?.messageId === 'string' ? nack.messageId.trim() : '';
       if (!messageId) {
         console.warn('[Vault] Ignoring malformed MESSAGE_NACK without messageId');
         return;
       }
-
-      console.log('[Vault] NACK received from receiver', { messageId });
-
-      // Find the link and original plaintext this message belongs to by searching local messages.
-      let linkId: string | null = null;
-      let messageText = '';
-
-      for (const [lid, msgs] of Object.entries(this.messages)) {
-        const msg = msgs.find((m) => m.id === messageId);
-        if (msg) {
-          linkId = lid;
-          messageText = msg.plaintext;
-          break;
-        }
-      }
-
-      if (!linkId || !messageText) {
-        console.warn('[Vault] Received NACK for unknown or empty local message', { messageId });
-        return;
-      }
-
-      // Prevent concurrent reestablishment on same link
-      if (this.reestablishingLinks.has(linkId)) {
-        console.log('[Vault] Link already reestablishing, skipping duplicate NACK', { linkId });
-        return;
-      }
-
-      // Store message for retry with retry count limit
-      const retryState = this.nackRetryQueue[messageId];
-      const retryCount = (retryState?.retryCount ?? 0) + 1;
-
-      if (retryCount > 5) {
-        console.error(
-          '[Vault] Message failed to deliver after 5 reestablishment attempts - giving up',
-          {
-            messageId,
-          },
-        );
-        delete this.nackRetryQueue[messageId];
-        return;
-      }
-
-      // Store retry info
-      console.log('[Vault] Triggering reestablishment after NACK', {
-        linkId,
-        messageId,
-        retryCount,
-      });
-
-      this.nackRetryQueue[messageId] = {
-        messageText: retryState?.messageText || messageText,
-        partnerUserId: retryState?.partnerUserId || '',
-        retryCount,
-      };
-
-      await this.initiateReestablishment(linkId, nack.senderDeviceId ?? '');
+      await this.failSentMessage(messageId, 'FAILED_PROTOCOL');
     },
 
-    async initiateReestablishment(linkId: string, senderDeviceId?: string) {
-      // SIGNAL-LIKE RECOVERY: When sender receives NACK on first message, perform engine reset and retry
-      try {
-        // Build engine key for this link+device pair
-        const linksStore = (await import('stores/links')).useLinksStore();
-
-        // CRITICAL: Refresh links to get current device list before reestablishing
-        // Prevents "missing frame" errors by ensuring we have all target devices
-        try {
-          await linksStore.fetchLinks();
-        } catch (refreshErr) {
-          console.warn('[Vault] Failed to refresh links during reestablishment', refreshErr);
-        }
-
-        const link = linksStore.links.find((l) => l.id === linkId);
-        if (!link) {
-          console.warn('[Vault] Reestablishment: link not found', { linkId });
-          return;
-        }
-
-        // Find the senderDeviceId within the link if not provided
-        let targetDeviceId = senderDeviceId;
-        if (!targetDeviceId) {
-          const allDevices = [...(link.sender.devices || []), ...(link.receiver.devices || [])];
-          targetDeviceId = allDevices[0]?.id ?? '';
-        }
-
-        if (!targetDeviceId) {
-          console.warn('[Vault] Reestablishment: no device found in link', { linkId });
-          return;
-        }
-
-        const engineKey = `${linkId}_${targetDeviceId}`;
-
-        // Prevent concurrent reestablishment on same link
-        if (this.reestablishingLinks.has(linkId)) {
-          console.log('[Vault] Reestablishment already in progress', { linkId });
-          return;
-        }
-
-        this.reestablishingLinks.add(linkId);
-
-        try {
-          console.log('[Vault] Initiating reestablishment due to first-message NACK', {
-            linkId,
-            engineKey,
-          });
-
-          // Step 1: Delete the broken engine (fresh engine with wrong SK)
-          delete this.engines[engineKey];
-          console.log('[Vault] Deleted stale engine', { engineKey });
-
-          // Step 2: Delete persisted ratchet state so next message creates fresh engine
-          const uid = this.getStorageUid();
-          const ratchetKey = `vault_ratchet_v4_${engineKey}_uid_${uid}`;
-          try {
-            await del(ratchetKey);
-            // Also remove from index
-            const idxKey = `vault_ratchet_index_${uid}`;
-            const existing = (await get<string[]>(idxKey)) || [];
-            const cleaned = existing.filter((k) => k !== ratchetKey);
-            await set(idxKey, cleaned.length > 0 ? cleaned : []);
-            console.log('[Vault] Deleted persisted ratchet state', { ratchetKey });
-          } catch (err) {
-            console.warn('[Vault] Failed to delete ratchet state (best effort)', err);
-          }
-
-          // Step 3: Small backoff to let receiver settle and recreate its engine too
-          const backoffMs = 500 + Math.random() * 500;
-          console.log('[Vault] Waiting backoff before retry', { backoffMs });
-          await new Promise((resolve) => setTimeout(resolve, backoffMs));
-
-          // Step 4: Retry queued messages from this link.
-          const authStore = (await import('stores/auth')).useAuthStore();
-          const myUserId = authStore.user?.id;
-          const partnerUserId = myUserId === link.senderId ? link.receiverId : link.senderId;
-          const toRetry: Array<{ messageId: string; text: string; userId: string }> = [];
-
-          for (const [msgId, data] of Object.entries(this.nackRetryQueue)) {
-            const belongsToLink = (this.messages[linkId] || []).some((m) => m.id === msgId);
-            if (belongsToLink && data.messageText) {
-              toRetry.push({
-                messageId: msgId,
-                text: data.messageText,
-                userId: data.partnerUserId || partnerUserId,
-              });
-            }
-          }
-
-          console.log('[Vault] Queued messages for reestablishment retry', {
-            count: toRetry.length,
-            linkId,
-          });
-
-          // Attempt retry for each message
-          for (const msg of toRetry) {
-            try {
-              console.log('[Vault] Reestablishment retry: resending message', {
-                messageId: msg.messageId,
-              });
-
-              // Get devices for message recipient
-              const targetDevices =
-                msg.userId === link.senderId
-                  ? link.sender.devices || []
-                  : link.receiver.devices || [];
-
-              // Re-send with new engine (will auto-create fresh)
-              await this.sendMessage(linkId, msg.userId, targetDevices, msg.text, {
-                localMessageId: msg.messageId,
-              });
-
-              delete this.nackRetryQueue[msg.messageId];
-              console.log('[Vault] Reestablishment retry successful', {
-                messageId: msg.messageId,
-              });
-            } catch (retryErr) {
-              console.warn('[Vault] Reestablishment retry failed', {
-                messageId: msg.messageId,
-                error: retryErr instanceof Error ? retryErr.message : String(retryErr),
-              });
-            }
-          }
-        } finally {
-          this.reestablishingLinks.delete(linkId);
-          console.log('[Vault] Reestablishment complete', { linkId });
-        }
-      } catch (err) {
-        console.error('[Vault] Reestablishment fatal error', err);
-        this.reestablishingLinks.delete(linkId);
+    async failSentMessage(messageId: string, status: 'FAILED_PROTOCOL' | 'FAILED_NETWORK') {
+      for (const [linkId, rows] of Object.entries(this.messages)) {
+        const row = rows.find((message) => message.id === messageId && message.isSender);
+        if (!row) continue;
+        row.status = status;
+        if (status === 'FAILED_PROTOCOL') sendFramesByRow.delete(row);
+        this.messages = { ...this.messages };
+        await this.persistMessages(linkId).catch((error) => {
+          console.warn('[Vault] Failed to persist an unsent message', error);
+        });
+        return;
       }
     },
+
+    /** Silence after a send means the frame died with its connection. */
+    awaitReceipt(
+      messageId: string,
+      sent: { linkId: string; partnerUserId: string; deviceKeys: Map<string, string>; frames: SendFrame[] },
+    ) {
+      if (!serverSendsReceipts()) return;
+      clearTimeout(awaitingReceipt.get(messageId)?.timer);
+      const timer = setTimeout(() => {
+        awaitingReceipt.delete(messageId);
+        const row = this.messages[sent.linkId]?.find((message) => message.id === messageId);
+        if (row?.status !== 'SENT') return;
+        // Retry replays these frames; the server ignores any it already holds.
+        sendFramesByRow.set(row, { partnerUserId: sent.partnerUserId, deviceKeys: sent.deviceKeys, frames: sent.frames });
+        void this.failSentMessage(messageId, 'FAILED_NETWORK');
+      }, RECEIPT_TIMEOUT_MS);
+      awaitingReceipt.set(messageId, { ...sent, timer });
+    },
+
+    /** Catch failures reported while this device was away. */
+    async checkRecentFailures(linkId: string) {
+      const since = Date.now() - 24 * 60 * 60 * 1000;
+      const ids = (this.messages[linkId] ?? [])
+        .filter((message) => message.isSender && message.status === 'SENT' && message.timestamp > since && message.id.startsWith('msg_'))
+        .slice(-50)
+        .map((message) => message.id);
+      if (!ids.length) return;
+      const status = await this.checkMessageDeliveryStatus(linkId, ids);
+      if (Object.keys(status).length) await this.updateMessageStatusFromDelivery(linkId, status);
+    },
+
 
     async handleIncomingMessage(packet: InternalMessagePacket) {
       console.log('[Vault] Received incoming message packet', {
@@ -4189,6 +4077,7 @@ const decryptingEngine = engine;
                       return;
                     }
 
+                    this.dropUnreadable(linkId, packet.id);
                     await this.appendMessage(linkId, clientMsg, operation);
                     if (!await commitReceipt()) return;
                     this.markLinkUnread(linkId);
@@ -4232,6 +4121,13 @@ const decryptingEngine = engine;
 
           const failCount = (this.decryptFailureCountByMessageId[packet.id] ?? 0) + 1;
           this.decryptFailureCountByMessageId[packet.id] = failCount;
+
+          // Said beside the thread, never in it: a frame that does not decrypt
+          // proves nothing about who wrote it, so it is not stored or counted.
+          const unreadable = this.unreadableByLink[linkId] ?? [];
+          if (!unreadable.includes(packet.id)) {
+            this.unreadableByLink = { ...this.unreadableByLink, [linkId]: [...unreadable, packet.id] };
+          }
 
           // SECURITY: Report decryption failure back to sender (MESSAGE_NACK)
           // This allows the sender to know the message failed at recipient side
@@ -4320,6 +4216,7 @@ const decryptingEngine = engine;
           return; // Don't store as visible message
         }
 
+        this.dropUnreadable(linkId, packet.id);
         await this.appendMessage(linkId, clientMsg, operation);
         if (!await commitReceipt()) return;
         if (this.wasMessageDeleted(linkId, resolvedMessageId, clientMsg.senderId)) {
@@ -5087,6 +4984,14 @@ const decryptingEngine = engine;
       }
     },
 
+    /** A later attempt read it. */
+    dropUnreadable(linkId: string, packetId: string) {
+      const ids = this.unreadableByLink[linkId];
+      if (ids?.includes(packetId)) {
+        this.unreadableByLink = { ...this.unreadableByLink, [linkId]: ids.filter((id) => id !== packetId) };
+      }
+    },
+
     async appendMessage(linkId: string, msg: ClientMessage, operation = captureAccountOperation()) {
       operation.assertCurrent();
       if (!operation.uid) return;
@@ -5849,7 +5754,6 @@ const decryptingEngine = engine;
 
     async checkMessageDeliveryStatus(linkId: string, clientMessageIds: string[]) {
       if (clientMessageIds.length === 0) return {};
-      if (this.deliveryStatusUnavailable) return {};
 
       try {
         const response = await api.get('/api/v1/vault/delivery-status', {
@@ -5863,10 +5767,7 @@ const decryptingEngine = engine;
       } catch (err) {
         const status = (err as { response?: { status?: number } })?.response?.status;
         if (status === 404) {
-          this.deliveryStatusUnavailable = true;
-          console.debug(
-            '[Vault] Delivery status endpoint unavailable; disabling delivery polling for this session',
-          );
+          console.debug('[Vault] No delivery status for this conversation');
           return {};
         }
         console.warn('[Vault] Failed to check delivery status', err);
@@ -5883,8 +5784,12 @@ const decryptingEngine = engine;
 
       for (const msg of messages) {
         const status = deliveryStatusMap[msg.id];
-        if (status && msg.isSender && msg.status === 'SENDING') {
-          msg.status = status as MessageStatus;
+        if (!status || !msg.isSender) continue;
+        if (status === 'FAILED_PROTOCOL' && (msg.status === 'SENDING' || msg.status === 'SENT')) {
+          msg.status = status;
+          sendFramesByRow.delete(msg);
+        } else if (msg.status === 'SENDING') {
+          msg.status = 'SENT';
         }
       }
 
