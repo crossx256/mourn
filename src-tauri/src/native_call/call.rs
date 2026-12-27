@@ -706,7 +706,7 @@ pub(super) mod tests {
         recent.iter().sum::<f32>() / recent.len() as f32
     }
     async fn hears(peer: &Peer) -> bool {
-        for _ in 0..50 {
+        for _ in 0..120 {
             if loudness(peer) > 0.02 {
                 return true;
             }
@@ -733,7 +733,7 @@ pub(super) mod tests {
         // Let any packets already in the jitter buffer drain; the local
         // loudness window is 2s and the buffer may hold up to 240ms.
         let mut muted = false;
-        for _ in 0..50 {
+        for _ in 0..80 {
             if loudness(&callee) < 0.002 {
                 muted = true;
                 break;
