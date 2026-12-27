@@ -6,12 +6,13 @@ use std::sync::Mutex;
 use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
 use tauri::webview::{PermissionKind, PermissionResponse};
 use tauri::{Emitter, Manager, PhysicalPosition, Position, State};
-use tauri_plugin_notification::NotificationExt;
 
 mod atomic_file;
 mod credentials;
 mod deb_update;
+mod desktop_notify;
 mod expiry;
+mod external_url;
 #[cfg(target_os = "linux")]
 mod native_call;
 mod watcher_storage;
@@ -956,8 +957,6 @@ pub fn run() {
     };
 
     let mut builder = tauri::Builder::default()
-        .plugin(tauri_plugin_opener::init())
-        .plugin(tauri_plugin_notification::init())
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_fs::init())
         .plugin(tauri_plugin_process::init())
@@ -983,6 +982,7 @@ pub fn run() {
 
     builder
         .invoke_handler(tauri::generate_handler![
+            external_url::open_external_url,
             open_desktop_devtools,
             open_call_window,
             update_call_window_state,
@@ -1146,8 +1146,8 @@ pub fn run() {
                 let _ = std::fs::remove_file(dir.join("secure_accounts.enc.corrupt"));
             }
 
-            // Request notification permission up front (best-effort)
-            let _ = app.handle().notification().request_permission();
+            // Notification permission is requested by the OS on first use.
+            // (The notification plugin was replaced with notify-rust.)
 
             // Assign the bundled icon explicitly so Windows consistently uses it
             // for the main window (taskbar/Alt+Tab) and the notification area.

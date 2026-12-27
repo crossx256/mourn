@@ -6,6 +6,7 @@ fn main() {
     // participate in the application ACL. Do not omit new handlers here.
     tauri_build::try_build(tauri_build::Attributes::new().app_manifest(
         tauri_build::AppManifest::new().commands(&[
+            "open_external_url",
             "open_desktop_devtools",
             "open_call_window",
             "update_call_window_state",

@@ -20,6 +20,8 @@ try {
     VITE_VAULT_WS_BASE: 'wss://synthetic-vault.invalid',
     VITE_CAP_API_ENDPOINT: 'https://synthetic-cap.invalid',
     VITE_KLIPY_API_KEY: 'synthetic-public-klipy',
+    VITE_MOURN_ANDROID_UPDATE_PUBLIC_KEYS: 'android-update-v1:synthetic-public-key',
+    VITE_MOURN_ANDROID_UPDATE_ENDPOINT: 'https://synthetic-update.invalid/stable',
     VITE_UNREVIEWED_SECRET: 'synthetic-prefixed-process-sentinel',
     DATABASE_URL: 'synthetic-unprefixed-process-sentinel',
   });
@@ -72,6 +74,8 @@ try {
     vaultWs: import.meta.env.VITE_VAULT_WS_BASE,
     cap: import.meta.env.VITE_CAP_API_ENDPOINT,
     klipy: import.meta.env.VITE_KLIPY_API_KEY,
+    androidUpdateKeys: import.meta.env.VITE_MOURN_ANDROID_UPDATE_PUBLIC_KEYS,
+    androidUpdateEndpoint: import.meta.env.VITE_MOURN_ANDROID_UPDATE_ENDPOINT,
     prefixed: import.meta.env.VITE_UNREVIEWED_SECRET,
     unprefixed: import.meta.env.DATABASE_URL,
     filePrefixed: import.meta.env.VITE_UNREVIEWED_FILE,

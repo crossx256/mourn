@@ -971,14 +971,6 @@
     "type": "archive",
     "archive-type": "tar-gzip",
     "strip-components": 1,
-    "url": "https://registry.npmjs.org/@tauri-apps/plugin-opener/-/plugin-opener-2.5.4.tgz",
-    "sha512": "d479cf91bf809a03b6f4705ace6e2e3cb281fabef3cdc4c15b57747f2629d6e3fe8f0b69a2234318a30ccf3e7c485a78f67388af1744dda509b53e7b95f3bd09",
-    "dest": "node_modules/@tauri-apps/plugin-opener"
-  },
-  {
-    "type": "archive",
-    "archive-type": "tar-gzip",
-    "strip-components": 1,
     "url": "https://registry.npmjs.org/@tauri-apps/plugin-process/-/plugin-process-2.3.1.tgz",
     "sha512": "9c26b87c655a0cbfc1f5a8b4dd5c8f3a37c01d11d2073e6fe85fce6ec07bdebfdd0373071e166d95d68330873457fa67530f5e873af68841be5e4484c82d0924",
     "dest": "node_modules/@tauri-apps/plugin-process"

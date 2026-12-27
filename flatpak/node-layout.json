@@ -1142,16 +1142,6 @@
       ]
     },
     {
-      "path": "node_modules/@tauri-apps/plugin-opener",
-      "name": "@tauri-apps/plugin-opener",
-      "version": "2.5.4",
-      "bin": {},
-      "arches": [
-        "x86_64",
-        "aarch64"
-      ]
-    },
-    {
       "path": "node_modules/@tauri-apps/plugin-process",
       "name": "@tauri-apps/plugin-process",
       "version": "2.3.1",

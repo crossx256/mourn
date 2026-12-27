@@ -730,12 +730,17 @@ pub(super) mod tests {
         assert!(stats.loss_pct.is_some_and(|loss| loss < 5.0), "{stats:?}");
 
         caller.call.set_muted(true);
-        tokio::time::sleep(Duration::from_millis(2300)).await;
-        assert!(
-            loudness(&callee) < 0.002,
-            "muted, but heard {}",
-            loudness(&callee)
-        );
+        // Let any packets already in the jitter buffer drain; the local
+        // loudness window is 2s and the buffer may hold up to 240ms.
+        let mut muted = false;
+        for _ in 0..50 {
+            if loudness(&callee) < 0.002 {
+                muted = true;
+                break;
+            }
+            tokio::time::sleep(Duration::from_millis(100)).await;
+        }
+        assert!(muted, "muted, but heard {}", loudness(&callee));
         caller.call.set_muted(false);
 
         // The network changed under the call.

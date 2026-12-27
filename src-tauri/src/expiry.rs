@@ -3,7 +3,6 @@
 use std::collections::HashSet;
 use std::sync::Mutex;
 use tauri::{Emitter, Manager, State};
-use tauri_plugin_notification::NotificationExt;
 
 #[derive(Default)]
 pub struct ExpiryNotifications(Mutex<HashSet<(String, String, String)>>);
@@ -41,12 +40,11 @@ pub fn notify_link_expiry(
     if seen.len() >= 1000 {
         return Err("expiry notification limit reached; clear on logout".into());
     }
-    app.notification()
-        .builder()
-        .title("Link Expiring Soon")
-        .body(format!("A secure link is expiring in about {hours} hours."))
-        .show()
-        .map_err(|_| "link expiry notification failed")?;
+    crate::desktop_notify::show(
+        "Link Expiring Soon",
+        &format!("A secure link is expiring in about {hours} hours."),
+    )
+    .map_err(|_| "link expiry notification failed")?;
     seen.insert(identity);
     if let Some(main) = app.get_webview_window("main") {
         main.emit(

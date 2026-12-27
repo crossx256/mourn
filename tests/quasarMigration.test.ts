@@ -14,7 +14,7 @@ it('keeps locked Tauri JS packages on the Rust major/minor release lines', () =>
   }));
   for (const [js, rust] of [
     ['api', 'tauri'], ['plugin-process', 'tauri-plugin-process'],
-    ['plugin-updater', 'tauri-plugin-updater'], ['plugin-opener', 'tauri-plugin-opener'],
+    ['plugin-updater', 'tauri-plugin-updater'],
     ['plugin-fs', 'tauri-plugin-fs'], ['plugin-dialog', 'tauri-plugin-dialog'],
   ]) {
     const installed = JSON.parse(readFileSync(new URL(`../node_modules/@tauri-apps/${js}/package.json`, import.meta.url), 'utf8'));
@@ -25,7 +25,7 @@ it('keeps locked Tauri JS packages on the Rust major/minor release lines', () =>
 
 it('does not retain a newer nested API inside native plugins', () => {
   const rootApi = JSON.parse(readFileSync(new URL('../node_modules/@tauri-apps/api/package.json', import.meta.url), 'utf8'));
-  for (const plugin of ['dialog', 'fs', 'opener', 'process', 'updater']) {
+  for (const plugin of ['dialog', 'fs', 'process', 'updater']) {
     const require = createRequire(new URL(`../node_modules/@tauri-apps/plugin-${plugin}/package.json`, import.meta.url));
     const api = JSON.parse(readFileSync(join(dirname(require.resolve('@tauri-apps/api/core')), 'package.json'), 'utf8'));
     expect(api.version, `API resolved by plugin-${plugin}`).toBe(rootApi.version);
@@ -82,13 +82,16 @@ describe('raw environment through Quasar and Vite consumers', () => {
         ['vaultWs', 'VITE_VAULT_WS_BASE', 'wss://synthetic-vault.invalid'],
         ['cap', 'VITE_CAP_API_ENDPOINT', 'https://synthetic-cap.invalid'],
         ['klipy', 'VITE_KLIPY_API_KEY', 'synthetic-public-klipy'],
+        ['androidUpdateKeys', 'VITE_MOURN_ANDROID_UPDATE_PUBLIC_KEYS', 'android-update-v1:synthetic-public-key'],
+        ['androidUpdateEndpoint', 'VITE_MOURN_ANDROID_UPDATE_ENDPOINT', 'https://synthetic-update.invalid/stable'],
       ]) {
         expect.soft(consumer[field], `${type}: direct ${key}`).toBe(value);
         expect.soft(consumer.all[key], `${type}: whole env ${key}`).toBe(value);
       }
       expect.soft(Object.keys(consumer.all).filter((key) => key.startsWith('VITE_')).sort(), type).toEqual([
         'VITE_API_BASE', 'VITE_CAP_API_ENDPOINT', 'VITE_CLIENT_THEMES', 'VITE_DISCORD_RPC_CLIENT_ID',
-        'VITE_KLIPY_API_KEY', 'VITE_VAULT_WS_BASE', 'VITE_WS_BASE',
+        'VITE_KLIPY_API_KEY', 'VITE_MOURN_ANDROID_UPDATE_ENDPOINT',
+        'VITE_MOURN_ANDROID_UPDATE_PUBLIC_KEYS', 'VITE_VAULT_WS_BASE', 'VITE_WS_BASE',
       ]);
       for (const [field, key] of [
         ['prefixed', 'VITE_UNREVIEWED_SECRET'], ['unprefixed', 'DATABASE_URL'],

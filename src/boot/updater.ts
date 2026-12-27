@@ -325,8 +325,8 @@ function notifyManualLinuxUpdate(release: ReleasePayload): void {
         color: 'primary',
         noCaps: true,
         handler: () => {
-          void import('@tauri-apps/plugin-opener')
-            .then(({ openUrl }) => openUrl(DOWNLOAD_PAGE_URL))
+          void import('@tauri-apps/api/core')
+            .then(({ invoke }) => invoke('open_external_url', { url: DOWNLOAD_PAGE_URL }))
             .catch(() => window.open(DOWNLOAD_PAGE_URL, '_blank'));
         },
       },
