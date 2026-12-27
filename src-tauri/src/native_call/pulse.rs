@@ -4,8 +4,8 @@ use super::call::Device;
 use super::opus::RATE;
 use super::voice::Voice;
 use pulseaudio::protocol::{
-    self, BufferAttr, ChannelMap, PlaybackStreamParams, Prop, Props, RecordStreamParams,
-    SampleFormat, SampleSpec, SourceInfo, StreamFlags,
+    self, stream::BufferAttr, stream::StreamFlags, ChannelMap, PlaybackStreamParams, Prop, Props,
+    RecordStreamParams, SampleFormat, SampleSpec, SourceInfo,
 };
 use pulseaudio::{AsPlaybackSource, Client};
 use serde::Serialize;
