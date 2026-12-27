@@ -52,7 +52,7 @@
           <div class="flex-1">
             <div class="flex gap-2 items-center">
               <q-input
-                v-model="profilePicture"
+                v-model="profilePictureLink"
                 placeholder="https://"
                 dark
                 outlined
@@ -76,6 +76,14 @@
                 aria-label="Choose profile picture"
                 @change="handleFileSelect"
               />
+            </div>
+
+            <div v-if="pictureStatus" class="mt-2 text-xs text-muted">{{ pictureStatus }}</div>
+            <div
+              v-else-if="dashboardStore.isPictureStaged('profilePicture')"
+              class="mt-2 text-xs text-muted"
+            >
+              preview only. it uploads when you save changes
             </div>
 
             <div class="mt-3 flex items-center gap-3" data-field="profile-picture-shape">
@@ -102,7 +110,7 @@
       v-if="showCropper"
       v-model="showCropper"
       :file="cropperFile"
-      @cropped="handleCroppedFile"
+      @cropped="stagePicture"
     />
 
     <!-- Visibility Options Section -->
@@ -183,9 +191,7 @@ const ProfilePictureCropper = defineAsyncComponent(
 
 const dashboardStore = useDashboardStore();
 
-// // Upload state
-// const uploadStatus = ref('');
-// const profilePictureFile = ref<File | null>(null);
+const pictureStatus = ref('');
 
 // Computed properties with two-way binding to store
 const displayName = computed({
@@ -203,6 +209,12 @@ const bioLength = computed(() => (dashboardStore.profile.bio || '').length);
 const profilePicture = computed({
   get: () => dashboardStore.profile.profilePicture || '',
   set: (value) => dashboardStore.updateField('profilePicture', value || null),
+});
+
+// The link box stays empty while a chosen file is only a local preview.
+const profilePictureLink = computed({
+  get: () => (dashboardStore.isPictureStaged('profilePicture') ? '' : profilePicture.value),
+  set: (value) => (profilePicture.value = value),
 });
 
 const profilePictureShape = computed({
@@ -265,9 +277,9 @@ function handleFileSelect(event: Event) {
   target.value = '';
 
   // Animated GIFs must keep their animation — bypass the cropper (which
-  // re-encodes to a single-frame static webp) and upload directly.
+  // re-encodes to a single-frame static webp).
   if (file.type === 'image/gif' || /\.gif$/i.test(file.name)) {
-    void uploadGif(file);
+    stagePicture(file);
     return;
   }
 
@@ -276,18 +288,10 @@ function handleFileSelect(event: Event) {
   showCropper.value = true;
 }
 
-async function uploadGif(file: File) {
-  const url = await dashboardStore.uploadFile(file, 'profilePicture');
-  if (url) {
-    profilePicture.value = url;
-  }
-}
-
-async function handleCroppedFile(file: File) {
-  const url = await dashboardStore.uploadFile(file, 'profilePicture');
-  if (url) {
-    profilePicture.value = url;
-  }
+function stagePicture(file: File) {
+  pictureStatus.value = dashboardStore.stagePicture(file, 'profilePicture')
+    ? ''
+    : dashboardStore.error || 'This file cannot be used';
 }
 </script>
 
