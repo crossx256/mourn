@@ -260,6 +260,12 @@ mod tests {
     fn loudness(samples: &[f32]) -> f32 {
         (samples.iter().map(|s| s * s).sum::<f32>() / samples.len().max(1) as f32).sqrt()
     }
+    fn peak_loudness(samples: &[f32]) -> f32 {
+        samples
+            .chunks(RATE as usize / 20)
+            .map(loudness)
+            .fold(0.0, f32::max)
+    }
     fn pacat(arguments: &[&str]) -> Command {
         let mut command = Command::new("pacat");
         command.args([
@@ -355,9 +361,9 @@ mod tests {
         let _ = listener.kill();
         let _ = listener.wait();
         assert!(
-            loudness(&played) > 0.02,
-            "speaker played {}",
-            loudness(&played)
+            peak_loudness(&played) > 0.05,
+            "speaker played peak {}",
+            peak_loudness(&played)
         );
         drop(device);
 
