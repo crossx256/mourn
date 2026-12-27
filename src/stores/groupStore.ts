@@ -311,7 +311,16 @@ export interface GroupMessage {
    * of a bubble that looks delivered while no recipient ever got it.
    */
   failed?: boolean;
+  /** This device can never decrypt it; shown as a gap rather than blocking newer ones. */
+  undecryptable?: boolean;
 }
+
+interface GroupHistoryRow {
+  id: string; senderId: string; senderDeviceId: string; epoch: number; ciphertext: string; createdAt: string;
+}
+/** Server rows fetched but not yet decrypted, carried between epochs. */
+interface GroupHistoryReader { rows: GroupHistoryRow[]; exhausted: boolean }
+const GROUP_HISTORY_PAGE = 100;
 
 export interface IncomingGroupMessagePayload {
   messageId: string;
@@ -966,6 +975,21 @@ export const useGroupStore = defineStore('groups', {
         return true;
       }
       const rec = await operation.wait(() => groupCheckpoints.load(groupId, operation));
+      if (rec && await operation.wait(async () => getPendingKeyPackage(groupId, operation.uid, requireGroupDevice(operation), operation.assertCurrent))) {
+        // Invited again while we still hold the old membership's state.
+        try {
+          const { data } = await operation.wait(() => api.get<{ welcomeBlob: string }>('/api/v1/groups/' + groupId + '/mls/welcome'));
+          if (data?.welcomeBlob) await operation.wait(() => this.joinMlsFromWelcome(groupId, data.welcomeBlob, operation));
+        } catch (error) {
+          operation.assertCurrent();
+          console.warn('[GroupStore] no newer Welcome for this Suite yet', { groupId, error });
+        }
+        if (mlsClients.has(key)) {
+          await operation.wait(() => this.syncMlsCommits(groupId, operation));
+          this.mlsState = { ...this.mlsState, [groupId]: 'ready' };
+          return true;
+        }
+      }
       if (rec) {
         const cs = await operation.wait(() => mlsCiphersuite(rec.cipherSuite));
         // Reading trusted local state does not admit any new credentials.
@@ -1118,80 +1142,107 @@ export const useGroupStore = defineStore('groups', {
     async performHistorySync(groupId: string, operation: GroupOperation = captureGroupScope()): Promise<void> {
       return withGroupOperation(operation, groupId, async (operation) => {
       operation.assertCurrent();
-      const deviceId = requireGroupDevice(operation);
+      requireGroupDevice(operation);
       this.messagesLoading = true;
       this.lastError = null;
       try {
         if (!await operation.wait(() => this.loadMlsClient(groupId, operation))) return;
-        let client = mlsClients.get(groupOperationKey(operation, groupId));
-        if (!client) return;
-        let history = await operation.wait(() => groupCheckpoints.history<GroupMessage>(groupId, operation));
-        this.messages[groupId] = history.messages;
-        let validator: AuthenticationService | undefined;
-        const pageSize = 100;
-        let hasMore = true;
-        while (hasMore) {
-          const { data } = await operation.wait(() => api.get<{ messages: Array<{ id: string; senderId: string; senderDeviceId: string; epoch: number; ciphertext: string; createdAt: string }> }>(
-            '/api/v1/groups/' + groupId + '/messages', { params: { ...(history.cursor ? { after: history.cursor } : {}), limit: String(pageSize) } }));
-          const rows = data.messages ?? [];
-          if (!rows.length) break;
-          validator ??= await operation.wait(() => this.buildCredentialValidator(groupId, operation));
-          const working = cloneCheckpointClient(client, validator);
-          const next = JSON.parse(JSON.stringify(history)) as GroupHistoryCheckpoint<GroupMessage>;
-          const hidden = new Set(next.hiddenIds);
-          let blocked = false;
-          for (const row of rows) {
-            if (history.joinedEpoch !== undefined && row.epoch < history.joinedEpoch) {
-              // A fresh Welcome cannot decrypt pre-join ciphertext. Do not let
-              // it block newer messages or delete previously cached history.
-              next.cursor = row.id;
-              continue;
-            }
-            if (row.senderDeviceId !== deviceId) {
-              let plaintext: string;
-              try { plaintext = await operation.wait(() => working.decrypt(row.ciphertext)); }
-              catch (error) {
-        operation.assertCurrent();
-                operation.assertCurrent();
-                console.warn('[GroupStore] Catch-up paused; prior checkpoint retained', { groupId, messageId: row.id, error });
-                blocked = true;
-                break;
-              }
-              const wire = parseGroupWirePayload(plaintext, row.id);
-              if (wire.type === 'reaction' || wire.type === 'delete') {
-                next.messages = reduceGroupControl(next.messages, wire, row.senderId);
-              } else if (!hidden.has(wire.id) && !next.messages.some((message) => message.id === wire.id)) {
-                const sender = this.groups.get(groupId)?.members.find((member) => member.userId === row.senderId);
-                next.messages.push({ id: wire.id, groupId, senderId: row.senderId, senderDeviceId: row.senderDeviceId,
-                  senderUsername: sender?.username ?? '', senderProfile: sender?.profile ?? null,
-                  content: wire.text, replyTo: wire.replyTo ?? null, attachment: wire.attachment ?? null,
-                  epoch: row.epoch, createdAt: row.createdAt, reactions: {} });
-              }
-            }
-            // Only ordered HTTP reduction advances this cursor. State, history
-            // and this contiguous server-log position share one encrypted row.
-            next.cursor = row.id;
-          }
-          if (next.cursor !== history.cursor) {
-            next.messages.sort((a, b) => Date.parse(a.createdAt) - Date.parse(b.createdAt));
-            await operation.wait(() => this.persistMls(groupId, deviceId, working, operation, next));
-            client = working;
-            history = next;
-          }
-          hasMore = !blocked && rows.length === pageSize;
+        if (!mlsClients.has(groupOperationKey(operation, groupId))) return;
+        this.messages[groupId] = (await operation.wait(() => groupCheckpoints.history<GroupMessage>(groupId, operation))).messages;
+        // A message can arrive from an epoch newer than the commits just replayed.
+        for (let round = 0; round < 3; round++) {
+          if (await operation.wait(() => this.drainGroupHistory(groupId, operation, { rows: [], exhausted: false })) !== 'ahead') break;
+          await operation.wait(() => this.syncMlsCommits(groupId, operation));
         }
       } catch (error) {
         operation.assertCurrent();
         this.lastError = error instanceof Error ? error.message : 'Suite catch-up failed';
         throw error;
       } finally {
-        if (operation.isCurrent()) {
         if (operation.isCurrent()) this.messagesLoading = false;
-
-        }
       }
 
       });
+    },
+
+    /**
+     * Decrypt stored messages up to this device's epoch. MLS keeps keys for only
+     * a few past epochs, so this runs before every commit that moves on.
+     * Returns 'ahead' when a later epoch's message is waiting for its commit.
+     */
+    async drainGroupHistory(groupId: string, operation: GroupOperation, reader: GroupHistoryReader): Promise<'done' | 'ahead'> {
+      return withGroupOperation(operation, groupId, async (operation) => {
+      const deviceId = requireGroupDevice(operation);
+      for (;;) {
+        const client = mlsClients.get(groupOperationKey(operation, groupId));
+        if (!client) return 'done';
+        const history = await operation.wait(() => groupCheckpoints.history<GroupMessage>(groupId, operation));
+        if (!reader.rows.length) {
+          if (reader.exhausted) return 'done';
+          const { data } = await operation.wait(() => api.get<{ messages: GroupHistoryRow[] }>(
+            '/api/v1/groups/' + groupId + '/messages', { params: { ...(history.cursor ? { after: history.cursor } : {}), limit: String(GROUP_HISTORY_PAGE) } }));
+          reader.rows = data.messages ?? [];
+          reader.exhausted = reader.rows.length < GROUP_HISTORY_PAGE;
+          if (!reader.rows.length) return 'done';
+        }
+        const beyond = reader.rows.findIndex((row) => row.epoch > client.epoch);
+        if (beyond === 0) return 'ahead';
+        const batch = reader.rows.splice(0, beyond < 0 ? reader.rows.length : beyond);
+        // Reading application messages admits no new credentials.
+        const working = cloneCheckpointClient(client, makeCredentialValidator(new Map()));
+        const next = JSON.parse(JSON.stringify(history)) as GroupHistoryCheckpoint<GroupMessage>;
+        const hidden = new Set(next.hiddenIds);
+        let read = false;
+        for (const row of batch) {
+          // Only ordered HTTP reduction advances this cursor. State, history
+          // and this contiguous server-log position share one encrypted row.
+          next.cursor = row.id;
+          // A fresh Welcome cannot decrypt pre-join ciphertext, and our own is
+          // already in local history.
+          if (history.joinedEpoch !== undefined && row.epoch < history.joinedEpoch) continue;
+          if (row.senderDeviceId === deviceId) continue;
+          read = true;
+          const sender = this.groups.get(groupId)?.members.find((member) => member.userId === row.senderId);
+          const base = { groupId, senderId: row.senderId, senderDeviceId: row.senderDeviceId,
+            senderUsername: sender?.username ?? '', senderProfile: sender?.profile ?? null,
+            epoch: row.epoch, createdAt: row.createdAt, reactions: {} };
+          let plaintext: string;
+          try { plaintext = await operation.wait(() => working.decrypt(row.ciphertext)); }
+          catch (error) {
+            operation.assertCurrent();
+            console.warn('[GroupStore] Suite message cannot be decrypted on this device', { groupId, messageId: row.id, error });
+            const known = next.messages.some((message) => message.id === row.id ||
+              (message.senderId === row.senderId && message.createdAt === row.createdAt));
+            if (!known && !hidden.has(row.id)) {
+              next.messages.push({ ...base, id: row.id, content: '', replyTo: null, attachment: null, undecryptable: true });
+            }
+            continue;
+          }
+          const wire = parseGroupWirePayload(plaintext, row.id);
+          if (wire.type === 'reaction' || wire.type === 'delete') {
+            next.messages = reduceGroupControl(next.messages, wire, row.senderId);
+          } else if (!hidden.has(wire.id) && !next.messages.some((message) => message.id === wire.id)) {
+            next.messages.push({ ...base, id: wire.id, content: wire.text, replyTo: wire.replyTo ?? null, attachment: wire.attachment ?? null });
+          }
+        }
+        // Nothing to save when the next epoch's cursor will pass these rows anyway.
+        if (!read && beyond >= 0) return 'ahead';
+        next.messages.sort((a, b) => Date.parse(a.createdAt) - Date.parse(b.createdAt));
+        await operation.wait(() => this.persistMls(groupId, deviceId, working, operation, next));
+        if (beyond >= 0) return 'ahead';
+      }
+
+      });
+    },
+
+    /** Best effort: membership changes must not depend on history being readable. */
+    async drainBeforeCommit(groupId: string, operation: GroupOperation): Promise<void> {
+      try {
+        await operation.wait(() => this.drainGroupHistory(groupId, operation, { rows: [], exhausted: false }));
+      } catch (error) {
+        operation.assertCurrent();
+        console.warn('[GroupStore] unread Suite history before a commit', { groupId, error });
+      }
     },
 
     /**
@@ -1423,6 +1474,7 @@ export const useGroupStore = defineStore('groups', {
         if (status === 'ACCEPTED') {
           // MLS join happens when the Welcome arrives (via GROUP_MLS_WELCOME WS
           // event → joinMlsFromWelcome). Refresh membership in the meantime.
+          mlsClients.delete(groupOperationKey(operation, groupId));
           await operation.wait(() => this.fetchGroups(operation));
         }
 
@@ -1697,11 +1749,11 @@ export const useGroupStore = defineStore('groups', {
      * so leaf credentials can be cryptographically verified (mourn layer).
      * Fails closed when the authoritative roster or an identity key is unavailable.
      */
-    async buildCredentialValidator(groupId: string, operation: GroupOperation = captureGroupScope()): Promise<AuthenticationService> {
+    async buildCredentialValidator(groupId: string, operation: GroupOperation = captureGroupScope(), includeFormer = false): Promise<AuthenticationService> {
       operation.assertCurrent();
-      const { data } = await operation.wait(() => api.get<{
-        members: Array<{ deviceId: string; identityPub: string | null }>;
-      }>(`/api/v1/groups/${groupId}/mls/active-members`));
+      type Device = { deviceId: string; identityPub: string | null };
+      const { data } = await operation.wait(() => api.get<{ members: Device[]; formerDevices?: Device[] }>(
+        `/api/v1/groups/${groupId}/mls/active-members`, includeFormer ? { params: { history: '1' } } : undefined));
       const members = data?.members;
       if (!Array.isArray(members) || members.length === 0) {
         throw new Error('MLS member roster unavailable');
@@ -1712,6 +1764,15 @@ export const useGroupStore = defineStore('groups', {
           throw new Error('MLS member identity is incomplete');
         }
         map.set(member.deviceId, member.identityPub.toLowerCase());
+      }
+      // Older commits and the tree in a Welcome still name people who have since
+      // left. New additions are only ever checked against current members.
+      if (includeFormer) {
+        for (const former of data.formerDevices ?? []) {
+          if (former.deviceId && former.identityPub && !map.has(former.deviceId)) {
+            map.set(former.deviceId, former.identityPub.toLowerCase());
+          }
+        }
       }
       return makeCredentialValidator(map);
     },
@@ -1808,10 +1869,14 @@ export const useGroupStore = defineStore('groups', {
       const deviceId = requireGroupDevice(operation);
       const key = groupOperationKey(operation, groupId);
       await operation.wait(() => this.recoverPendingRemoval(groupId, false, operation));
-      if (mlsClients.has(key)) return;
+      // A saved key package means we are (re)joining, so any state we still hold
+      // belongs to a membership that ended.
+      const rec = await operation.wait(async () => getPendingKeyPackage(groupId, operation.uid, deviceId, operation.assertCurrent));
+      if (mlsClients.has(key) && !rec) return;
       const stored = await operation.wait(() => groupCheckpoints.load(groupId, operation));
-      const validator = await operation.wait(() => this.buildCredentialValidator(groupId, operation));
-      if (stored) {
+      const validator = await operation.wait(() => this.buildCredentialValidator(groupId, operation, true));
+      const keepStored = async () => {
+        if (!stored || mlsClients.has(key)) return;
         const restored = MlsGroupClient.deserialize(stored.serialized, await operation.wait(() => mlsCiphersuite(stored.cipherSuite)), validator);
         operation.assertCurrent();
         mlsClientRevisions.set(restored, stored.revision ?? null);
@@ -1819,15 +1884,31 @@ export const useGroupStore = defineStore('groups', {
         this.messages[groupId] = (await operation.wait(() => groupCheckpoints.history<GroupMessage>(groupId, operation))).messages;
         mlsClientRecoveryNeeded.delete(key);
         this.mlsState = { ...this.mlsState, [groupId]: 'ready' };
+      };
+      if (!rec) {
+        if (!stored) throw new Error('MLS: no saved device key package for this Welcome');
+        await keepStored();
         return;
       }
-      const rec = await operation.wait(() => getPendingKeyPackage(groupId, operation.uid, deviceId, operation.assertCurrent));
-      if (!rec) throw new Error('MLS: no saved device key package for this Welcome');
-      const kp = await operation.wait(() => MlsGroupClient.decodeKeyPackage(rec.publicPackageB64));
-      const client = await operation.wait(() => MlsGroupClient.join(welcomeB64, kp, {
-        initPrivateKey: b64ToBytes(rec.privatePackage.initPrivateKey), hpkePrivateKey: b64ToBytes(rec.privatePackage.hpkePrivateKey),
-        signaturePrivateKey: b64ToBytes(rec.privatePackage.signaturePrivateKey),
-      }, validator));
+      let client: MlsGroupClient;
+      try {
+        const kp = await operation.wait(() => MlsGroupClient.decodeKeyPackage(rec.publicPackageB64));
+        client = await operation.wait(() => MlsGroupClient.join(welcomeB64, kp, {
+          initPrivateKey: b64ToBytes(rec.privatePackage.initPrivateKey), hpkePrivateKey: b64ToBytes(rec.privatePackage.hpkePrivateKey),
+          signaturePrivateKey: b64ToBytes(rec.privatePackage.signaturePrivateKey),
+        }, validator));
+      } catch (error) {
+        operation.assertCurrent();
+        // A Welcome sealed to an older key package says nothing about working state.
+        if (!stored) throw error;
+        await keepStored();
+        return;
+      }
+      if (stored && client.epoch <= stored.epoch) {
+        await keepStored();
+        return;
+      }
+      if (stored) mlsClientRevisions.set(client, stored.revision ?? null);
       const history = await operation.wait(() => groupCheckpoints.history<GroupMessage>(groupId, operation));
       history.joinedEpoch = client.epoch;
       await operation.wait(() => this.persistMls(groupId, deviceId, client, operation, history));
@@ -1847,6 +1928,7 @@ export const useGroupStore = defineStore('groups', {
       let client = mlsClients.get(groupOperationKey(operation, groupId));
       if (!client) return;
       let validator: AuthenticationService | undefined;
+      const reader: GroupHistoryReader = { rows: [], exhausted: false };
       let hasMore = true;
       while (hasMore) {
         const afterEpoch = client.epoch;
@@ -1857,7 +1939,10 @@ export const useGroupStore = defineStore('groups', {
         for (const item of commits) {
           if (item.epoch <= client.epoch) continue;
           if (item.epoch !== client.epoch + 1) throw new Error('MLS commit ordering gap');
-          validator ??= await operation.wait(() => this.buildCredentialValidator(groupId, operation));
+          // Read what was sent at this epoch before its keys age out.
+          await operation.wait(() => this.drainGroupHistory(groupId, operation, reader));
+          client = mlsClients.get(groupOperationKey(operation, groupId)) ?? client;
+          validator ??= await operation.wait(() => this.buildCredentialValidator(groupId, operation, true));
           const working = cloneCheckpointClient(client, validator);
           await operation.wait(() => working.applyCommit(item.commit));
           await operation.wait(() => this.persistMls(groupId, deviceId, working, operation));
@@ -1958,9 +2043,10 @@ export const useGroupStore = defineStore('groups', {
           if (!await operation.wait(() => this.loadMlsClient(groupId, operation))) {
             throw new Error('MLS Add incomplete: local state unavailable');
           }
+          if (!members.length) return;
+          await operation.wait(() => this.drainBeforeCommit(groupId, operation));
           const client = mlsClients.get(groupOperationKey(operation, groupId));
           if (!client) throw new Error('MLS state unavailable');
-          if (!members.length) return;
           const decoded = await operation.wait(() => Promise.all(members.map(async (member) => {
             const kp = await MlsGroupClient.decodeKeyPackage(member.keyPackageB64);
             const credential = kp.leafNode.credential;
@@ -2631,6 +2717,7 @@ export const useGroupStore = defineStore('groups', {
       if (!removedDeviceIds.length) return;
       if (!await operation.wait(() => this.loadMlsClient(groupId, operation))) throw new Error('MLS removal incomplete: local state unavailable');
       for (const removedDeviceId of removedDeviceIds) {
+        await operation.wait(() => this.drainBeforeCommit(groupId, operation));
         const client = mlsClients.get(groupOperationKey(operation, groupId));
         if (!client) throw new Error('MLS state unavailable');
         if (!client.listMemberDeviceIds().includes(removedDeviceId)) continue;

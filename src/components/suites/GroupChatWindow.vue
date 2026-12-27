@@ -161,8 +161,11 @@
                   isOwnMessage(message) ? 'vault-msg-bubble--sent' : 'vault-msg-bubble--recv',
                 ]"
               >
+                <p v-if="message.undecryptable" class="group-message-text group-message-text--lost">
+                  can't be decrypted on this device
+                </p>
                 <img
-                  v-if="isGifUrl(message.content)"
+                  v-else-if="isGifUrl(message.content)"
                   :src="message.content"
                   alt="GIF"
                   class="group-message-gif"
@@ -1106,6 +1109,7 @@ function insertMention(username: string): void {
  */
 function hasSuiteBubbleContent(message: GroupMessage): boolean {
   try {
+    if (message.undecryptable) return true;
     if (typeof message.content === 'string' && message.content.trim().length > 0) return true;
     return false;
   } catch {
@@ -1948,6 +1952,10 @@ async function pickReaction(emoji: string) {
   line-height: 1.45;
   overflow-wrap: anywhere;
   white-space: pre-wrap;
+}
+
+.group-message-text--lost {
+  opacity: 0.55;
 }
 
 .group-message-gif {
