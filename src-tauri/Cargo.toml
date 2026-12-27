@@ -1,6 +1,6 @@
 [package]
 name = "mourn-desktop"
-version = "1.6.2"
+version = "1.6.3"
 description = "An internet revolution - Mourn Desktop"
 authors = ["psycho, cross & L"]
 edition = "2021"

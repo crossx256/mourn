@@ -1,6 +1,6 @@
 {
   "name": "Mourn",
-  "version": "1.6.2",
+  "version": "1.6.3",
   "private": true,
   "dependencies": {
     "@aparajita/capacitor-secure-storage": "^8.0.0",
