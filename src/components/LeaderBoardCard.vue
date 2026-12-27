@@ -1,5 +1,5 @@
 <template>
-  <q-card class="mini-leaderboard" square flat>
+  <q-card class="mini-leaderboard" flat>
     <!-- Scanline overlay -->
     <div class="leaderboard-scanlines" />
 
@@ -51,7 +51,6 @@
     <q-btn
       to="/leaderboard"
       flat
-      square
       color="primary"
       class="full-width MPleaderboard-view-all relative z-1"
       label="view leaderboards"

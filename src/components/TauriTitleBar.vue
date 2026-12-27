@@ -296,7 +296,7 @@ onUnmounted(() => {
   width: 28px;
   height: 28px;
   border: none;
-  border-radius: 0;
+  border-radius: var(--m-radius-control);
   background: transparent;
   color: rgb(var(--m-textMuted-rgb));
   font-size: 20px;

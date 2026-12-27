@@ -1332,6 +1332,9 @@ export const useVaultStore = defineStore('vault', {
           // here too, so a phone in hand stops showing unread immediately.
           this.transport.onVaultReadSync = ({ linkId }) => {
             if (!linkId) return;
+            void import('src/services/mobilePush')
+              .then((mobilePush) => mobilePush.clearDeliveredPushForConversation(`link:${linkId}`))
+              .catch(() => {});
             if (!this.unreadLinks[linkId] && !this.unreadMessageCounts[linkId]) return;
             this.unreadLinks[linkId] = false;
             this.unreadMessageCounts[linkId] = 0;

@@ -6,7 +6,6 @@
         v-model="search"
         dense
         outlined
-        square
         placeholder="search archives"
         aria-label="search archives"
       >

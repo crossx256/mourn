@@ -10,7 +10,6 @@
           inputmode="numeric"
           dense
           outlined
-          square
           hide-bottom-space
           maxlength="6"
           autocomplete="one-time-code"
@@ -23,6 +22,9 @@
           "
         />
       </div>
+      <p v-if="sessionExpired" class="m-note">
+        your session expired. sign in again, then enter a new verification code.
+      </p>
       <button type="submit" class="m-btn m-btn--primary" :disabled="loading">
         {{ loading ? 'verifying…' : 'verify' }}
       </button>
@@ -32,11 +34,10 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue';
+import { onBeforeUnmount, ref } from 'vue';
 import { useQuasar } from 'quasar';
 import AuthCard from 'src/components/AuthCard.vue';
 import { useRouter } from 'vue-router';
-import { api } from 'boot/axios';
 import { useAuthStore } from 'src/stores/auth';
 
 const $q = useQuasar();
@@ -45,6 +46,13 @@ const authStore = useAuthStore();
 
 const code = ref('');
 const loading = ref(false);
+const sessionExpired = ref(false);
+let redirectTimer: ReturnType<typeof setTimeout> | null = null;
+
+onBeforeUnmount(() => {
+  if (redirectTimer) clearTimeout(redirectTimer);
+  redirectTimer = null;
+});
 
 async function onSubmit() {
   if (code.value.trim().length !== 6) {
@@ -53,37 +61,32 @@ async function onSubmit() {
   }
 
   loading.value = true;
+  sessionExpired.value = false;
   try {
-    await authStore.fetchCsrfToken();
-    const { data } = await api.post(
-      '/api/v1/auth/verify-email-code',
-      { code: code.value.trim() },
-      {
-        headers: {
-          'Content-Type': 'application/json',
-          'X-CSRF-Token': authStore.csrfToken || '',
-        },
-      },
-    );
-
-    if (data?.success) {
+    const result = await authStore.verifyEmailCode(code.value.trim());
+    if (!result.success) {
+      sessionExpired.value = Boolean(result.sessionExpired);
       $q.notify({
-        type: 'positive',
-        message: 'email verified successfully',
+        type: 'negative',
+        message: result.error || 'failed to verify email',
       });
-      code.value = '';
-      setTimeout(() => {
-        void router.push('/dashboard');
-      }, 1000);
       return;
     }
 
-    throw new Error(data?.error || 'verification failed');
-  } catch (error) {
-    const message = (error as { response?: { data?: { error?: string } } })?.response?.data?.error;
+    $q.notify({
+      type: 'positive',
+      message: 'email verified successfully',
+    });
+    code.value = '';
+    const destination = result.reauthenticationRequired ? '/login' : '/dashboard';
+    redirectTimer = setTimeout(() => {
+      redirectTimer = null;
+      void router.replace(destination);
+    }, 1000);
+  } catch {
     $q.notify({
       type: 'negative',
-      message: message || 'failed to verify email',
+      message: 'connection failed. try again.',
     });
   } finally {
     loading.value = false;

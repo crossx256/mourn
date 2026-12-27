@@ -2,13 +2,18 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createPinia, setActivePinia } from 'pinia';
 import { effectScope, nextTick, ref } from 'vue';
 import type { RouteLocationNormalizedLoaded } from 'vue-router';
-import { defaults, type ThemePrefs } from '../src/theme/preferences';
+import {
+  APPEARANCE_STORAGE_KEY,
+  defaults,
+  type ThemePrefs,
+} from '../src/theme/preferences';
 const mocks = vi.hoisted(() => ({
   get: vi.fn(),
   put: vi.fn(),
   csrf: vi.fn(),
   apply: vi.fn(),
   clear: vi.fn(),
+  appearance: vi.fn(),
 }));
 vi.mock('#q-app', () => ({ defineBoot: (callback: unknown) => callback }));
 vi.mock('src/boot/axios', () => ({ api: { get: mocks.get, put: mocks.put } }));
@@ -16,7 +21,11 @@ vi.mock('../src/stores/auth', () => ({
   useAuthStore: () => ({ fetchCsrfToken: mocks.csrf, csrfToken: 'csrf' }),
 }));
 vi.mock('src/utils/platform', () => ({ isDesktopBuild: false }));
-vi.mock('src/theme/apply', () => ({ applyTheme: mocks.apply, clearTheme: mocks.clear }));
+vi.mock('src/theme/apply', () => ({
+  applyTheme: mocks.apply,
+  clearTheme: mocks.clear,
+  applyAppearance: mocks.appearance,
+}));
 vi.mock('src/theme/preferences', async () => await import('../src/theme/preferences'));
 const memory = new Map<string, string>();
 let scope: ReturnType<typeof effectScope>;
@@ -61,6 +70,45 @@ afterEach(() => {
   vi.unstubAllGlobals();
   vi.unstubAllEnvs();
 });
+describe('appearance device preference ownership', () => {
+  it.each([
+    [null, 'modern'],
+    ['legacy', 'legacy'],
+    ['bogus', 'modern'],
+  ])('hydrates stored %s as %s and applies it outside the palette', async (stored, expected) => {
+    if (stored !== null) memory.set(APPEARANCE_STORAGE_KEY, stored);
+    const { theme } = await bootTheme();
+    expect(theme.appearance).toBe(expected);
+    expect(mocks.appearance).toHaveBeenCalledWith(expected);
+  });
+
+  it('switches and persists Legacy without touching account palette sync', async () => {
+    const { theme } = await bootTheme();
+    expect(theme.appearance).toBe('modern');
+    mocks.apply.mockClear();
+    mocks.put.mockClear();
+    theme.setAppearance('legacy');
+    expect(theme.appearance).toBe('legacy');
+    expect(memory.get(APPEARANCE_STORAGE_KEY)).toBe('legacy');
+    expect(mocks.apply).toHaveBeenLastCalledWith(theme.prefs, 'legacy');
+    expect(mocks.put).not.toHaveBeenCalled();
+    await theme.setAccount('alice');
+    expect(theme.appearance).toBe('legacy');
+  });
+
+  it('keeps Legacy applied while the color theme is suspended on profile/auth routes', async () => {
+    memory.set(APPEARANCE_STORAGE_KEY, 'legacy');
+    const { theme, currentRoute } = await bootTheme();
+    mocks.clear.mockClear();
+    mocks.appearance.mockClear();
+    currentRoute.value = { name: 'profile', path: '/someone' } as never;
+    await nextTick();
+    expect(mocks.clear).toHaveBeenCalled();
+    expect(mocks.appearance).toHaveBeenLastCalledWith('legacy');
+    expect(theme.appearance).toBe('legacy');
+  });
+});
+
 describe('performance mode ownership', () => {
   it('keeps device performance mode when theme reduce motion is false', async () => {
     const { theme } = await bootTheme(true);

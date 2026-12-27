@@ -107,7 +107,12 @@ const props = defineProps<{
   ariaLabel?: string;
 }>();
 
-const rows = computed(() => props.links.filter((link) => link.visible !== false));
+const rows = computed(() =>
+  (Array.isArray(props.links) ? props.links : []).filter(
+    (link): link is ProfileLink =>
+      Boolean(link && typeof link === 'object') && link.visible !== false,
+  ),
+);
 const ariaLabel = computed(() => props.ariaLabel || 'links');
 
 /** A per-row hover effect of "inherit" follows the profile's choice. */

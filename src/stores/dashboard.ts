@@ -21,6 +21,9 @@ const PICTURE_TYPES = {
   backgroundGif: ['image/gif', 'image/webp'],
 } as const;
 const PICTURE_MAX_BYTES = 20 * 1024 * 1024;
+// Uploads wait for local media processing plus two CDN attempts on the server.
+// The ordinary 30s API timeout is shorter than a legitimate large upload.
+const PROFILE_UPLOAD_TIMEOUT_MS = 150_000;
 
 export type StagedPictureField = keyof typeof PICTURE_TYPES;
 interface StagedPicture {
@@ -503,6 +506,7 @@ export const useDashboardStore = defineStore('dashboard', {
 
         const response = await api.post('/api/v1/profile/upload', formData, {
           params: { field: fieldName },
+          timeout: PROFILE_UPLOAD_TIMEOUT_MS,
           headers: {
             'X-CSRF-Token': authStore.csrfToken,
             'X-Upload-Field': fieldName,
@@ -516,13 +520,18 @@ export const useDashboardStore = defineStore('dashboard', {
         this.error = response.data.error || 'Upload failed';
         return null;
       } catch (error: unknown) {
-        const resp = (error as { response?: { data?: { error?: string } } })?.response;
-        this.error = resp?.data?.error || 'Upload failed';
+        const resp = (error as { response?: { data?: { error?: string } }; code?: string })?.response;
+        const code = (error as { code?: string })?.code;
+        this.error =
+          resp?.data?.error ||
+          (code === 'ECONNABORTED' || code === 'ETIMEDOUT'
+            ? 'Upload timed out. Please try again.'
+            : 'Upload failed');
         console.error('Upload error:', {
           field: fieldName,
           status: (error as { response?: { status?: number } })?.response?.status,
+          code,
           serverError: resp?.data?.error,
-          error,
         });
         return null;
       }

@@ -46,7 +46,6 @@
           type="email"
           dense
           outlined
-          square
           hide-bottom-space
           maxlength="254"
           autocomplete="email"
@@ -62,7 +61,6 @@
           type="textarea"
           autogrow
           outlined
-          square
           counter
           :maxlength="LIMITS.whereLearned"
           :rules="[requiredRule, maxLengthRule(LIMITS.whereLearned)]"
@@ -78,7 +76,6 @@
           type="textarea"
           autogrow
           outlined
-          square
           counter
           :maxlength="LIMITS.invitedByAnswer"
           :rules="[requiredRule, maxLengthRule(LIMITS.invitedByAnswer)]"
@@ -112,7 +109,6 @@
           type="textarea"
           autogrow
           outlined
-          square
           counter
           :maxlength="LIMITS.mournUnderstanding"
           :rules="[requiredRule, maxLengthRule(LIMITS.mournUnderstanding)]"
@@ -128,7 +124,6 @@
           type="textarea"
           autogrow
           outlined
-          square
           counter
           :maxlength="LIMITS.skills"
           :rules="[requiredRule, maxLengthRule(LIMITS.skills)]"
@@ -146,7 +141,6 @@
           type="textarea"
           autogrow
           outlined
-          square
           counter
           :maxlength="LIMITS.backgroundDisclosure"
           :rules="[requiredRule, maxLengthRule(LIMITS.backgroundDisclosure)]"
@@ -220,6 +214,12 @@
         </template>
       </DialogCard>
     </q-dialog>
+    <template #footer>
+      <router-link :to="{ path: '/register/invite' }"
+        >have an invite code? register</router-link
+      >
+      <router-link to="/login">already have an account? login</router-link>
+    </template>
   </AuthCard>
 </template>
 

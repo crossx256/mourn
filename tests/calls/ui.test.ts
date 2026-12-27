@@ -113,7 +113,30 @@ describe('call UI regressions', () => {
   });
   it('draws the overlay and the desktop window with the same call screen', () => {
     for (const file of ['components/calls/CallOverlay.vue', 'pages/CallWindowPage.vue'])
-      expect(readFileSync(new URL('../../src/' + file, import.meta.url), 'utf8')).toContain('<CallPanel');
+      expect(readFileSync(new URL('../../src/' + file, import.meta.url), 'utf8')).toContain(
+        '<CallPanel',
+      );
+  });
+  it('styles call surfaces with appearance tokens and passes only validated appearance', () => {
+    const read = (file: string) =>
+      readFileSync(new URL('../../src/' + file, import.meta.url), 'utf8');
+    for (const file of [
+      'components/calls/CallPanel.vue',
+      'components/calls/CallOverlay.vue',
+      'components/calls/CallSettings.vue',
+      'components/calls/ChatCallRow.vue',
+      'pages/CallWindowPage.vue',
+    ]) {
+      const source = read(file);
+      expect(source, file).toContain('var(--m-radius-');
+      expect(source, file).not.toMatch(/border-radius:\s*0(?:px)?\b/);
+    }
+    const host = read('composables/useDesktopCallWindow.ts');
+    expect(host).toContain('appearance: theme.appearance');
+    expect(host).not.toContain('prefs:');
+    const win = read('pages/CallWindowPage.vue');
+    expect(win).toContain('applyAppearance(next.appearance)');
+    expect(win).toContain('var(--m-radius-panel)');
   });
   it('lets a shrunken window answer or decline', () => {
     const view = presentation.callSnapshot({ state: { phase: 'RINGING' }, call: null, error: null, stats: null } as never, [], 'me');

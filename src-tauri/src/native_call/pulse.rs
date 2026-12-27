@@ -43,7 +43,65 @@ fn is_microphone(source: &SourceInfo) -> bool {
 }
 
 pub async fn available() -> bool {
-    connect().await.is_ok()
+    status().await.available
+}
+
+#[derive(Serialize)]
+pub struct Status {
+    pub available: bool,
+    pub code: &'static str,
+}
+
+fn status_of(available: bool, code: &'static str) -> Status {
+    Status { available, code }
+}
+
+/// Availability needs more than a server connection: there must be a real
+/// microphone (never a speaker monitor) and at least one output sink. Device
+/// names never leave the shell.
+pub async fn status() -> Status {
+    let Ok(client) = connect().await else {
+        return status_of(false, "SOUND_SERVER_UNAVAILABLE");
+    };
+    let sources = match within(client.list_sources()).await {
+        Ok(Ok(sources)) => sources,
+        _ => return status_of(false, "SOUND_SERVER_UNAVAILABLE"),
+    };
+    let sinks = match within(client.list_sinks()).await {
+        Ok(Ok(sinks)) => sinks,
+        _ => return status_of(false, "SOUND_SERVER_UNAVAILABLE"),
+    };
+    if !sources.iter().any(is_microphone) {
+        return status_of(false, "NO_MICROPHONE");
+    }
+    if sinks.is_empty() {
+        return status_of(false, "NO_OUTPUT");
+    }
+    status_of(true, "READY")
+}
+
+/// Resolve by the server's real default name first: some servers (notably
+/// PipeWire-Pulse) do not resolve the `@DEFAULT_SOURCE@` pseudo-name. If the
+/// default is missing or a monitor, use the first real microphone so speaker
+/// output is never captured as a microphone.
+async fn default_microphone(
+    client: &Client,
+    default: Option<CString>,
+) -> Result<SourceInfo, &'static str> {
+    if let Some(name) = default {
+        if let Ok(Ok(source)) = within(client.source_info_by_name(name)).await {
+            if is_microphone(&source) {
+                return Ok(source);
+            }
+        }
+    }
+    let sources = within(client.list_sources())
+        .await?
+        .map_err(|_| "UNAVAILABLE")?;
+    sources
+        .into_iter()
+        .find(is_microphone)
+        .ok_or("MICROPHONE_UNAVAILABLE")
 }
 
 pub async fn microphones() -> Result<Vec<Microphone>, &'static str> {
@@ -73,17 +131,25 @@ fn milliseconds(count: usize) -> u32 {
 
 pub async fn open(voice: Voice, microphone: Option<String>) -> Result<Device, &'static str> {
     let client = connect().await?;
-    let name = match microphone {
-        Some(name) => CString::new(name).map_err(|_| "MICROPHONE_UNAVAILABLE")?,
-        None => protocol::DEFAULT_SOURCE.to_owned(),
-    };
+    let info = within(client.server_info())
+        .await?
+        .map_err(|_| "UNAVAILABLE")?;
+    let default_source = info.default_source_name;
+    let default_sink = info.default_sink_name;
     // With no microphone plugged in the default is the speaker's own output, and
     // a call would send whatever the computer is playing.
-    let source = within(client.source_info_by_name(name))
-        .await?
-        .ok()
-        .filter(is_microphone)
-        .ok_or("MICROPHONE_UNAVAILABLE")?;
+    let source = match microphone {
+        Some(name) => {
+            let name = CString::new(name).map_err(|_| "MICROPHONE_UNAVAILABLE")?;
+            within(client.source_info_by_name(name))
+                .await?
+                .ok()
+                .filter(is_microphone)
+                .ok_or("MICROPHONE_UNAVAILABLE")?
+        }
+        None => default_microphone(&client, default_source).await?,
+    };
+    let sink_name = default_sink.unwrap_or_else(|| protocol::DEFAULT_SINK.to_owned());
 
     let sample_spec = SampleSpec {
         format: SampleFormat::Float32Le,
@@ -148,7 +214,7 @@ pub async fn open(voice: Voice, microphone: Option<String>) -> Result<Device, &'
             PlaybackStreamParams {
                 sample_spec,
                 channel_map: ChannelMap::mono(),
-                sink_name: Some(protocol::DEFAULT_SINK.to_owned()),
+                sink_name: Some(sink_name),
                 buffer_attr: BufferAttr {
                     target_length: milliseconds(40),
                     minimum_request_length: milliseconds(10),
@@ -213,6 +279,8 @@ mod tests {
         if std::env::var_os("MOURN_PULSE_TEST").is_none() {
             return;
         }
+        let status = status().await;
+        assert_eq!(status.code, "READY", "available={}", status.available);
         assert!(available().await);
         let listed: Vec<String> = microphones()
             .await
@@ -291,6 +359,10 @@ mod tests {
             "speaker played {}",
             loudness(&played)
         );
+        drop(device);
+
+        // The real default source resolves to a microphone, not the monitor.
+        let device = open(voice.clone(), None).await.expect("default microphone");
         drop(device);
 
         // A speaker's own output is never accepted as a microphone.

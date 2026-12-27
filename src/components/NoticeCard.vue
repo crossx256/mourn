@@ -1,5 +1,5 @@
 <template>
-  <q-card class="notice-card bg-black" square flat>
+  <q-card class="notice-card bg-black" flat>
     <!-- Scanline overlay -->
     <div class="notice-scanlines" />
 

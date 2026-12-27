@@ -110,10 +110,10 @@ onMounted(async () => {
 cap-widget {
   --cap-background: var(--black);
   --cap-border-color: var(--dash-border-hover);
-  --cap-border-radius: 0;
+  --cap-border-radius: var(--m-radius-control);
   --cap-checkbox-background: var(--black);
   --cap-checkbox-border: 1px solid var(--dash-muted);
-  --cap-checkbox-border-radius: 0;
+  --cap-checkbox-border-radius: var(--m-radius-sm);
   --cap-color: var(--white);
   --cap-font: var(--font-mono);
   --cap-spinner-color: var(--primary);

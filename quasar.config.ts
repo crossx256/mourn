@@ -91,6 +91,7 @@ export default defineConfig((ctx) => {
         filter: (env) => Object.fromEntries(Object.entries(env).filter(([key]) => [
           'VITE_API_BASE', 'VITE_WS_BASE', 'VITE_VAULT_WS_BASE', 'VITE_CAP_API_ENDPOINT',
           'VITE_DISCORD_RPC_CLIENT_ID', 'VITE_KLIPY_API_KEY', 'VITE_CLIENT_THEMES',
+          'VITE_MOURN_ANDROID_UPDATE_PUBLIC_KEYS', 'VITE_MOURN_ANDROID_UPDATE_ENDPOINT',
         ].some((name) => key === `import.meta.env.${name}`)).map(([key, value]) =>
           // Decode quoted strings only: parsing numeric lexemes loses ID precision.
           [key, JSON.stringify(value.startsWith('"') ? JSON.parse(value) : value)])),

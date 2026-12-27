@@ -533,7 +533,7 @@ function handleSubmit() {
 }
 .terminal-body::-webkit-scrollbar-thumb {
   background: var(--dash-border);
-  border-radius: 0;
+  border-radius: var(--m-radius-sm);
 }
 
 .terminal-section-header {

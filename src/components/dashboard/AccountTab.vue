@@ -39,7 +39,6 @@
               for="acc-email"
               type="email"
               outlined
-              square
               dense
               autocomplete="email"
             />
@@ -59,7 +58,6 @@
             v-model="accountEmailCode"
             for="acc-code"
             outlined
-            square
             dense
             maxlength="6"
             inputmode="numeric"

@@ -160,6 +160,7 @@ watch(
   width: min(320px, calc(100vw - 32px));
   height: 64px;
   border: 1px solid var(--dash-border-hover);
+  border-radius: var(--m-radius-panel);
   background: rgb(var(--m-bg-rgb));
 }
 .call-overlay:not(.call-overlay--mini) {

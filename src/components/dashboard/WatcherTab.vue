@@ -65,7 +65,6 @@
               type="email"
               dense
               outlined
-              square
               :placeholder="watcherStore.accountEmail || 'email@example.com'"
             />
           </div>
@@ -80,7 +79,6 @@
               for="alert-code"
               dense
               outlined
-              square
               maxlength="6"
               inputmode="numeric"
               autocomplete="one-time-code"

@@ -7,6 +7,16 @@
       <q-spinner color="white" size="3em" />
     </div>
 
+    <!-- A bad optional profile field/asset must degrade to a recoverable page,
+         never a blank or broken render tree. -->
+    <div v-else-if="renderError" class="error-container">
+      <div>
+        <h1 class="error-404">!</h1>
+        <p class="error-message">this profile could not be displayed</p>
+        <a href="" class="error-link" @click.prevent="renderError = false">try again</a>
+      </div>
+    </div>
+
     <!-- ============================================================
          404 — USER NOT FOUND
          ============================================================ -->
@@ -200,7 +210,7 @@ export default {
      SETUP SCRIPT — reactive logic, computed, useMeta
      ================================================================ -->
 <script setup lang="ts">
-import { computed, ref, watch, onMounted, onUnmounted, nextTick } from 'vue';
+import { computed, ref, watch, onMounted, onUnmounted, onErrorCaptured, nextTick } from 'vue';
 import { useMeta } from 'quasar';
 import { useRouter } from 'vue-router';
 import { useTitleGlitch } from 'src/composables/useTitleGlitch';
@@ -242,6 +252,19 @@ const router = useRouter();
 const profile = computed(() => store.profile);
 const profileUser = computed(() => store.profileUser);
 const performanceModeEnabled = computed(() => devicePreferencesStore.performanceMode);
+const renderError = ref(false);
+
+onErrorCaptured((error, _instance, info) => {
+  // A malformed optional profile field or a failed media sub-component must not
+  // blank the whole profile (or leave the WebView on a broken render tree).
+  console.error('[Profile] render error:', {
+    name: (error as { name?: string })?.name || 'Error',
+    message: (error as { message?: string })?.message?.slice(0, 200) || '',
+    info,
+  });
+  renderError.value = true;
+  return false;
+});
 
 const isOwnProfile = computed(
   () => Boolean(authStore.user?.id) && authStore.user?.id === profileUser.value?.id,
@@ -280,7 +303,7 @@ const entranceDismissed = ref(false);
 const entranceEnabled = computed(() => Boolean(profile.value?.showEntranceOverlay));
 const entranceBlocking = computed(() => clientMounted.value && entranceEnabled.value && !entranceDismissed.value);
 onMounted(() => { clientMounted.value = true; });
-watch(() => profileUser.value?.id, () => { entranceDismissed.value = false; });
+watch(() => profileUser.value?.id, () => { entranceDismissed.value = false; renderError.value = false; });
 
 const showCard = computed(() => profile.value?.showProfileCard !== false);
 const showCardBorders = computed(
@@ -522,8 +545,10 @@ const cardClasses = computed(() => {
    ================================================================ */
 const socialLinksMap = computed<Record<string, string>>(() => {
   const links = profile.value?.socialLinks;
-  if (!links || typeof links !== 'object') return {};
-  return links;
+  if (!links || typeof links !== 'object' || Array.isArray(links)) return {};
+  return Object.fromEntries(
+    Object.entries(links).filter((entry): entry is [string, string] => typeof entry[1] === 'string'),
+  );
 });
 
 const hasSocialLinks = computed(() => Object.values(socialLinksMap.value).some((v) => Boolean(v)));
@@ -535,7 +560,9 @@ const hasSocialLinks = computed(() => Object.values(socialLinksMap.value).some((
    ================================================================ */
 const profileLinks = computed<ProfileLink[]>(() => {
   const rows = profile.value?.profileLinks;
-  return Array.isArray(rows) ? (rows as ProfileLink[]) : [];
+  return Array.isArray(rows)
+    ? (rows.filter((row): row is ProfileLink => Boolean(row && typeof row === 'object')) as ProfileLink[])
+    : [];
 });
 
 const linkStyle = computed(() => linkStyleFromProfile(profile.value ?? {}));

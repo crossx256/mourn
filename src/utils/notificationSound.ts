@@ -219,20 +219,12 @@ export function unlockAudio(): void {
  * queued and replayed on the next successful unlock).
  */
 /**
- * True when the mobile shell is in front of the user.
- *
- * While the app is open, arrivals are announced by an in-app banner and must stay
- * SILENT — the system notification (which carries the sound) is what covers the case
- * where the app is not in front of the user. Playing this chime in both places made a
- * sound while the app was open, which is exactly what should not happen.
+ * Foreground sound is owned by the same presentation matrix as the in-app
+ * banner: an unmuted foreground arrival rings once, while background/process-
+ * gone delivery is sounded by the OS notification (no JS runs there anyway).
+ * The debounce below collapses rapid bursts into a single audible chime.
  */
-function isMobileShellVisible(): boolean {
-  if (typeof document === 'undefined' || document.visibilityState !== 'visible') return false;
-  return typeof (window as { Capacitor?: unknown }).Capacitor !== 'undefined';
-}
-
 export async function playNotificationSound(): Promise<void> {
-  if (isMobileShellVisible()) return;
   const now = Date.now();
   if (now - lastPlayedAt < DEBOUNCE_MS) {
     pendingSounds += 1;

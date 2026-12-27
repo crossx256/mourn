@@ -5,7 +5,6 @@
       :model-value="modelValue"
       :for="id"
       outlined
-      square
       dense
       @update:model-value="emit('update:modelValue', String($event ?? ''))"
     >

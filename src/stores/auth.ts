@@ -49,7 +49,20 @@ function getCsrfFromCookie(): string {
   return '';
 }
 
-interface AuthResult { success: boolean; error?: string; verificationRequired?: boolean }
+interface AuthResult {
+  success: boolean;
+  error?: string;
+  verificationRequired?: boolean;
+  /** Mobile only: the registration succeeded but the bearer exchange failed. */
+  sessionEstablished?: boolean;
+}
+
+interface VerifyEmailResult {
+  success: boolean;
+  error?: string;
+  sessionExpired?: boolean;
+  reauthenticationRequired?: boolean;
+}
 
 /**
  * How long a successful login waits for the Vault to enroll/bind this device
@@ -344,6 +357,78 @@ export const useAuthStore = defineStore('auth', {
     },
 
     /**
+     * Submit an email verification code.
+     *
+     * On mobile this explicitly requires the existing bearer session. The
+     * registration-only cookie client (`mobilePreAuthApi`) must never authenticate
+     * this endpoint: its temporary cookie is not a mobile session, and verify-
+     * email-code is protected by requireAuth.
+     */
+    async verifyEmailCode(code: string): Promise<VerifyEmailResult> {
+      const trimmed = String(code || '').trim();
+      if (!trimmed) return { success: false, error: 'verification code is required' };
+
+      try {
+        let response: AxiosResponse<ApiResponseEnvelope<{ email?: string; emailVerified?: boolean; reauthenticationRequired?: boolean }>>;
+        if (isMobileAuthRuntime()) {
+          const session = await getMobileSession();
+          if (!session) {
+            return {
+              success: false,
+              sessionExpired: true,
+              error: 'your session expired. sign in again to verify your email.',
+            };
+          }
+          response = await api.post(
+            '/api/v1/auth/verify-email-code',
+            { code: trimmed },
+            {
+              headers: {
+                'Content-Type': 'application/json',
+                Authorization: `Bearer ${session.token}`,
+                'X-CSRF-Token': session.csrfToken,
+              },
+              withCredentials: false,
+            },
+          );
+        } else {
+          response = await this.postWithFreshCsrf(
+            '/api/v1/auth/verify-email-code',
+            { code: trimmed },
+            { 'Content-Type': 'application/json' },
+          );
+        }
+
+        if (!isJsonContentType(response.headers)) {
+          logBackendRoutingError();
+          return { success: false, error: 'Backend routing error. Please try again.' };
+        }
+
+        if (!response?.data?.success) {
+          return { success: false, error: response?.data?.error || 'verification failed' };
+        }
+
+        const verifiedEmail = response.data.data?.email;
+        if (this.user) {
+          if (verifiedEmail) this.user.email = verifiedEmail;
+          this.user.emailVerified = true;
+        }
+        return {
+          success: true,
+          reauthenticationRequired: Boolean(response.data.data?.reauthenticationRequired),
+        };
+      } catch (error: unknown) {
+        const resp = (error as { response?: { status?: number; data?: { error?: string; code?: string } } })
+          ?.response;
+        return {
+          success: false,
+          sessionExpired: resp?.status === 401,
+          error: resp?.data?.error || 'failed to verify email',
+        };
+      }
+    },
+
+    /**
      * Vault setup that follows a successful mobile login.
      *
      * This used to be a bare `await initializeVaultIfNative(password)` *inside*
@@ -462,15 +547,34 @@ export const useAuthStore = defineStore('auth', {
             // The public registration route uses a temporary cookie only for its
             // existing CSRF contract. Immediately exchange the known credentials
             // for the mobile bearer path; do not treat the cookie as mobile auth.
-            if (response.data.data?.verificationRequired) {
-              return { success: true, verificationRequired: true };
-            }
-            return this.performLogin(
+            // This exchange also happens when email verification is required:
+            // /auth/verify-email-code is authenticated, and mobile login permits
+            // an unverified account. Keeping the registration session only in a
+            // cookie would leave the verification page with no bearer.
+            const verificationRequired = Boolean(response.data.data?.verificationRequired);
+            const loginResult = await this.performLogin(
               { username: credentials.username, password: credentials.password },
               null,
               false,
               operationGeneration,
             );
+            if (!loginResult.success) {
+              // The account already exists and activation/invite is consumed.
+              // Never report this as a failed registration, or the user retries
+              // and hits a duplicate/consumed-token error. They only need to
+              // sign in (their email verification, if any, remains pending).
+              return {
+                success: true,
+                verificationRequired,
+                sessionEstablished: false,
+                error: loginResult.error,
+              };
+            }
+            return {
+              success: true,
+              verificationRequired,
+              sessionEstablished: true,
+            };
           }
 
           await teardownPrivateStores(isCurrent);

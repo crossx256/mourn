@@ -6,9 +6,20 @@
 
   <AuthCard v-else-if="isActivationMode && activationError" title="link not valid">
     <p class="m-note">{{ activationError }}</p>
+    <button
+      v-if="activationRetryable"
+      type="button"
+      class="m-btn m-btn--primary"
+      :disabled="activationLoading"
+      @click="preflightActivation"
+    >
+      {{ activationLoading ? 'checking…' : 'try again' }}
+    </button>
     <template #footer>
-      <router-link to="/register">submit an application</router-link>
-      <router-link to="/login">login</router-link>
+      <router-link to="/register" @click.prevent="leaveActivation('/register')"
+        >submit an application</router-link
+      >
+      <router-link to="/login" @click.prevent="leaveActivation('/login')">login</router-link>
     </template>
   </AuthCard>
 
@@ -28,7 +39,6 @@
           placeholder="lowercase, numbers, - and _"
           dense
           outlined
-          square
           hide-bottom-space
           autocomplete="username"
           :rules="[(val) => !!val || 'required', authRules.username]"
@@ -42,7 +52,6 @@
           for="referralCode"
           dense
           outlined
-          square
           hide-bottom-space
           :rules="[(val) => !!val || 'required', authRules.referralCode]"
         />
@@ -57,7 +66,6 @@
           placeholder="for password recovery"
           dense
           outlined
-          square
           hide-bottom-space
           autocomplete="email"
           :rules="[authRules.email]"
@@ -106,9 +114,12 @@
         {{ loading ? 'creating account…' : 'create account' }}
       </button>
     </q-form>
-    <template #footer
-      ><router-link to="/login">already have an account? login</router-link></template
-    >
+    <template #footer>
+      <router-link v-if="!isActivationMode" to="/register"
+        >need an invitation? apply</router-link
+      >
+      <router-link to="/login">already have an account? login</router-link>
+    </template>
   </AuthCard>
 </template>
 
@@ -125,6 +136,9 @@ import { collectClientFingerprint } from 'src/services/clientFingerprint';
 import type { RegisterCredentials } from 'src/types/auth';
 import type { ApiResponseEnvelope } from 'src/types/api';
 import CapCaptcha from 'src/components/security/CapCaptcha.vue';
+import { isMobileAuthRuntime } from 'src/services/mobileAuth';
+import { clearPendingActivationLink } from 'src/services/mobileActivationLinks';
+import { registerMobileBackHandler } from 'src/composables/useAndroidBack';
 
 interface RegisterFormFields {
   username: string;
@@ -139,6 +153,11 @@ interface ActivationPreflightData {
   expiresAt: string;
 }
 
+const props = defineProps<{
+  activationToken?: string;
+  activationInvalid?: boolean;
+}>();
+
 const $q = useQuasar();
 const route = useRoute();
 const router = useRouter();
@@ -151,14 +170,19 @@ const captchaToken = ref('');
 const captchaWidget = ref<InstanceType<typeof CapCaptcha> | null>(null);
 const activationLoading = ref(false);
 const activationError = ref('');
+const activationRetryable = ref(false);
 const activationExpiresAt = ref('');
 
 const activationToken = computed(() => {
+  if (props.activationInvalid) return '';
+  if (typeof props.activationToken === 'string') return props.activationToken.trim();
   if (route.path !== '/register') return '';
   const token = route.query.token;
   return typeof token === 'string' ? token.trim() : '';
 });
-const isActivationMode = computed(() => Boolean(activationToken.value));
+const isActivationMode = computed(
+  () => Boolean(activationToken.value) || props.activationInvalid === true,
+);
 const activationExpiryLabel = computed(() => {
   if (!activationExpiresAt.value) return '';
   const expiresAt = new Date(activationExpiresAt.value);
@@ -189,7 +213,14 @@ function clearCaptchaToken() {
 async function preflightActivation() {
   activationLoading.value = true;
   activationError.value = '';
+  activationRetryable.value = false;
   activationExpiresAt.value = '';
+
+  if (!activationToken.value) {
+    activationError.value = 'This activation link is invalid.';
+    activationLoading.value = false;
+    return;
+  }
 
   try {
     const response = await api.get<ApiResponseEnvelope<ActivationPreflightData>>(
@@ -210,22 +241,59 @@ async function preflightActivation() {
     activationExpiresAt.value = activation.expiresAt || '';
     activationLoading.value = false;
   } catch (error: unknown) {
-    const backendMessage = (error as { response?: { data?: { error?: string; message?: string } } })
-      ?.response?.data;
-    activationError.value =
-      backendMessage?.error ||
-      backendMessage?.message ||
-      (error instanceof Error ? error.message : '') ||
-      'This activation link is invalid or expired.';
+    const response = (
+      error as {
+        response?: { status?: number; data?: { error?: string; message?: string } };
+        message?: string;
+      }
+    )?.response;
+
+    if (!response) {
+      activationError.value =
+        'could not check your activation link. check your connection and try again.';
+      activationRetryable.value = true;
+    } else {
+      const backendMessage = response.data?.error || response.data?.message;
+      activationError.value =
+        backendMessage ||
+        (response.status === 410
+          ? 'This activation link has expired or was already used.'
+          : 'This activation link is invalid or expired.');
+      activationRetryable.value = (response.status || 0) >= 500;
+    }
     activationLoading.value = false;
   }
 }
 
+let disposeBackHandler: (() => void) | null = null;
+
+async function leaveActivation(destination: string) {
+  clearPendingActivationLink();
+  try {
+    await router.replace({ path: destination });
+  } catch {
+    // Navigation failure leaves the current page; the link remains cleared.
+  }
+}
+
 onMounted(() => {
-  if (isActivationMode.value) void preflightActivation();
+  if (props.activationInvalid) {
+    activationError.value = 'This activation link is invalid.';
+    activationLoading.value = false;
+  } else if (isActivationMode.value) {
+    void preflightActivation();
+  }
+  if (isMobileAuthRuntime() && isActivationMode.value) {
+    disposeBackHandler = registerMobileBackHandler(() => {
+      void leaveActivation('/login');
+      return true;
+    });
+  }
 });
 
 onBeforeUnmount(() => {
+  disposeBackHandler?.();
+  disposeBackHandler = null;
   clearCaptchaToken();
 });
 
@@ -261,14 +329,29 @@ async function onSubmit() {
     const result = await authStore.register(credentials, fingerprint, submittedCaptchaToken);
 
     if (result.success) {
-      $q.notify({ type: 'positive', message: 'account created successfully' });
-      if (result.verificationRequired) {
-        void router.push('/verify-email');
+      clearPendingActivationLink();
+      if (result.sessionEstablished === false) {
+        $q.notify({
+          type: 'warning',
+          message: 'account created, but automatic sign-in failed. sign in to continue.',
+        });
+        await router.replace({ path: '/login', query: { username: form.username } });
+      } else if (result.verificationRequired) {
+        $q.notify({ type: 'positive', message: 'account created successfully' });
+        await router.replace('/verify-email');
       } else {
+        $q.notify({ type: 'positive', message: 'account created successfully' });
         // Backend creates session on register, redirect to home
-        void router.push('/');
+        await router.replace('/');
       }
     } else {
+      if (
+        isActivationMode.value &&
+        /expired|already used|no longer available/i.test(result.error || '')
+      ) {
+        activationError.value = result.error || 'This activation link is expired or already used.';
+        activationRetryable.value = false;
+      }
       $q.notify({ type: 'negative', message: result.error || 'registration failed' });
       captchaWidget.value?.reset();
     }

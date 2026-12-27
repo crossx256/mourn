@@ -15,13 +15,18 @@ import com.getcapacitor.BridgeWebChromeClient;
 import bio.mourn.mobile.calls.CallActionReceiver;
 import bio.mourn.mobile.calls.CallPolicy;
 import bio.mourn.mobile.calls.CallsPlugin;
+import bio.mourn.mobile.updates.AndroidUpdatesPlugin;
 import java.util.Arrays;
 
 public class MainActivity extends BridgeActivity {
     private final Handler callWindowHandler = new Handler(Looper.getMainLooper());
     @Override public void onCreate(Bundle savedInstanceState) {
+        PushChannels.ensure(getApplicationContext());
         registerPlugin(BatteryOptimizationPlugin.class);
         registerPlugin(CallsPlugin.class);
+        registerPlugin(ActivationLinkPlugin.class);
+        registerPlugin(AndroidUpdatesPlugin.class);
+        ActivationLinkPlugin.captureIntent(getIntent());
         super.onCreate(savedInstanceState);
         bridge.getWebView().getSettings().setMediaPlaybackRequiresUserGesture(false);
         // Preserve Capacitor's dialogs/file chooser instead of replacing it with a bare client.
@@ -39,6 +44,8 @@ public class MainActivity extends BridgeActivity {
     }
     @Override protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
+        setIntent(intent);
+        ActivationLinkPlugin.captureIntent(intent);
         handleCallIntent(intent);
     }
     private void handleCallIntent(Intent intent) {

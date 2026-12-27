@@ -475,6 +475,7 @@ function onRowClick(): void {
   cursor: pointer;
   border-left: 2px solid transparent;
   border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+  border-radius: var(--m-radius-sm);
   transition: all 0.12s;
 }
 
@@ -562,7 +563,7 @@ function onRowClick(): void {
   min-width: 18px;
   height: 18px;
   padding: 0 5px;
-  border-radius: 0;
+  border-radius: var(--m-radius-sm);
   font-size: var(--fs-xs);
   line-height: 18px;
   font-weight: 700;

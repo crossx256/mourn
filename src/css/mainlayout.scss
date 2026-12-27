@@ -650,7 +650,7 @@ body .master-navigator-drawer {
   width: min(360px, calc(100vw - 24px)) !important;
   min-width: 0 !important;
   max-width: calc(100vw - 24px) !important;
-  border-radius: 0 !important;
+  border-radius: var(--m-radius-panel) !important;
 }
 
 .notif-menu-shell {
@@ -757,9 +757,9 @@ body .master-navigator-drawer {
   text-align: center;
 }
 
-// Resetting Quasar defaults that might interfere
+// Shared Quasar menu surface; radius follows the appearance role.
 .q-menu {
-  border-radius: 0 !important; // Brutalist square corners
+  border-radius: var(--m-radius-panel) !important;
 }
 
 /* Responsive footer */

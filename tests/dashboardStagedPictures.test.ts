@@ -135,4 +135,17 @@ describe('pictures chosen in the dashboard', () => {
     expect(store.stagePicture(png(), 'backgroundGif')).toBe(false);
     expect(store.hasUnsavedChanges).toBe(false);
   });
+
+  it('gives uploads enough time for server-side media processing and CDN retries', async () => {
+    const store = useDashboardStore();
+    store.stagePicture(png(), 'profilePicture');
+    mocks.post.mockRejectedValueOnce({ code: 'ECONNABORTED' });
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+
+    expect(await store.saveProfile()).toBe(false);
+    const uploadCall = calls(UPLOAD)[0]!;
+    expect(uploadCall[2]).toMatchObject({ timeout: 150_000 });
+    expect(store.error).toBe('Upload timed out. Please try again.');
+    expect(store.isPictureStaged('profilePicture')).toBe(true);
+  });
 });

@@ -87,6 +87,150 @@ export function arrivalKeyFor(data: unknown): string {
   return event;
 }
 
+/** Foreground events that have an in-app presentation (never control frames). */
+export const PRESENTABLE_PUSH_EVENTS = new Set([
+  'INCOMING_MESSAGE',
+  'GROUP_MESSAGE_RECEIVED',
+  'WATCHER_ALERT',
+  'SUSPICIOUS_ACTIVITY',
+  'LOGIN_SUCCESS',
+  'ACCOUNT_LOGIN',
+  'GROUP_JOIN_REQUEST',
+  'GROUP_JOIN_ACCEPTED',
+  'DOMAIN_DECISION',
+  'LINK_REQUEST',
+  'NOTIFICATION',
+  'GROUP_INVITE',
+  'INVITE_RECEIVED',
+]);
+
+export const CONVERSATION_PUSH_EVENTS = new Set([
+  'INCOMING_MESSAGE',
+  'GROUP_MESSAGE_RECEIVED',
+]);
+
+export function pushEventFor(data: unknown): string {
+  return readScalar(data, 'event') ?? '';
+}
+
+/** Calls and any future call-lifecycle control frames belong to the native call path. */
+export function isCallPushEvent(data: unknown): boolean {
+  const event = pushEventFor(data);
+  return event === 'INCOMING_CALL' || event.startsWith('CALL_');
+}
+
+export function isConversationPushEvent(event: string): boolean {
+  return CONVERSATION_PUSH_EVENTS.has(event);
+}
+
+function conversationIdFromKey(data: unknown, prefix: 'link' | 'group'): string | null {
+  const key = readScalar(data, 'conversationKey');
+  if (!key || !key.startsWith(`${prefix}:`)) return null;
+  const id = key.slice(prefix.length + 1);
+  return id.length > 0 ? id : null;
+}
+
+/**
+ * The single in-app conversation currently open on this device. A push for the
+ * open thread is reconcile-only; it must not show a banner or chime.
+ */
+export function isActiveConversationPush(
+  data: unknown,
+  context: { activeLinkId?: string | null; activeGroupId?: string | null },
+): boolean {
+  const event = pushEventFor(data);
+  if (event === 'INCOMING_MESSAGE') {
+    const linkId = readScalar(data, 'linkId') ?? conversationIdFromKey(data, 'link');
+    return Boolean(linkId && context.activeLinkId && linkId === context.activeLinkId);
+  }
+  if (event === 'GROUP_MESSAGE_RECEIVED') {
+    const groupId = readScalar(data, 'groupId') ?? conversationIdFromKey(data, 'group');
+    return Boolean(groupId && context.activeGroupId && groupId === context.activeGroupId);
+  }
+  return false;
+}
+
+/**
+ * Where a push tap must land. Security/account events get explicit dashboard
+ * destinations instead of falling through to the messages list.
+ */
+export type PushDestination =
+  | { kind: 'link'; id: string }
+  | { kind: 'group'; id: string }
+  | { kind: 'messages' }
+  | { kind: 'dashboard'; tab: 'watcher' | 'security' | 'account' | 'app' };
+
+export function pushDestinationFor(data: unknown): PushDestination {
+  const event = pushEventFor(data);
+  if (event === 'WATCHER_ALERT') return { kind: 'dashboard', tab: 'watcher' };
+  if (event === 'SUSPICIOUS_ACTIVITY' || event === 'LOGIN_SUCCESS' || event === 'ACCOUNT_LOGIN') {
+    return { kind: 'dashboard', tab: 'security' };
+  }
+  if (event === 'INCOMING_MESSAGE') {
+    const linkId = readScalar(data, 'linkId') ?? conversationIdFromKey(data, 'link');
+    return linkId ? { kind: 'link', id: linkId } : { kind: 'messages' };
+  }
+  if (event === 'GROUP_MESSAGE_RECEIVED' || event === 'GROUP_JOIN_ACCEPTED') {
+    const groupId = readScalar(data, 'groupId') ?? conversationIdFromKey(data, 'group');
+    return groupId ? { kind: 'group', id: groupId } : { kind: 'messages' };
+  }
+  // Link requests, invitations, join requests, domain decisions and generic
+  // notifications all live under the messaging/notifications surface.
+  return { kind: 'messages' };
+}
+
+export interface ForegroundPresentationContext {
+  /** True only when the app WebView is visible (not backgrounded/killed). */
+  visible: boolean;
+  /** The pushed conversation is already open on screen. */
+  activeConversation: boolean;
+  /** Per-conversation mute suppresses banner and sound. */
+  muted: boolean;
+  /** Settings -> app -> message banners while the app is open. */
+  bannerEnabled: boolean;
+}
+
+export type ForegroundPresentationMode = 'none' | 'reconcile' | 'banner' | 'delegate';
+
+export interface ForegroundPresentation {
+  mode: ForegroundPresentationMode;
+  banner: boolean;
+  sound: boolean;
+}
+
+/**
+ * One presentation owner per foreground arrival:
+ *   - active conversation: reconcile only (no banner, no sound)
+ *   - muted conversation: reconcile only
+ *   - hidden/background: none here; the provider notification owns the tray
+ *   - direct messages: delegate to Vault's decrypted in-app arrival (banner+sound)
+ *   - group messages: generic banner here; GroupStore owns the sound
+ *   - other events: one generic banner plus one chime
+ * Calls/control frames are never presented by JS.
+ */
+export function foregroundPresentationFor(
+  data: unknown,
+  context: ForegroundPresentationContext,
+): ForegroundPresentation {
+  const none: ForegroundPresentation = { mode: 'none', banner: false, sound: false };
+  if (!context.visible) return none;
+  if (isCallPushEvent(data)) return none;
+
+  const event = pushEventFor(data);
+  if (!PRESENTABLE_PUSH_EVENTS.has(event)) return none;
+
+  if (context.activeConversation || context.muted) {
+    return { mode: 'reconcile', banner: false, sound: false };
+  }
+  if (event === 'INCOMING_MESSAGE') {
+    return { mode: 'delegate', banner: false, sound: false };
+  }
+  if (event === 'GROUP_MESSAGE_RECEIVED') {
+    return { mode: 'banner', banner: context.bannerEnabled, sound: false };
+  }
+  return { mode: 'banner', banner: context.bannerEnabled, sound: true };
+}
+
 export interface TtlDedupe {
   /** True when `key` was already seen inside the TTL window; records it otherwise. */
   seen(key: string): boolean;

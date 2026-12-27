@@ -9,7 +9,6 @@
             for="link-title"
             dense
             outlined
-            square
             :maxlength="LINK_TITLE_MAX"
             counter
             @update:model-value="touch"
@@ -23,7 +22,6 @@
               for="link-sub"
               dense
               outlined
-              square
               :maxlength="LINK_SUBTITLE_MAX"
               counter
               @update:model-value="touch"
@@ -36,7 +34,6 @@
               for="link-url"
               dense
               outlined
-              square
               placeholder="https://"
               :error="!!urlError"
               :error-message="urlError"
@@ -58,7 +55,6 @@
                 aria-label="search platforms"
                 dense
                 outlined
-                square
                 clearable
               >
                 <template #prepend><q-icon name="mdi-magnify" size="18px" /></template>
@@ -132,7 +128,6 @@
                 accept="image/png,image/jpeg,image/webp,image/gif"
                 dense
                 outlined
-                square
                 :loading="uploading"
                 @update:model-value="onUpload"
               />
@@ -153,7 +148,6 @@
                 accept="image/png,image/jpeg,image/webp,image/gif"
                 dense
                 outlined
-                square
                 :loading="thumbUploading"
                 @update:model-value="onThumbUpload"
               >
@@ -180,7 +174,6 @@
                 for="link-style"
                 :options="styleOptions"
                 outlined
-                square
                 dense
                 emit-value
                 map-options
@@ -193,7 +186,6 @@
                 v-model="draft.accent"
                 for="link-accent"
                 outlined
-                square
                 dense
                 @update:model-value="touch"
               >

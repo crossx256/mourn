@@ -1,6 +1,6 @@
 <template>
   <!-- The one popup frame: title bar, scrolling body, button row. Goes directly inside <q-dialog>. -->
-  <q-card class="m-dialog" :class="`m-dialog--${size}`" square flat>
+  <q-card class="m-dialog" :class="`m-dialog--${size}`" flat>
     <header class="m-dialog__head">
       <h2 :id="titleId" class="m-dialog__title">{{ title }}</h2>
       <slot name="head" />

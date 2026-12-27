@@ -1,6 +1,5 @@
 <template>
   <q-menu
-    square
     :offset="[0, 8]"
     anchor="bottom right"
     self="top right"

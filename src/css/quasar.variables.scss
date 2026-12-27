@@ -31,12 +31,14 @@ $positive: #21ba45;
 $negative: $danger;
 $info: #31ccec;
 
-// One face and square corners for every Quasar component (see system.scss).
+// One face and role-based corner radii for Quasar components (see system.scss).
+// Compile-time numbers keep Quasar's Sass arithmetic valid; Legacy overrides the
+// semantic CSS variables and the component rules below to 0 at runtime.
 $typography-font-family: var(--font-mono);
-$generic-border-radius: 0;
-$button-border-radius: 0;
-$button-rounded-border-radius: 0;
-$button-push-border-radius: 0;
+$generic-border-radius: 8px;
+$button-border-radius: 8px;
+$button-rounded-border-radius: 8px;
+$button-push-border-radius: 8px;
 $button-font-size: 13px;
 
 // Expose CSS custom properties so plain CSS files can use them
@@ -64,7 +66,7 @@ $button-font-size: 13px;
   --hellamuted: rgb(var(--m-textDim-rgb));
   --accent-strong: #cc0000;
   --shadow: 0 18px 35px rgba(0, 0, 0, 0.45);
-  --radius: 0;
+  --radius: var(--m-radius-control);
 
   /* Dashboard theme — must match UnoCSS theme colors */
   --dash-bg: #000000;

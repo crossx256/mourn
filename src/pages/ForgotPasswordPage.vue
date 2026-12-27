@@ -9,7 +9,6 @@
           type="email"
           dense
           outlined
-          square
           hide-bottom-space
           autocomplete="email"
           autofocus

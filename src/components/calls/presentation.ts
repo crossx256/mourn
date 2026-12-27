@@ -125,7 +125,18 @@ const callErrors: Record<string, string> = {
   MEDIA_FAILED: 'Could not access the microphone.',
   OPUS_UNAVAILABLE: 'Audio codec is unavailable on this device.',
   AUDIO_PLAYBACK_BLOCKED: 'Click the call window to enable audio playback.',
+  SOUND_SERVER_UNAVAILABLE: 'The audio server (PulseAudio or PipeWire) is unavailable.',
+  NO_OUTPUT: 'No speaker output was found.',
 };
+const supportNotes: Record<string, string> = {
+  SOUND_SERVER_UNAVAILABLE: 'voice calls need PulseAudio or PipeWire, and no sound server is reachable.',
+  NO_MICROPHONE: 'voice calls need a microphone, and none was found.',
+  NO_OUTPUT: 'voice calls need a speaker or output device, and none was found.',
+  NATIVE_IPC_UNAVAILABLE: 'voice calls are unavailable: the desktop audio bridge did not respond.',
+};
+export function supportMessage(code?: string | null): string {
+  return (code && supportNotes[code]) || "voice calls don't work on this device yet.";
+}
 export function callErrorMessage(error: unknown): string {
   if (typeof error === 'string' && callErrors[error]) return callErrors[error];
   const code = (error as { response?: { data?: { code?: unknown } } } | null)?.response?.data?.code;

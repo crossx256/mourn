@@ -1,7 +1,7 @@
 <template>
   <section aria-label="Call settings">
     <p v-if="!calls.supported" class="m-note" role="status">
-      voice calls don't work on this device yet.
+      {{ supportMessage(calls.supportCode) }}
     </p>
     <div class="m-setting">
       <div class="m-setting__text">
@@ -69,6 +69,7 @@
 import { ref } from 'vue';
 import { useQuasar } from 'quasar';
 import { useCallsStore } from 'src/stores/calls';
+import { supportMessage } from 'src/components/calls/presentation';
 const calls = useCallsStore();
 const q = useQuasar();
 const clearing = ref(false);
@@ -96,5 +97,8 @@ const ringtoneOptions = [
 .call-settings__select {
   width: 200px;
   max-width: 55%;
+}
+.call-settings__select :deep(.q-field__control) {
+  border-radius: var(--m-radius-control);
 }
 </style>

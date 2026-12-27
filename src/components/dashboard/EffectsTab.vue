@@ -18,7 +18,6 @@
             placeholder="click to enter..."
             dark
             outlined
-            square
             class="dashboard-no-label-field"
           />
 
@@ -39,7 +38,6 @@
                     placeholder="Sour Gummy"
                     dark
                     outlined
-                    square
                     dense
                     class="dashboard-no-label-field"
                   />
@@ -167,7 +165,6 @@
             v-model="customCursor"
             dark
             outlined
-            square
             dense
             class="flex-1 dashboard-no-label-field"
             :error="!!cursorValidationError"
@@ -275,7 +272,6 @@
               aria-label="audio file: mp3, ogg or wav"
               dark
               outlined
-              square
               class="flex-1 dashboard-no-label-field"
               placeholder="mp3, ogg or wav url"
             >
@@ -345,7 +341,6 @@
               dark
               outlined
               dense
-              square
               class="dashboard-no-label-field"
             />
           </div>
@@ -359,7 +354,6 @@
               maxlength="160"
               dark
               outlined
-              square
             />
           </div>
         </div>

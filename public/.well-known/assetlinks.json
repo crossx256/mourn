@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "bio.mourn.mobile",
+      "sha256_cert_fingerprints": [
+        "FF:92:7D:58:32:60:BE:20:9D:4E:73:C4:CA:27:17:00:4E:66:2F:E3:9F:6E:6C:B2:1B:B3:17:9C:EF:0B:BF:79"
+      ]
+    }
+  }
+]

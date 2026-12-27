@@ -978,7 +978,10 @@
               </div>
 
               <!-- Empty chat -->
-              <div v-else-if="chatTimeline.length === 0 && !unreadableCount" class="vault-messages-empty">
+              <div
+                v-else-if="chatTimeline.length === 0 && !unreadableCount"
+                class="vault-messages-empty"
+              >
                 <div class="vault-lock-icon">
                   <q-icon
                     :name="vaultEnrollmentNeeded ? 'mdi-shield-lock-outline' : 'mdi-lock-outline'"
@@ -1543,8 +1546,9 @@
                   </div>
                 </template>
                 <p v-if="unreadableCount" class="vault-unreadable">
-                  {{ unreadableCount }} {{ unreadableCount === 1 ? 'message' : 'messages' }} couldn't
-                  be decrypted. the sender was told.
+                  {{ unreadableCount }}
+                  {{ unreadableCount === 1 ? 'message' : 'messages' }} couldn't be decrypted. the
+                  sender was told.
                 </p>
               </div>
 
@@ -2257,7 +2261,6 @@
               v-model.number="settingsForm.retainHours"
               dense
               outlined
-              square
               type="number"
               min="1"
               max="720"
@@ -2553,7 +2556,6 @@
             :model-value="groupDiscoverQuery"
             dense
             outlined
-            square
             placeholder="search public suites"
             aria-label="search public suites"
             @update:model-value="onGroupDiscoverSearch"
@@ -2606,7 +2608,6 @@
             v-model="newChatQuery"
             dense
             outlined
-            square
             autofocus
             placeholder="search users"
             aria-label="search users"
@@ -2692,7 +2693,6 @@
               :model-value="createSearchQuery"
               dense
               outlined
-              square
               placeholder="search users"
               aria-label="search users"
               @update:model-value="onCreateSearch"
@@ -2729,7 +2729,7 @@
           <div v-show="createStage === 'configure'" class="m-stack">
             <div class="m-field">
               <label class="m-label" for="suite-name">name</label>
-              <q-input v-model="newGroupName" for="suite-name" dense outlined square />
+              <q-input v-model="newGroupName" for="suite-name" dense outlined />
             </div>
             <div class="m-field">
               <label class="m-label" for="suite-avatar">avatar url (optional)</label>
@@ -2738,7 +2738,6 @@
                 for="suite-avatar"
                 dense
                 outlined
-                square
                 placeholder="https://"
               />
             </div>
@@ -3012,7 +3011,6 @@
             :model-value="groupInviteQuery"
             dense
             outlined
-            square
             autofocus
             placeholder="search users"
             aria-label="search users"
@@ -8293,7 +8291,7 @@ $vault-warning: #ffaa00;
   letter-spacing: var(--ls-label);
   color: $vault-accent !important;
   border: 1px solid $vault-accent-lo !important;
-  border-radius: 0; /* Mourn: square */
+  border-radius: var(--m-radius-control);
 }
 
 .vault-suite-item {
@@ -8386,7 +8384,7 @@ $vault-warning: #ffaa00;
   height: 30px;
   padding: 0;
   border: 0;
-  border-radius: 0;
+  border-radius: var(--m-radius-control);
   background: none;
   color: $vault-muted;
   cursor: pointer;
@@ -8404,7 +8402,7 @@ $vault-warning: #ffaa00;
   padding: 2px 7px;
   margin-left: 2px;
   border: 1px solid $vault-accent-strong;
-  border-radius: 0;
+  border-radius: var(--m-radius-sm);
   font-family: var(--font-mono);
   font-size: var(--fs-xs);
   font-weight: 600;
@@ -8428,7 +8426,7 @@ $vault-warning: #ffaa00;
   min-width: 168px;
   padding: 4px;
   border: 1px solid $vault-border;
-  border-radius: 0;
+  border-radius: var(--m-radius-panel);
   box-shadow: 0 8px 28px rgba(0, 0, 0, 0.65);
 }
 .vault-nav-menu-item {
@@ -8438,7 +8436,7 @@ $vault-warning: #ffaa00;
   width: 100%;
   padding: 10px 12px;
   border: 0;
-  border-radius: 0;
+  border-radius: var(--m-radius-control);
   background: none;
   color: #d8d8d8;
   font-family: var(--font-mono);
@@ -8467,7 +8465,7 @@ $vault-warning: #ffaa00;
   height: 28px;
   padding: 0;
   border: 1px solid $vault-border-hi;
-  border-radius: 0;
+  border-radius: var(--m-radius-control);
   background: none;
   color: $vault-muted;
   cursor: pointer;
@@ -8483,7 +8481,7 @@ $vault-warning: #ffaa00;
   min-width: 168px;
   padding: 4px;
   border: 1px solid $vault-border;
-  border-radius: 0;
+  border-radius: var(--m-radius-panel);
   box-shadow: 0 8px 28px rgba(0, 0, 0, 0.65);
 }
 
@@ -8503,7 +8501,7 @@ $vault-warning: #ffaa00;
   color: $vault-muted;
   background: transparent;
   border: 1px solid transparent;
-  border-radius: 0;
+  border-radius: var(--m-radius-control);
   cursor: pointer;
   transition: all 0.15s;
   position: relative;
@@ -8532,7 +8530,7 @@ $vault-warning: #ffaa00;
   justify-content: center;
   background: $vault-accent;
   color: #fff;
-  border-radius: 0;
+  border-radius: var(--m-radius-sm);
 }
 
 .vault-left-divider {
@@ -9258,7 +9256,7 @@ $vault-warning: #ffaa00;
   display: flex;
   gap: 10px;
   padding: 4px 8px;
-  border-radius: 0;
+  border-radius: var(--m-radius-control);
   transition: background 0.12s;
   margin: 1px 0;
 
@@ -9498,7 +9496,7 @@ $vault-warning: #ffaa00;
     font-size: var(--fs-lg);
     background: rgba(255, 255, 255, 0.03) !important;
     border: 1px solid $vault-border !important;
-    border-radius: 0 !important;
+    border-radius: var(--m-radius-control) !important;
     min-height: var(--vault-composer-height) !important;
     padding: 0 12px !important;
     transition: border-color 0.15s;
@@ -9750,7 +9748,7 @@ $vault-warning: #ffaa00;
   .vault-input-field :deep(.q-field__control) {
     border: 0 !important;
     background: rgba(255, 255, 255, 0.05) !important;
-    border-radius: 0 !important;
+    border-radius: var(--m-radius-control) !important;
     min-height: var(--vault-composer-height) !important;
     padding: 0 14px !important;
   }
@@ -9796,7 +9794,7 @@ $vault-warning: #ffaa00;
     min-width: 152px;
     padding: 4px;
     border: 1px solid rgba(255, 255, 255, 0.08);
-    border-radius: 0;
+    border-radius: var(--m-radius-panel);
     /* Elevation: a tall soft shadow for lift + a tight contact shadow so the
        sheet separates from the composer it sits on. */
     box-shadow:
@@ -9825,7 +9823,7 @@ $vault-warning: #ffaa00;
     padding: 10px 12px;
     background: none;
     border: 0;
-    border-radius: 0;
+    border-radius: var(--m-radius-control);
     color: #d8d8d8;
     font-family: var(--font-mono);
     font-size: var(--fs-sm);
@@ -10308,7 +10306,7 @@ $vault-warning: #ffaa00;
     font-weight: 600;
     padding: 0 2px;
     cursor: pointer;
-    border-radius: 0;
+    border-radius: var(--m-radius-sm);
     transition: background 0.12s;
 
     &:hover {
@@ -10351,7 +10349,7 @@ $vault-warning: #ffaa00;
   transition:
     border-color 0.12s,
     filter 0.15s;
-  border-radius: 0;
+  border-radius: var(--m-radius-panel);
 
   &:hover {
     border-color: $vault-border-hi;
@@ -10370,12 +10368,13 @@ $vault-warning: #ffaa00;
   max-width: 360px;
   max-height: 240px;
   border: 1px solid $vault-border;
+  border-radius: var(--m-radius-panel);
   background: #000;
   outline: none;
 }
 
 .vault-msg-gif {
-  border-radius: 0;
+  border-radius: var(--m-radius-panel);
 }
 
 .vault-gif-loader-wrapper {
@@ -10392,13 +10391,14 @@ $vault-warning: #ffaa00;
   align-items: center;
   justify-content: center;
   background: rgba(0, 0, 0, 0.6);
-  border-radius: 0;
+  border-radius: var(--m-radius-panel);
 }
 
 .vault-video-wrapper {
   position: relative;
   max-width: 400px;
   border: 1px solid $vault-border;
+  border-radius: var(--m-radius-panel);
   background: #000;
   overflow: hidden;
 
@@ -10432,6 +10432,7 @@ $vault-warning: #ffaa00;
   height: 28px;
   background: none;
   border: none;
+  border-radius: var(--m-radius-control);
   color: rgba(255, 255, 255, 0.7);
   cursor: pointer;
   flex-shrink: 0;
@@ -10446,6 +10447,7 @@ $vault-warning: #ffaa00;
   flex: 1;
   height: 4px;
   background: rgba(255, 255, 255, 0.15);
+  border-radius: var(--m-radius-sm);
   cursor: pointer;
   position: relative;
 }
@@ -10453,6 +10455,7 @@ $vault-warning: #ffaa00;
 .vault-vc-progress-bar {
   height: 100%;
   background: $vault-accent;
+  border-radius: var(--m-radius-sm);
   transition: width 0.1s linear;
 }
 
@@ -10483,7 +10486,7 @@ $vault-warning: #ffaa00;
   padding: 2px 6px;
   background: rgba(255, 255, 255, 0.04);
   border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 0;
+  border-radius: var(--m-radius-sm);
   cursor: pointer;
   transition: all 0.12s;
 
@@ -10536,7 +10539,7 @@ $vault-warning: #ffaa00;
   padding: 2px 4px;
   background: #0c0c0c;
   border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 0;
+  border-radius: var(--m-radius-panel);
   z-index: 5;
 }
 
@@ -10550,7 +10553,7 @@ $vault-warning: #ffaa00;
   background: none;
   border: none;
   cursor: pointer;
-  border-radius: 0;
+  border-radius: var(--m-radius-control);
   transition: background 0.1s;
 
   &:hover {
@@ -10576,7 +10579,7 @@ $vault-warning: #ffaa00;
   padding: 2px 4px;
   background: rgba(220, 20, 60, 0.2);
   border: 1px solid rgba(220, 20, 60, 0.4);
-  border-radius: 0;
+  border-radius: var(--m-radius-panel);
   z-index: 5;
 }
 
@@ -10589,7 +10592,7 @@ $vault-warning: #ffaa00;
   background: none;
   border: none;
   cursor: pointer;
-  border-radius: 0;
+  border-radius: var(--m-radius-control);
   transition: background 0.1s;
   color: rgb(var(--m-danger-rgb));
 
@@ -10628,7 +10631,7 @@ $vault-warning: #ffaa00;
   background: none;
   border: none;
   cursor: pointer;
-  border-radius: 0;
+  border-radius: var(--m-radius-control);
   transition: background 0.1s;
 
   &:hover {
@@ -10673,7 +10676,7 @@ $vault-warning: #ffaa00;
   background: none;
   border: none;
   cursor: pointer;
-  border-radius: 0;
+  border-radius: var(--m-radius-control);
   transition: background 0.1s;
 
   &:hover {
@@ -10700,7 +10703,7 @@ $vault-warning: #ffaa00;
   width: 16px;
   height: 16px;
   flex-shrink: 0;
-  border-radius: 0;
+  border-radius: var(--m-radius-sm);
 }
 
 .vault-embed-info {
@@ -10941,7 +10944,7 @@ $vault-warning: #ffaa00;
     font-size: var(--fs-sm);
     background: rgba(255, 255, 255, 0.03) !important;
     border: 1px solid $vault-border !important;
-    border-radius: 0 !important;
+    border-radius: var(--m-radius-control) !important;
     min-height: 32px !important;
     padding: 0 8px !important;
   }
@@ -10999,7 +11002,7 @@ $vault-warning: #ffaa00;
   transition:
     border-color 0.12s,
     transform 0.12s;
-  border-radius: 0;
+  border-radius: var(--m-radius-control);
 
   &:hover {
     border-color: $vault-accent;
@@ -11084,7 +11087,7 @@ $vault-warning: #ffaa00;
   line-height: 1;
   background: none;
   border: 1px solid transparent;
-  border-radius: 0; /* Mourn: square corners */
+  border-radius: var(--m-radius-control);
   cursor: pointer;
 
   &:hover {
@@ -11118,7 +11121,7 @@ $vault-warning: #ffaa00;
   );
   background-size: 200% 100%;
   animation: skeleton-loading 1.5s infinite;
-  border-radius: 0;
+  border-radius: var(--m-radius-control);
 }
 
 @keyframes skeleton-loading {
@@ -11154,7 +11157,7 @@ $vault-warning: #ffaa00;
   letter-spacing: var(--ls-label);
   color: $vault-accent !important;
   border: 1px solid $vault-accent-lo !important;
-  border-radius: 0;
+  border-radius: var(--m-radius-control);
 }
 
 /* ─── CREATE SUITE POPUP ─── */
@@ -11174,7 +11177,7 @@ $vault-warning: #ffaa00;
   padding: 4px 4px 4px 4px;
   background: $vault-card;
   border: 1px solid $vault-accent-lo;
-  border-radius: 0;
+  border-radius: var(--m-radius-sm);
 }
 
 /* Short phones (and any phone with the IME open) can't give the candidate list
@@ -11276,7 +11279,7 @@ $vault-warning: #ffaa00;
   margin-bottom: 6px;
   max-width: 320px;
   border: 1px solid $vault-border;
-  border-radius: 0;
+  border-radius: var(--m-radius-panel);
   overflow: hidden;
   background: #000;
   line-height: 0;
@@ -11286,7 +11289,7 @@ $vault-warning: #ffaa00;
     display: block;
     max-width: 100%;
     border: 0;
-    border-radius: 0;
+    border-radius: var(--m-radius-panel);
   }
 
   img {
@@ -11341,7 +11344,7 @@ $vault-warning: #ffaa00;
   color: $vault-text;
   background: rgba(0, 0, 0, 0.6);
   border: 1px solid rgba(255, 255, 255, 0.15);
-  border-radius: 0;
+  border-radius: var(--m-radius-control);
   cursor: pointer;
   opacity: 0;
   transition:
@@ -11371,7 +11374,7 @@ $vault-warning: #ffaa00;
   max-width: 320px;
   padding: 6px 10px;
   border: 1px solid $vault-border;
-  border-radius: 0;
+  border-radius: var(--m-radius-panel);
   background: rgba(255, 255, 255, 0.03);
 }
 
@@ -11414,7 +11417,7 @@ $vault-warning: #ffaa00;
   max-width: 320px;
   padding: 8px 10px;
   border: 1px solid $vault-border;
-  border-radius: 0;
+  border-radius: var(--m-radius-panel);
   background: rgba(255, 255, 255, 0.03);
 
   /* The <audio> element is the playback engine only — the visible controls are
@@ -11461,7 +11464,7 @@ $vault-warning: #ffaa00;
 .vault-audio-track {
   position: relative;
   height: 4px;
-  border-radius: 0;
+  border-radius: var(--m-radius-sm);
   background: rgba(255, 255, 255, 0.14);
   cursor: pointer;
 
@@ -11476,7 +11479,7 @@ $vault-warning: #ffaa00;
 .vault-audio-fill {
   position: absolute;
   inset: 0 auto 0 0;
-  border-radius: 0;
+  border-radius: var(--m-radius-sm);
   background: $vault-accent;
   transition: width 0.08s linear;
 }
@@ -11572,7 +11575,7 @@ $vault-warning: #ffaa00;
   font-size: var(--fs-md);
   background: rgba(0, 0, 0, 0.4);
   padding: 6px 10px;
-  border-radius: 6px;
+  border-radius: var(--m-radius-control);
   max-width: 70vw;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -11662,7 +11665,7 @@ $vault-warning: #ffaa00;
     font-size: var(--fs-sm);
     background: rgba(255, 255, 255, 0.06);
     padding: 1px 5px;
-    border-radius: 0;
+    border-radius: var(--m-radius-sm);
     color: #e8a0bf;
   }
 
@@ -11671,14 +11674,14 @@ $vault-warning: #ffaa00;
     padding: 8px 10px;
     background: rgba(0, 0, 0, 0.5);
     border: 1px solid $vault-border;
-    border-radius: 0;
+    border-radius: var(--m-radius-panel);
     overflow-x: auto;
     max-width: 100%;
 
     code {
       background: none;
       padding: 0;
-      border-radius: 0;
+      border-radius: var(--m-radius-sm);
       color: #c8c8c8;
       display: block;
       white-space: pre;
@@ -11737,7 +11740,7 @@ $vault-warning: #ffaa00;
   z-index: 4000;
   background: $vault-card;
   border: 1px solid $vault-border;
-  border-radius: 0;
+  border-radius: var(--m-radius-panel);
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
   min-width: 170px;
 }
@@ -11796,7 +11799,7 @@ $vault-warning: #ffaa00;
 .vault-action-menu {
   background: $vault-card !important;
   border: 1px solid $vault-border !important;
-  border-radius: 0 !important;
+  border-radius: var(--m-radius-panel) !important;
   color: $vault-text;
   font-family: var(--font-mono);
 }
@@ -11985,7 +11988,7 @@ $vault-warning: #ffaa00;
     max-height: none;
     border: 0;
     border-top: 1px solid $vault-border;
-    border-radius: 0;
+    border-radius: var(--m-radius-panel);
   }
   .vault-emoji-header {
     display: flex;
@@ -12001,14 +12004,14 @@ $vault-warning: #ffaa00;
   .vault-picker-search :deep(.q-field__control) {
     min-height: 30px !important;
     padding: 0 10px !important;
-    border-radius: 0 !important;
+    border-radius: var(--m-radius-control) !important;
     background: rgba(255, 255, 255, 0.06) !important;
   }
   .vault-picker-tabs {
     display: flex;
     gap: 2px;
     padding: 2px;
-    border-radius: 0;
+    border-radius: var(--m-radius-control);
     background: rgba(255, 255, 255, 0.06);
     flex: 0 0 auto;
   }
@@ -12016,7 +12019,7 @@ $vault-warning: #ffaa00;
     min-width: 40px;
     height: 26px;
     border: 0;
-    border-radius: 0;
+    border-radius: var(--m-radius-sm);
     background: none;
     color: $vault-muted;
     display: flex;
@@ -12062,7 +12065,7 @@ $vault-warning: #ffaa00;
   .vault-picker-cat {
     padding: 4px 8px;
     border: 0;
-    border-radius: 0;
+    border-radius: var(--m-radius-sm);
     background: none;
     font-size: var(--fs-xl);
     line-height: 1;

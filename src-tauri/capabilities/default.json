@@ -63,6 +63,7 @@
     "allow-get-link-expiry",
     "allow-set-badge-count",
     "allow-native-call-support",
+    "allow-native-call-status",
     "allow-native-call-microphones",
     "allow-native-call-open",
     "allow-native-call-offer",

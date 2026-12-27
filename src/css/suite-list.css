@@ -7,3 +7,7 @@
   > .q-scrollarea__content {
   width: 100%;
 }
+
+.vault-suite-item {
+  border-radius: var(--m-radius-sm);
+}

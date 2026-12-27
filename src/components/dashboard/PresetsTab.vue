@@ -8,7 +8,6 @@
           <q-input
             v-model="newPresetName"
             outlined
-            square
             dense
             maxlength="60"
             placeholder="preset name"
@@ -72,7 +71,6 @@
         <q-input
           v-model="renameValue"
           outlined
-          square
           dense
           autofocus
           maxlength="60"

@@ -245,7 +245,7 @@
   background: var(--dash-panel);
   border: 1px solid var(--dash-border);
   color: var(--dash-muted);
-  border-radius: 0;
+  border-radius: var(--m-radius-sm);
   font-family: inherit;
 }
 
@@ -311,7 +311,7 @@
   left: 0;
   width: 3px;
   background-color: var(--primary);
-  border-radius: 0;
+  border-radius: var(--m-radius-sm);
   filter: drop-shadow(2px 0 6px var(--primary));
   transition:
     top 0.35s cubic-bezier(0.4, 0, 0.2, 1),
@@ -1283,7 +1283,7 @@
 
 .dash-card {
   border: 1px solid var(--dash-border);
-  border-radius: 0;
+  border-radius: var(--m-radius-panel);
   background: var(--dash-panel);
   box-shadow: none;
 
@@ -1303,7 +1303,7 @@
   background: var(--dash-card) !important;
   border: 1px solid var(--dash-border) !important;
   color: var(--dash-text) !important;
-  border-radius: 0 !important;
+  border-radius: var(--m-radius-control) !important;
   width: 40px;
   min-width: 40px !important;
   transition: all 0.2s;
@@ -1625,14 +1625,14 @@
       width: 12px;
       height: 12px;
       background: var(--primary);
-      border-radius: 0;
+      border-radius: var(--m-radius-sm);
       cursor: pointer;
     }
     &::-moz-range-thumb {
       width: 12px;
       height: 12px;
       background: var(--primary);
-      border-radius: 0;
+      border-radius: var(--m-radius-sm);
       cursor: pointer;
       border: none;
     }
@@ -2357,7 +2357,7 @@
   height: 38px;
   background: var(--dash-bg);
   border: 1px solid var(--dash-border);
-  border-radius: 0;
+  border-radius: var(--m-radius-control);
   padding: 8px 12px;
   color: var(--dash-text);
   font-size: var(--fs-md);

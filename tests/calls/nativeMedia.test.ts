@@ -1,5 +1,6 @@
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { NativeMedia, nativeMediaSupport, type NativeBridge, type NativeEvent } from '../../src/calls/media/nativeMedia';
+import { callDiagnostics, clearCallDiagnostics } from '../../src/calls/diagnostics';
 
 function shell(overrides: Record<string, (args: Record<string, any>) => unknown> = {}) {
   const calls: [string, Record<string, any>][] = [];
@@ -16,6 +17,8 @@ function shell(overrides: Record<string, (args: Record<string, any>) => unknown>
 }
 const events = () => ({ onIce: vi.fn(), onConnectionState: vi.fn(), onError: vi.fn(), onStats: vi.fn() });
 const ice = [{ urls: 'turn:relay.example', username: 'u', credential: 'c' }];
+
+beforeEach(() => clearCallDiagnostics());
 
 describe('native call media', () => {
   it('captures nothing until the call starts', () => {
@@ -90,8 +93,69 @@ describe('native call media', () => {
     expect(fake.calls.at(-1)).toEqual(['native_call_close', { id: 9 }]);
   });
 
-  it('reports no support when the shell cannot reach a sound server', async () => {
-    await expect(nativeMediaSupport(shell({ native_call_support: () => false }).load)).resolves.toBe(false);
-    await expect(nativeMediaSupport(shell({ native_call_support: () => { throw new Error('unknown command'); } }).load)).resolves.toBe(false);
+  it('forwards mute changes and records a failed mute without ending the call', async () => {
+    const fake = shell({ native_call_mute: () => { throw new Error('MEDIA_CLOSED'); } });
+    const media = new NativeMedia({ alwaysRelay: false, events: events() }, fake.load);
+    await media.startOutgoing(ice, 1);
+    media.setMuted(true);
+    expect(fake.calls.at(-1)).toEqual(['native_call_mute', { id: 7, muted: true }]);
+    await vi.waitFor(() => expect(callDiagnostics().some(row => row.stage === 'NATIVE_MUTE_FAILED')).toBe(true));
+    media.setMuted(false);
+    expect(fake.calls.at(-1)).toEqual(['native_call_mute', { id: 7, muted: false }]);
+  });
+
+  it('records bounded stages without SDP, candidates, device names or credentials', async () => {
+    const fake = shell();
+    const media = new NativeMedia({
+      alwaysRelay: true,
+      micDeviceId: 'Very Private Microphone',
+      events: events(),
+    }, fake.load);
+    await media.startOutgoing([{ urls: 'turn:secret.example', username: 'secret-user', credential: 'secret-cred' }], 3);
+    await media.addIce({ candidate: 'candidate:1 1 udp 1 192.0.2.10 9 typ host' });
+    media.setMuted(true);
+    fake.emit({ type: 'error', code: 'MICROPHONE_ENDED' });
+    await media.close();
+    const rows = callDiagnostics();
+    expect(rows.map(row => row.stage)).toEqual(expect.arrayContaining([
+      'NATIVE_OPEN_REQUESTED', 'NATIVE_OPEN_READY', 'NATIVE_OFFER_SENT',
+      'MEDIA_EVENT_ERROR', 'NATIVE_MUTE', 'NATIVE_CLOSE',
+    ]));
+    const text = JSON.stringify(rows);
+    for (const secret of ['secret.example', 'secret-user', 'secret-cred', 'Very Private Microphone', '192.0.2.10', 'offer']) {
+      expect(text).not.toContain(secret);
+    }
+  });
+
+  it('reports a ready shell and keeps sound-server/device causes distinct', async () => {
+    await expect(nativeMediaSupport(shell({
+      native_call_status: () => ({ available: true, code: 'READY' }),
+    }).load)).resolves.toEqual({ available: true, code: 'READY' });
+    await expect(nativeMediaSupport(shell({
+      native_call_status: () => ({ available: false, code: 'SOUND_SERVER_UNAVAILABLE' }),
+    }).load)).resolves.toEqual({ available: false, code: 'SOUND_SERVER_UNAVAILABLE' });
+    await expect(nativeMediaSupport(shell({
+      native_call_status: () => ({ available: false, code: 'NO_MICROPHONE' }),
+    }).load)).resolves.toEqual({ available: false, code: 'NO_MICROPHONE' });
+  });
+
+  it('keeps IPC/ACL failures distinct instead of calling them unsupported', async () => {
+    await expect(nativeMediaSupport(() => Promise.reject(new Error('no bridge'))))
+      .resolves.toEqual({ available: false, code: 'NATIVE_IPC_UNAVAILABLE' });
+    await expect(nativeMediaSupport(shell({
+      native_call_status: () => { throw new Error('unknown command'); },
+      native_call_support: () => { throw new Error('unknown command'); },
+    }).load)).resolves.toEqual({ available: false, code: 'NATIVE_IPC_UNAVAILABLE' });
+  });
+
+  it('falls back to the boolean probe for older shells', async () => {
+    await expect(nativeMediaSupport(shell({
+      native_call_status: () => { throw new Error('unknown command'); },
+      native_call_support: () => false,
+    }).load)).resolves.toEqual({ available: false, code: 'SOUND_SERVER_UNAVAILABLE' });
+    await expect(nativeMediaSupport(shell({
+      native_call_status: () => { throw new Error('unknown command'); },
+      native_call_support: () => true,
+    }).load)).resolves.toEqual({ available: true, code: 'READY' });
   });
 });

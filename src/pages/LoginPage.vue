@@ -9,7 +9,6 @@
           for="username"
           dense
           outlined
-          square
           hide-bottom-space
           autocomplete="username"
           autofocus
@@ -38,6 +37,7 @@
     </q-form>
     <template #footer>
       <router-link to="/register">register</router-link>
+      <router-link :to="{ path: '/register/invite' }">have an invite code?</router-link>
       <router-link to="/forgot-password">forgot password?</router-link>
     </template>
   </AuthCard>
@@ -85,7 +85,11 @@ async function onSubmit() {
     const result = await authStore.login(form, fingerprint, stayLoggedIn.value);
 
     if (result.success) {
-      void router.push('/');
+      if (result.verificationRequired) {
+        void router.push('/verify-email');
+      } else {
+        void router.push('/');
+      }
     } else {
       $q.notify({ type: 'negative', message: result.error || 'invalid credentials' });
     }

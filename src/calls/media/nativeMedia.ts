@@ -1,5 +1,7 @@
 import { isLinuxDesktop } from 'src/utils/desktopPlatform';
+import { isTauriRuntime } from 'src/utils/platform';
 import { qualityBucket, type BrowserMediaOptions, type CallStats } from './browserMedia';
+import { recordCallStage } from '../diagnostics';
 
 /**
  * Calls on the Linux desktop, where the webview has no WebRTC. The same job as
@@ -28,13 +30,65 @@ async function tauriBridge(): Promise<NativeBridge> {
 }
 
 export const isNativeCallShell = (): boolean =>
-  typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window && isLinuxDesktop();
+  typeof window !== 'undefined' && isTauriRuntime() && isLinuxDesktop();
 
-export async function nativeMediaSupport(load = tauriBridge): Promise<boolean> {
+export type NativeSupportCode =
+  | 'READY'
+  | 'SOUND_SERVER_UNAVAILABLE'
+  | 'NO_MICROPHONE'
+  | 'NO_OUTPUT'
+  | 'NATIVE_IPC_UNAVAILABLE';
+
+export interface NativeSupport {
+  available: boolean;
+  code: NativeSupportCode;
+}
+
+const NATIVE_CODES: readonly NativeSupportCode[] = [
+  'READY',
+  'SOUND_SERVER_UNAVAILABLE',
+  'NO_MICROPHONE',
+  'NO_OUTPUT',
+  'NATIVE_IPC_UNAVAILABLE',
+];
+
+function normalizeSupport(value: unknown): NativeSupport {
+  if (typeof value === 'boolean') {
+    return value
+      ? { available: true, code: 'READY' }
+      : { available: false, code: 'SOUND_SERVER_UNAVAILABLE' };
+  }
+  if (value && typeof value === 'object') {
+    const row = value as { available?: unknown; code?: unknown };
+    const available = row.available === true;
+    const code = typeof row.code === 'string' && (NATIVE_CODES as readonly string[]).includes(row.code)
+      ? (row.code as NativeSupportCode)
+      : available ? 'READY' : 'SOUND_SERVER_UNAVAILABLE';
+    return { available, code: available ? code : (code === 'READY' ? 'SOUND_SERVER_UNAVAILABLE' : code) };
+  }
+  return { available: false, code: 'NATIVE_IPC_UNAVAILABLE' };
+}
+
+/**
+ * Probe the native shell without conflating an IPC/ACL error with a sound
+ * server that is merely unavailable. New shells expose a structured status;
+ * older shells only have the boolean probe and are still understood.
+ */
+export async function nativeMediaSupport(load = tauriBridge): Promise<NativeSupport> {
+  let bridge: NativeBridge;
   try {
-    return await (await load()).invoke<boolean>('native_call_support');
+    bridge = await load();
   } catch {
-    return false;
+    return { available: false, code: 'NATIVE_IPC_UNAVAILABLE' };
+  }
+  try {
+    return normalizeSupport(await bridge.invoke<unknown>('native_call_status'));
+  } catch {
+    try {
+      return normalizeSupport(await bridge.invoke<unknown>('native_call_support'));
+    } catch {
+      return { available: false, code: 'NATIVE_IPC_UNAVAILABLE' };
+    }
   }
 }
 export async function nativeMicrophones(load = tauriBridge): Promise<{ label: string; value: string }[]> {
@@ -44,6 +98,12 @@ export async function nativeMicrophones(load = tauriBridge): Promise<{ label: st
 /** The shell rejects with the same codes BrowserMedia throws. */
 function fail(error: unknown): never {
   throw new Error(typeof error === 'string' && /^[A-Z_]+$/.test(error) ? error : 'MEDIA_FAILED');
+}
+
+function codeOf(error: unknown): string | undefined {
+  if (typeof error === 'string') return error;
+  if (error instanceof Error) return error.message;
+  return undefined;
 }
 
 export class NativeMedia {
@@ -64,8 +124,10 @@ export class NativeMedia {
     const { events } = this.options;
     if (event.type === 'ice') events.onIce(event.candidate, event.attempt);
     else if (event.type === 'state') events.onConnectionState(event.state, event.attempt);
-    else if (event.type === 'error') events.onError(event.code);
-    else events.onStats({ ...event.stats, qualityBucket: qualityBucket(event.stats) });
+    else if (event.type === 'error') {
+      recordCallStage('MEDIA_EVENT_ERROR', { code: event.code });
+      events.onError(event.code);
+    } else events.onStats({ ...event.stats, qualityBucket: qualityBucket(event.stats) });
   }
 
   private async send<T>(command: string, args: Record<string, unknown> = {}): Promise<T> {
@@ -79,18 +141,31 @@ export class NativeMedia {
     if (this.closed || this.starting) throw new Error('MEDIA_ALREADY_STARTED');
     this.starting = true;
     this.attempt = attempt;
-    const bridge = await this.load();
+    recordCallStage('NATIVE_OPEN_REQUESTED', { attempt });
+    let bridge: NativeBridge;
+    try {
+      bridge = await this.load();
+    } catch (error) {
+      recordCallStage('NATIVE_OPEN_FAILED', { attempt, code: 'IPC_UNAVAILABLE' });
+      throw error;
+    }
     const muted = this.muted;
-    const id = await bridge.invoke<number>('native_call_open', {
-      options: {
-        iceServers,
-        attempt,
-        muted,
-        alwaysRelay: this.options.alwaysRelay,
-        micDeviceId: this.options.micDeviceId || null,
-      },
-      events: bridge.channel<NativeEvent>(event => this.receive(event)),
-    }).catch(fail);
+    let id: number;
+    try {
+      id = await bridge.invoke<number>('native_call_open', {
+        options: {
+          iceServers,
+          attempt,
+          muted,
+          alwaysRelay: this.options.alwaysRelay,
+          micDeviceId: this.options.micDeviceId || null,
+        },
+        events: bridge.channel<NativeEvent>(event => this.receive(event)),
+      }).catch(fail);
+    } catch (error) {
+      recordCallStage('NATIVE_OPEN_FAILED', { attempt, code: codeOf(error) });
+      throw error;
+    }
     if (this.closed) {
       // Hung up while the microphone was opening.
       await bridge.invoke('native_call_close', { id }).catch(() => {});
@@ -98,6 +173,7 @@ export class NativeMedia {
     }
     this.bridge = bridge;
     this.id = id;
+    recordCallStage('NATIVE_OPEN_READY', { attempt });
     if (this.muted !== muted) this.setMuted(this.muted);
     for (const candidate of this.pendingIce.splice(0)) await this.send('native_call_ice', { candidate });
   }
@@ -115,18 +191,25 @@ export class NativeMedia {
   startOutgoing(iceServers: RTCIceServer[], attempt: number): Promise<string> {
     return this.step(async () => {
       await this.open(iceServers, attempt);
-      return this.send<string>('native_call_offer');
+      const offer = await this.send<string>('native_call_offer');
+      recordCallStage('NATIVE_OFFER_SENT', { attempt });
+      return offer;
     });
   }
   acceptOffer(sdp: string, iceServers: RTCIceServer[], attempt: number): Promise<string> {
     return this.step(async () => {
       if (this.id === null) await this.open(iceServers, attempt);
       this.attempt = attempt;
-      return this.send<string>('native_call_accept', { sdp, attempt });
+      const answer = await this.send<string>('native_call_accept', { sdp, attempt });
+      recordCallStage('NATIVE_ACCEPT_SENT', { attempt });
+      return answer;
     });
   }
   setRemoteAnswer(sdp: string): Promise<void> {
-    return this.step(() => this.send<void>('native_call_answer', { sdp }));
+    return this.step(async () => {
+      await this.send<void>('native_call_answer', { sdp });
+      recordCallStage('NATIVE_ANSWER_APPLIED', { attempt: this.attempt });
+    });
   }
   async addIce(candidate: RTCIceCandidateInit | null): Promise<void> {
     // The end-of-candidates marker means nothing to the shell.
@@ -139,19 +222,29 @@ export class NativeMedia {
     await this.send('native_call_ice', { candidate });
   }
   restartIce(iceServers?: RTCIceServer[], attempt = this.attempt + 1): Promise<string> {
-    return this.step(() => {
+    return this.step(async () => {
       this.attempt = attempt;
-      return this.send<string>('native_call_restart', { iceServers: iceServers ?? null, attempt });
+      const offer = await this.send<string>('native_call_restart', { iceServers: iceServers ?? null, attempt });
+      recordCallStage('NATIVE_RESTART', { attempt });
+      return offer;
     });
   }
   setMuted(muted: boolean): void {
     this.muted = muted;
-    if (this.id !== null && !this.closed) void this.bridge?.invoke('native_call_mute', { id: this.id, muted }).catch(() => {});
+    if (this.id !== null && !this.closed) {
+      const id = this.id;
+      const code = muted ? 'MUTED' : 'UNMUTED';
+      recordCallStage('NATIVE_MUTE', { code });
+      void this.bridge?.invoke('native_call_mute', { id, muted }).catch(() => {
+        recordCallStage('NATIVE_MUTE_FAILED', { code });
+      });
+    }
   }
   async close(): Promise<void> {
     if (this.closed) return;
     this.closed = true;
     this.pendingIce = [];
+    recordCallStage('NATIVE_CLOSE');
     if (this.id !== null) await this.bridge?.invoke('native_call_close', { id: this.id }).catch(() => {});
   }
 }

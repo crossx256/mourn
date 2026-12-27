@@ -4,6 +4,7 @@ import { useLinksStore } from 'src/stores/links';
 import { useAuthStore } from 'src/stores/auth';
 import { isCallWindowLocation, isDesktopBuild, isTauriRuntime } from 'src/utils/platform';
 import { callSnapshot } from 'src/components/calls/presentation';
+import { useThemeStore } from 'src/stores/theme';
 
 type InvokeFn = <T = unknown>(cmd: string, args?: Record<string, unknown>) => Promise<T>;
 const OPEN_TIMEOUT_MS = 15000;
@@ -24,6 +25,7 @@ export function useDesktopCallWindow() {
   const calls = useCallsStore();
   const links = useLinksStore();
   const auth = useAuthStore();
+  const theme = useThemeStore();
   const desktop = isDesktopBuild && isTauriRuntime() && !isCallWindowLocation();
   const active = ref(false);
   const available = ref(false);
@@ -39,7 +41,10 @@ export function useDesktopCallWindow() {
   let closeTimer: ReturnType<typeof setTimeout> | null = null;
   let suppressedCallId: string | null = null;
 
-  const snapshot = computed(() => callSnapshot(calls, links.links, auth.user?.id));
+  const snapshot = computed(() => ({
+    ...callSnapshot(calls, links.links, auth.user?.id),
+    appearance: theme.appearance,
+  }));
 
   function clearOpenTimer() {
     if (openTimer) {

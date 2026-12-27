@@ -76,7 +76,6 @@
                 v-model="editName"
                 dense
                 outlined
-                square
                 hide-bottom-space
                 :error="!editName.trim()"
                 error-message="name is required"
@@ -89,7 +88,6 @@
                 v-model="editAvatarUrl"
                 dense
                 outlined
-                square
                 hide-bottom-space
                 placeholder="ibb.co or catbox.moe url"
               />
@@ -101,7 +99,6 @@
                 v-model="editDescription"
                 dense
                 outlined
-                square
                 autogrow
                 type="textarea"
                 maxlength="280"
@@ -146,7 +143,6 @@
               map-options
               dense
               outlined
-              square
               hide-bottom-space
               @update:model-value="setExpiry"
             />

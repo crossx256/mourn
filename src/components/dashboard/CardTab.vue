@@ -100,7 +100,6 @@
               suffix="px"
               dark
               outlined
-              square
               dense
               class="flex-1"
             />
@@ -149,7 +148,6 @@
             placeholder="linear-gradient(45deg, #ff0000, #00ff00)"
             dark
             outlined
-            square
             dense
             class="mb-4 dashboard-no-label-field"
           />
@@ -180,7 +178,6 @@
                 type="number"
                 dark
                 outlined
-                square
                 dense
                 class="flex-1"
               />
@@ -192,7 +189,6 @@
                 type="number"
                 dark
                 outlined
-                square
                 dense
                 class="flex-1"
               />
@@ -205,7 +201,6 @@
                 :min="0"
                 dark
                 outlined
-                square
                 dense
                 class="flex-1"
               />
@@ -243,7 +238,6 @@
               placeholder="auto, 400px, 80%"
               dark
               outlined
-              square
               class="dashboard-no-label-field"
             />
           </div>
@@ -254,7 +248,6 @@
               placeholder="500px, 90vw"
               dark
               outlined
-              square
               class="dashboard-no-label-field"
             />
           </div>
@@ -268,7 +261,6 @@
               placeholder="20px, 2rem"
               dark
               outlined
-              square
               class="dashboard-no-label-field"
             />
           </div>
@@ -279,7 +271,6 @@
               placeholder="0 auto, 20px"
               dark
               outlined
-              square
               class="dashboard-no-label-field"
             />
           </div>
@@ -328,7 +319,6 @@
               placeholder="linear-gradient(45deg, #ff0000, #00ff00)"
               dark
               outlined
-              square
               dense
               class="dashboard-no-label-field"
             />

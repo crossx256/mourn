@@ -197,7 +197,6 @@
             <template v-if="authStore.isLoggedIn">
               <q-btn flat dense round icon="sym_o_account_circle" size="md" class="nav-icon-btn">
                 <q-menu
-                  square
                   :offset="[0, 8]"
                   anchor="bottom right"
                   self="top right"
@@ -422,7 +421,6 @@
     <div v-if="showContributionTrigger" class="desktop-contribution-trigger">
       <q-btn
         outline
-        square
         padding="sm"
         no-caps
         color="primary"
@@ -666,7 +664,6 @@
           <div class="global-drawer-footer p-4">
             <q-btn
               outline
-              square
               no-caps
               color="primary"
               label="[ contribute ]"
@@ -888,7 +885,6 @@
           <div v-if="showMobileDrawerContribution" class="global-drawer-footer p-4">
             <q-btn
               outline
-              square
               padding="sm"
               no-caps
               color="primary"
@@ -1762,6 +1758,7 @@ aside.q-drawer.q-drawer--right:has([data-master-navigator]):not(.no-transition) 
 .master-nav-link {
   min-height: 36px;
   padding: 0 8px;
+  border-radius: var(--m-radius-control);
   color: var(--dash-text) !important;
   transition:
     background-color 0.15s ease,

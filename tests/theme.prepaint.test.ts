@@ -10,7 +10,13 @@ import {
   hexToTriplet,
   resolveTheme,
 } from '../src/theme/apply';
-import { defaults, normalizePrefs, validatePrefs, type ThemePrefs } from '../src/theme/preferences';
+import {
+  APPEARANCE_STORAGE_KEY,
+  defaults,
+  normalizePrefs,
+  validatePrefs,
+  type ThemePrefs,
+} from '../src/theme/preferences';
 import { PRESETS, type Preset } from '../src/theme/presets';
 import { ACCENTS } from '../src/theme/ramp';
 import { DEFAULT_THEME } from '../src/theme/tokens';
@@ -25,6 +31,7 @@ function run(
     hash?: string;
     trayEnabled?: boolean;
     storageThrows?: boolean;
+    appearance?: string | null;
   } = {},
 ) {
   const vars: Record<string, string> = {};
@@ -40,6 +47,7 @@ function run(
   const storage: Record<string, string | null> = {
     mourn_theme_last: raw,
     mourn_theme_enabled: String(options.trayEnabled ?? false),
+    ...(options.appearance !== undefined ? { [APPEARANCE_STORAGE_KEY]: options.appearance } : {}),
   };
   runInNewContext(
     script,
@@ -125,7 +133,7 @@ describe('prepaint runtime parity', () => {
         const result = run(cache(prefs));
         if (!validatePrefs(prefs)) {
           expect(result.vars).toEqual({});
-          expect(result.dataset).toEqual({});
+          expect(result.dataset).toEqual({ appearance: 'modern' });
           return;
         }
         expect(result.vars).toEqual(expectedVars(prefs));
@@ -137,6 +145,7 @@ describe('prepaint runtime parity', () => {
           chatSize: prefs.extras.chatTextSize,
           chatDensity: prefs.extras.chatDensity,
           font: 'mono',
+          appearance: 'modern',
           ...(accent ? { themeAccent: accent } : {}),
         });
       });
@@ -267,7 +276,7 @@ describe('prepaint runtime parity', () => {
           expect(validatePrefs(prefs)).toBe(false);
           const result = run(cache(prefs));
           expect(result.vars).toEqual({});
-          expect(result.dataset).toEqual({});
+          expect(result.dataset).toEqual({ appearance: 'modern' });
         }
       }
     }
@@ -319,7 +328,7 @@ describe('prepaint runtime parity', () => {
     expect(legacyResult.dataset.font).toBe('mono');
     const partialResult = run(cache({ ...legacy, frosted: true }));
     expect(partialResult.vars).toEqual({});
-    expect(partialResult.dataset).toEqual({});
+    expect(partialResult.dataset).toEqual({ appearance: 'modern' });
   });
 
   it('applies validated non-effect preferences without prepainting effects', () => {
@@ -360,7 +369,7 @@ describe('prepaint runtime parity', () => {
     ]) {
       const result = run(raw, options);
       expect(result.vars).toEqual({});
-      expect(result.dataset).toEqual({});
+      expect(result.dataset).toEqual({ appearance: 'modern' });
     }
     expect(run(raw, { pathname: '/', hash: '#/dashboard?tab=home' }).vars).toEqual(
       expectedVars(defaults()),
@@ -407,7 +416,7 @@ describe('prepaint runtime parity', () => {
     ]) {
       const result = run(raw);
       expect(result.vars).toEqual({});
-      expect(result.dataset).toEqual({});
+      expect(result.dataset).toEqual({ appearance: 'modern' });
     }
     expect(run(cache(defaults()), { storageThrows: true }).vars).toEqual({});
   });
@@ -441,13 +450,13 @@ describe('prepaint runtime parity', () => {
     result.storage.mourn_theme_last = '{';
     result.dispatch('mourn_theme_last');
     expect(result.vars).toEqual({});
-    expect(result.dataset).toEqual({});
+    expect(result.dataset).toEqual({ appearance: 'modern' });
     result.storage.mourn_theme_last = cache(prefs);
     result.dispatch('mourn_theme_last');
     result.storage.mourn_theme_enabled = 'false';
     result.dispatch('mourn_theme_enabled');
     expect(result.vars).toEqual({});
-    expect(result.dataset).toEqual({});
+    expect(result.dataset).toEqual({ appearance: 'modern' });
     result.storage.mourn_theme_enabled = 'true';
     result.dispatch('mourn_theme_enabled');
     expect(result.dataset.clientTheme).toBe('on');
@@ -455,7 +464,68 @@ describe('prepaint runtime parity', () => {
     result.storage.mourn_theme_enabled = null;
     result.dispatch(null);
     expect(result.vars).toEqual({});
-    expect(result.dataset).toEqual({});
+    expect(result.dataset).toEqual({ appearance: 'modern' });
     expect(result.classes.has('theme-frosted')).toBe(false);
+  });
+
+  it('defaults missing or invalid appearance to modern and preserves explicit legacy', () => {
+    expect(run(cache(defaults())).dataset.appearance).toBe('modern');
+    expect(run(cache(defaults()), { appearance: 'legacy' }).dataset.appearance).toBe('legacy');
+    for (const invalid of ['', 'square', 'Modern', 'true']) {
+      expect(run(cache(defaults()), { appearance: invalid }).dataset.appearance).toBe('modern');
+    }
+  });
+
+  it('paints appearance independently of theme feature and route gates', () => {
+    for (const options of [
+      { enabled: false, pathname: '/dashboard' },
+      { pathname: '/someone' },
+      { pathname: '/login' },
+      { pathname: '/', hash: '#/call' },
+    ]) {
+      expect(
+        run(cache(defaults()), { ...options, appearance: 'legacy' }).dataset.appearance,
+      ).toBe('legacy');
+    }
+  });
+
+  it('switches appearance live on storage events in any window', () => {
+    const result = run(cache(defaults()), { pathname: '/call' });
+    expect(result.dataset.appearance).toBe('modern');
+    result.storage[APPEARANCE_STORAGE_KEY] = 'legacy';
+    result.dispatch(APPEARANCE_STORAGE_KEY);
+    expect(result.dataset.appearance).toBe('legacy');
+    result.storage[APPEARANCE_STORAGE_KEY] = 'bogus';
+    result.dispatch(APPEARANCE_STORAGE_KEY);
+    expect(result.dataset.appearance).toBe('modern');
+  });
+
+  it('keeps runtime and prepaint appearance attributes in agreement', () => {
+    const dataset: Record<string, string> = {};
+    vi.stubGlobal('document', {
+      body: { classList: { toggle: () => {} } },
+      documentElement: {
+        dataset,
+        style: {
+          setProperty: () => {},
+          getPropertyValue: () => '',
+          removeProperty: () => {},
+          [Symbol.iterator]: () => [][Symbol.iterator](),
+        },
+      },
+    });
+    try {
+      for (const appearance of ['modern', 'legacy'] as const) {
+        const prefs = defaults();
+        vi.stubGlobal('location', { pathname: '/dashboard', hash: '' });
+        applyTheme(prefs, appearance);
+        expect(dataset.appearance).toBe(appearance);
+        expect(run(cache(prefs), { appearance }).dataset.appearance).toBe(dataset.appearance);
+        clearTheme();
+        expect(dataset.appearance).toBeUndefined();
+      }
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 });

@@ -623,7 +623,7 @@ async function onSubmitLetter(
   line-height: 1;
   cursor: pointer;
   transition: all 0.15s ease;
-  border-radius: 0;
+  border-radius: var(--m-radius-control);
   text-shadow: 0 0 12px rgba(0, 0, 0, 0.9);
 
   &:hover:not(:disabled) {
@@ -670,7 +670,7 @@ async function onSubmitLetter(
     width: 100%;
     height: 8px;
     background: #ffffff;
-    border-radius: 0;
+    border-radius: var(--m-radius-sm);
     border: none;
   }
 
@@ -683,7 +683,7 @@ async function onSubmitLetter(
     margin-top: -6px; /* vertically centre on 8 px track */
     background: var(--primary);
     border: none;
-    border-radius: 0;
+    border-radius: var(--m-radius-sm);
     cursor: pointer;
     box-shadow: 0 0 8px rgba(255, 0, 0, 0.5);
     transition: all 0.2s;
@@ -703,7 +703,7 @@ async function onSubmitLetter(
     width: 100%;
     height: 8px;
     background: #ffffff;
-    border-radius: 0;
+    border-radius: var(--m-radius-sm);
     border: none;
   }
 
@@ -713,7 +713,7 @@ async function onSubmitLetter(
     height: 20px;
     background: var(--primary);
     border: none;
-    border-radius: 0;
+    border-radius: var(--m-radius-sm);
     cursor: pointer;
     box-shadow: 0 0 8px rgba(255, 0, 0, 0.5);
     transition: all 0.2s;
@@ -731,7 +731,7 @@ async function onSubmitLetter(
   /* ── Firefox progress fill (prevents default blue) ── */
   &::-moz-range-progress {
     background: #ffffff;
-    border-radius: 0;
+    border-radius: var(--m-radius-sm);
     height: 8px;
   }
 }

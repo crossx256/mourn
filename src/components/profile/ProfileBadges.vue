@@ -24,7 +24,7 @@ const props = defineProps<{
 }>();
 
 const visibleBadges = computed(() =>
-  (props.badges ?? []).filter(isBadgeKey).map((key) => ({
+  (Array.isArray(props.badges) ? props.badges : []).filter(isBadgeKey).map((key) => ({
     key,
     ...BADGE_DEFINITIONS[key],
   })),

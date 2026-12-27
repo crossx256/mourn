@@ -131,6 +131,8 @@ jobs:
           VITE_WS_BASE: 'https://mourn.live'
           VITE_CAP_API_ENDPOINT: ${{ secrets.VITE_CAP_API_ENDPOINT || vars.VITE_CAP_API_ENDPOINT }}
           VITE_KLIPY_API_KEY: ${{ secrets.VITE_KLIPY_API_KEY || vars.VITE_KLIPY_API_KEY }}
+          VITE_MOURN_ANDROID_UPDATE_PUBLIC_KEYS: ${{ secrets.VITE_MOURN_ANDROID_UPDATE_PUBLIC_KEYS || vars.VITE_MOURN_ANDROID_UPDATE_PUBLIC_KEYS }}
+          VITE_MOURN_ANDROID_UPDATE_ENDPOINT: ${{ vars.VITE_MOURN_ANDROID_UPDATE_ENDPOINT }}
 
       # The keystore is never committed. The workflow holds it as a base64 secret and
       # app/build.gradle picks it up through MOURN_KEYSTORE_PATH + MOURN_KEYSTORE_PASSWORD

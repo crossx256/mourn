@@ -2,6 +2,30 @@
   <div class="client-theme-settings">
     <q-card flat bordered dark class="dash-card mb-5"
       ><q-card-section>
+        <div class="dash-section-title">appearance</div>
+        <div class="theme-choice-grid mb-4" data-field="theme-appearance">
+          <q-btn
+            v-for="appearance in APPEARANCES"
+            :key="appearance"
+            :label="appearanceLabel(appearance)"
+            :outline="theme.appearance !== appearance"
+            color="primary"
+            :aria-pressed="theme.appearance === appearance"
+            @click="theme.setAppearance(appearance)"
+          />
+        </div>
+        <div class="appearance-preview" data-field="theme-appearance-preview" aria-hidden="true">
+          <div class="appearance-preview__dialog">
+            <div class="appearance-preview__panel">
+              <span class="appearance-preview__line" />
+              <div class="appearance-preview__control" />
+              <div class="appearance-preview__small" />
+            </div>
+          </div>
+        </div> </q-card-section
+    ></q-card>
+    <q-card flat bordered dark class="dash-card mb-5"
+      ><q-card-section>
         <div class="dash-section-title">palette</div>
         <div class="theme-choice-grid mb-4" data-field="theme-preset">
           <q-btn
@@ -352,6 +376,7 @@ import {
   defaults,
   MAX_PERSONAL_PRESETS,
   validatePrefs,
+  type Appearance,
   type BackdropPattern,
   type ThemePrefs,
 } from 'src/theme/preferences';
@@ -359,6 +384,8 @@ import { decodeThemeCode, encodeThemeCode, validThemeName } from 'src/theme/code
 import { isDesktopBuild } from 'src/utils/platform';
 import { isHapticsEnabled, setHapticsEnabled } from 'src/composables/useHaptics';
 const theme = useThemeStore();
+const APPEARANCES: Appearance[] = ['modern', 'legacy'];
+const appearanceLabel = (value: Appearance) => (value === 'modern' ? 'Modern' : 'Legacy');
 const name = ref('');
 const $q = useQuasar();
 const device = useDevicePreferencesStore();
@@ -507,6 +534,52 @@ onBeforeUnmount(() => {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
 }
+.client-theme-settings .appearance-preview {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 96px;
+  padding: var(--sp-3);
+  border: 1px dashed var(--dash-border);
+  background: var(--dash-bg);
+}
+.client-theme-settings .appearance-preview__dialog {
+  width: 100%;
+  max-width: 240px;
+  padding: var(--sp-2);
+  border: 1px solid var(--dash-border-hover);
+  border-radius: var(--m-radius-dialog);
+  background: var(--dash-card);
+}
+.client-theme-settings .appearance-preview__panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  padding: var(--sp-2);
+  border: 1px solid var(--dash-border);
+  border-radius: var(--m-radius-panel);
+  background: var(--dash-panel);
+}
+.client-theme-settings .appearance-preview__line {
+  display: block;
+  width: 55%;
+  height: 4px;
+  background: var(--dash-muted);
+  opacity: 0.5;
+}
+.client-theme-settings .appearance-preview__control {
+  height: var(--ctl-h-sm);
+  border: 1px solid var(--dash-border-hover);
+  border-radius: var(--m-radius-control);
+  background: var(--dash-bg);
+}
+.client-theme-settings .appearance-preview__small {
+  width: 40%;
+  height: 10px;
+  border: 1px solid var(--dash-border-hover);
+  border-radius: var(--m-radius-sm);
+  background: var(--dash-bg);
+}
 .client-theme-settings .theme-choice-grid :deep(.q-btn) {
   min-width: 0;
   min-height: var(--ctl-h);
@@ -574,6 +647,7 @@ onBeforeUnmount(() => {
   width: var(--ctl-h);
   height: var(--ctl-h);
   border: 2px solid transparent;
+  border-radius: var(--m-radius-sm);
   cursor: pointer;
 }
 .client-theme-settings .theme-swatch[aria-pressed='true'],

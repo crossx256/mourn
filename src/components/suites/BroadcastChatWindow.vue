@@ -534,7 +534,7 @@ async function toggleMuted() {
   min-height: var(--suite-composer-height) !important;
   padding: 0 12px !important;
   border: 1px solid #1a1a1a !important;
-  border-radius: 0 !important;
+  border-radius: var(--m-radius-control) !important;
   background: #111 !important;
 }
 :deep(.group-input-field .q-field__control::before),

@@ -3,12 +3,15 @@ import { api } from 'src/boot/axios';
 import { useAuthStore } from './auth';
 import { useDevicePreferencesStore } from './devicePreferences';
 import { isDesktopBuild } from 'src/utils/platform';
-import { applyTheme, clearTheme } from 'src/theme/apply';
+import { applyAppearance, applyTheme, clearTheme } from 'src/theme/apply';
 import {
   defaults,
   clone,
   normalizePrefs,
+  readAppearancePreference,
   validatePrefs,
+  writeAppearancePreference,
+  type Appearance,
   type ThemePrefs,
 } from 'src/theme/preferences';
 export const THEME_ENABLED = import.meta.env.VITE_CLIENT_THEMES !== 'false';
@@ -55,6 +58,7 @@ export const useThemeStore = defineStore('theme', {
   state: () => ({
     prefs: defaults(),
     committed: defaults(),
+    appearance: 'modern' as Appearance,
     userId: '',
     epoch: 0,
     revision: 0,
@@ -67,10 +71,29 @@ export const useThemeStore = defineStore('theme', {
   }),
   getters: { dirty: (s) => JSON.stringify(s.prefs) !== JSON.stringify(s.committed) },
   actions: {
+    hydrateAppearance() {
+      this.appearance = readAppearancePreference();
+      applyAppearance(this.appearance);
+    },
+    reloadAppearance() {
+      const next = readAppearancePreference();
+      if (next === this.appearance) return;
+      this.appearance = next;
+      this.render();
+    },
+    setAppearance(value: Appearance) {
+      this.appearance = writeAppearancePreference(value);
+      this.render();
+    },
     render() {
-      if (!THEME_ENABLED) return;
-      if (this.suspended) clearTheme();
-      else applyTheme(this.prefs);
+      if (!THEME_ENABLED) {
+        applyAppearance(this.appearance);
+        return;
+      }
+      if (this.suspended) {
+        clearTheme();
+        applyAppearance(this.appearance);
+      } else applyTheme(this.prefs, this.appearance);
       useDevicePreferencesStore().setThemeReduceMotion(
         !this.suspended && this.prefs.extras.reduceMotion,
       );

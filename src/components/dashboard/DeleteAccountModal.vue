@@ -6,14 +6,7 @@
       </p>
       <div class="m-field">
         <label class="m-label" for="del-user">type your username: {{ username }}</label>
-        <q-input
-          v-model="confirmUsername"
-          for="del-user"
-          outlined
-          square
-          dense
-          autocomplete="off"
-        />
+        <q-input v-model="confirmUsername" for="del-user" outlined dense autocomplete="off" />
       </div>
       <div class="m-field">
         <label class="m-label" for="del-pass">password</label>

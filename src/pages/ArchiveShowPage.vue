@@ -292,7 +292,7 @@ watch(
 .archive-content .archive-codeblock {
   background: rgb(var(--m-elevated-rgb));
   border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 0;
+  border-radius: var(--m-radius-panel);
   padding: 1.25em 1.5em;
   margin: 2em 0;
   overflow-x: auto;
@@ -315,7 +315,7 @@ watch(
 .archive-content .archive-inline-code {
   background: rgba(255, 255, 255, 0.04);
   border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 0;
+  border-radius: var(--m-radius-sm);
   padding: 0.1em 0.4em;
   font-size: 0.9em;
   color: #bbb;
@@ -346,7 +346,7 @@ watch(
   max-width: 100%;
   height: auto;
   border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 0;
+  border-radius: var(--m-radius-panel);
   margin: 2em 0;
   display: block;
 }

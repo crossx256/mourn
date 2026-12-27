@@ -27,7 +27,6 @@
               placeholder="https://"
               dark
               outlined
-              square
               dense
               class="dashboard-no-label-field"
             >
@@ -51,7 +50,10 @@
           </div>
         </div>
         <div v-if="bgImageStatus" class="text-xs text-muted mb-4">{{ bgImageStatus }}</div>
-        <div v-else-if="dashboardStore.isPictureStaged('backgroundImage')" class="text-xs text-muted mb-4">
+        <div
+          v-else-if="dashboardStore.isPictureStaged('backgroundImage')"
+          class="text-xs text-muted mb-4"
+        >
           preview only. it uploads when you save changes
         </div>
 
@@ -63,7 +65,6 @@
               placeholder="gif, mp4 or webm url"
               dark
               outlined
-              square
               dense
               class="dashboard-no-label-field"
             >
@@ -87,7 +88,10 @@
           </div>
         </div>
         <div v-if="bgGifStatus" class="text-xs text-muted mb-4">{{ bgGifStatus }}</div>
-        <div v-else-if="dashboardStore.isPictureStaged('backgroundGif')" class="text-xs text-muted mb-4">
+        <div
+          v-else-if="dashboardStore.isPictureStaged('backgroundGif')"
+          class="text-xs text-muted mb-4"
+        >
           preview only. it uploads when you save changes
         </div>
 
@@ -148,7 +152,6 @@
               :max="72"
               dark
               outlined
-              square
               dense
               class="w-full dashboard-no-label-field"
             />
@@ -161,7 +164,6 @@
               :options="fontWeightOptions"
               dark
               outlined
-              square
               dense
               emit-value
               map-options
@@ -193,7 +195,6 @@
                     type="number"
                     dark
                     outlined
-                    square
                     dense
                     class="dashboard-no-label-field"
                   />
@@ -205,7 +206,6 @@
                     type="number"
                     dark
                     outlined
-                    square
                     dense
                     class="dashboard-no-label-field"
                   />
@@ -217,7 +217,6 @@
                     type="number"
                     dark
                     outlined
-                    square
                     dense
                     class="dashboard-no-label-field"
                   />
@@ -231,7 +230,6 @@
                   placeholder="normal, 2px, 0.1em"
                   dark
                   outlined
-                  square
                   dense
                   class="mb-2 dashboard-no-label-field"
                 />
@@ -244,7 +242,6 @@
                   placeholder="2px #000000"
                   dark
                   outlined
-                  square
                   dense
                   class="dashboard-no-label-field"
                 />
@@ -272,7 +269,6 @@
               :max="32"
               dark
               outlined
-              square
               dense
               class="w-full dashboard-no-label-field"
             />
@@ -285,7 +281,6 @@
               :options="fontWeightOptions"
               dark
               outlined
-              square
               dense
               emit-value
               map-options
@@ -317,7 +312,6 @@
                     type="number"
                     dark
                     outlined
-                    square
                     dense
                     class="dashboard-no-label-field"
                   />
@@ -329,7 +323,6 @@
                     type="number"
                     dark
                     outlined
-                    square
                     dense
                     class="dashboard-no-label-field"
                   />
@@ -341,7 +334,6 @@
                     type="number"
                     dark
                     outlined
-                    square
                     dense
                     class="dashboard-no-label-field"
                   />
@@ -372,7 +364,6 @@
                   placeholder="normal, 1px, 0.05em"
                   dark
                   outlined
-                  square
                   dense
                   class="dashboard-no-label-field"
                 />
@@ -434,7 +425,6 @@
               :options="hoverEffectOptions"
               dark
               outlined
-              square
               dense
               emit-value
               map-options
@@ -455,7 +445,6 @@
           placeholder="google fonts url or font name"
           dark
           outlined
-          square
           debounce="300"
           :error="!!fontValidationError"
           hide-bottom-space

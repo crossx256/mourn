@@ -1166,7 +1166,7 @@ watch(
 
 .ticket-primary-btn,
 .ticket-secondary-btn {
-  border-radius: 0 !important;
+  border-radius: var(--m-radius-control) !important;
   font-family: var(--font-mono);
   font-size: var(--fs-md);
   min-height: var(--ctl-h);

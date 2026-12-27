@@ -62,8 +62,9 @@ describe('messaging page never blocks on vault sync', () => {
 describe('mobile resume warms the vault before messaging is opened', () => {
   it('kicks a background establishment when logged in and cold', () => {
     expect(mobileRuntime).toMatch(/appStateChange/);
-    expect(mobileRuntime).toMatch(
-      /if \(authStore\.isLoggedIn && !vaultStore\.isInitialized\) \{\s*void vaultStore\.initialize\(\)/,
-    );
+    const resumeBlock = mobileRuntime.slice(mobileRuntime.indexOf('appStateChange'));
+    expect(resumeBlock).toMatch(/if \(!vaultStore\.isInitialized\)/);
+    expect(resumeBlock).toMatch(/vaultStore\.initialize\(\)/);
+    expect(resumeBlock).not.toMatch(/await syncMobilePushRegistration\(\)[\s\S]*await vaultStore\.initialize/);
   });
 });

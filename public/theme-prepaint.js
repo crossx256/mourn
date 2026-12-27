@@ -138,13 +138,23 @@
       return (Math.max(accent, background) + 0.05) / (Math.min(accent, background) + 0.05) >= 4.5;
     }
     if (passes(hex)) return hex;
-    var rgb = [1, 3, 5].map(function (i) { return parseInt(hex.slice(i, i + 2), 16); });
+    var rgb = [1, 3, 5].map(function (i) {
+      return parseInt(hex.slice(i, i + 2), 16);
+    });
     function mix(step) {
-      return '#' + rgb.map(function (n) {
-        return Math.round(n + ((255 - n) * step) / 255).toString(16).padStart(2, '0');
-      }).join('');
+      return (
+        '#' +
+        rgb
+          .map(function (n) {
+            return Math.round(n + ((255 - n) * step) / 255)
+              .toString(16)
+              .padStart(2, '0');
+          })
+          .join('')
+      );
     }
-    var low = 1, high = 255;
+    var low = 1,
+      high = 255;
     while (low < high) {
       var mid = Math.floor((low + high) / 2);
       if (passes(mix(mid))) high = mid;
@@ -171,7 +181,24 @@
     if (document.body)
       document.body.classList.toggle('theme-frosted', root.dataset.frosted === 'on');
   }
+  function normalizeAppearance(value) {
+    return value === 'legacy' ? 'legacy' : 'modern';
+  }
+  function readAppearance() {
+    try {
+      return normalizeAppearance(localStorage.getItem('mourn_device_appearance'));
+    } catch (error) {
+      return 'modern';
+    }
+  }
+  function applyAppearance(value) {
+    root.dataset.appearance = normalizeAppearance(value);
+  }
   function apply() {
+    // Device appearance is independent of palette/theme feature gates and must
+    // paint before route-specific theme handling so Legacy corners survive cold
+    // starts on profile, auth and standalone call windows.
+    applyAppearance(readAppearance());
     try {
       var path = location.hash ? location.hash.slice(1).split('?')[0] : location.pathname;
       var known = [
@@ -404,41 +431,43 @@
   apply();
   if (!document.body)
     document.addEventListener?.('DOMContentLoaded', syncFrostedBody, { once: true });
-  if (tray)
-    window.addEventListener('storage', function (e) {
-      if (e.key === null || e.key === 'mourn_theme_last' || e.key === 'mourn_theme_enabled') {
-        Object.keys(defaults).forEach(function (key) {
+  window.addEventListener('storage', function (e) {
+    if (e.key === null || e.key === 'mourn_device_appearance') applyAppearance(readAppearance());
+    if (e.key === 'mourn_device_appearance') return;
+    if (!tray) return;
+    if (e.key === null || e.key === 'mourn_theme_last' || e.key === 'mourn_theme_enabled') {
+      Object.keys(defaults).forEach(function (key) {
+        root.style.removeProperty('--m-' + key + '-rgb');
+      });
+      ['inputBg', 'inputText', 'bubbleBg', 'bubbleText', 'sendBg', 'sendText'].forEach(
+        function (key) {
           root.style.removeProperty('--m-' + key + '-rgb');
-        });
-        ['inputBg', 'inputText', 'bubbleBg', 'bubbleText', 'sendBg', 'sendText'].forEach(
-          function (key) {
-            root.style.removeProperty('--m-' + key + '-rgb');
-          },
-        );
-        [
-          '--m-accent-hover',
-          '--m-accent-active',
-          '--m-focus-ring',
-          '--m-space-unit',
-          '--m-row-h',
-          '--m-font-step',
-        ].forEach(function (key) {
-          root.style.removeProperty(key);
-        });
-        [
-          'clientTheme',
-          'theme',
-          'themeAccent',
-          'density',
-          'chatSize',
-          'chatDensity',
-          'font',
-          'frosted',
-        ].forEach(function (key) {
-          delete root.dataset[key];
-        });
-        syncFrostedBody();
-        apply();
-      }
-    });
+        },
+      );
+      [
+        '--m-accent-hover',
+        '--m-accent-active',
+        '--m-focus-ring',
+        '--m-space-unit',
+        '--m-row-h',
+        '--m-font-step',
+      ].forEach(function (key) {
+        root.style.removeProperty(key);
+      });
+      [
+        'clientTheme',
+        'theme',
+        'themeAccent',
+        'density',
+        'chatSize',
+        'chatDensity',
+        'font',
+        'frosted',
+      ].forEach(function (key) {
+        delete root.dataset[key];
+      });
+      syncFrostedBody();
+      apply();
+    }
+  });
 })();

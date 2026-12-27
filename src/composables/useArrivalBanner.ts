@@ -19,6 +19,8 @@ export interface ArrivalBannerPayload {
   body: string;
   linkId?: string | null;
   groupId?: string | null;
+  /** Push event name; lets the banner route security/account events explicitly. */
+  event?: string | null;
   avatarUrl?: string | null;
   /** How long the banner stays up; the progress bar is driven by the same value. */
   durationMs?: number;

@@ -260,7 +260,7 @@ onUnmounted(clearTicketMessagePrefill);
 
 .tickets-status,
 .tickets-mine-type {
-  border-radius: 0 !important;
+  border-radius: var(--m-radius-sm) !important;
   font-family: var(--font-mono) !important;
   font-size: var(--fs-xs) !important;
 }
@@ -344,7 +344,7 @@ onUnmounted(clearTicketMessagePrefill);
 
 .tickets-secondary-btn {
   border: 1px solid var(--dash-border) !important;
-  border-radius: 0 !important;
+  border-radius: var(--m-radius-control) !important;
   background: var(--dash-card) !important;
   color: var(--dash-text) !important;
   font-family: var(--font-mono);

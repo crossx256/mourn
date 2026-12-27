@@ -47,7 +47,7 @@ export const useNotificationsStore = defineStore('notifications', {
       return cookie ? decodeURIComponent(cookie.slice('csrfToken='.length)) : '';
     },
 
-    async fetchNotifications() {
+    async fetchNotifications(options: { silent?: boolean } = {}) {
       const operation = captureAccountOperation();
       this.loading = true;
       this.error = null;
@@ -61,12 +61,15 @@ export const useNotificationsStore = defineStore('notifications', {
         // a graveyard letter decision, type OTHER) becomes visible. To honor the
         // "alert next time they open Mourn (with the notification sound)"
         // requirement, ring once if there is any NEW unread item we haven't seen.
+        // Push-triggered reconciliation passes `silent` because the push arrival
+        // path already presented the single foreground banner/sound (or the OS
+        // notification owns the background case).
         const knownIds = new Set(this.notifications.map((n) => n.id));
         const hasNewUnread = fresh.some((n) => !n.isRead && !knownIds.has(n.id));
 
         this.notifications = fresh;
 
-        if (hasNewUnread) {
+        if (hasNewUnread && !options.silent) {
           // Single chime for the new batch (mirrors the vault ">3 -> one chime"
           // pattern) — do NOT ring once per notification.
           void playNotificationSound().catch(() => {
@@ -101,6 +104,15 @@ export const useNotificationsStore = defineStore('notifications', {
         const notification = this.notifications.find((n) => n.id === notificationId);
         if (notification) {
           notification.isRead = true;
+          const data = notification.data as Record<string, unknown> | undefined;
+          const linkId = typeof data?.linkId === 'string' ? data.linkId : '';
+          const groupId = typeof data?.groupId === 'string' ? data.groupId : '';
+          const conversationKey = linkId ? `link:${linkId}` : groupId ? `group:${groupId}` : '';
+          if (conversationKey) {
+            void import('src/services/mobilePush')
+              .then((mobilePush) => mobilePush.clearDeliveredPushForConversation(conversationKey))
+              .catch(() => {});
+          }
         }
       } catch (err: unknown) {
         operation.assertCurrent();

@@ -14,7 +14,6 @@
             dark
             outlined
             dense
-            square
             class="dashboard-no-label-field"
           />
         </div>
@@ -31,7 +30,6 @@
             dark
             outlined
             dense
-            square
             autogrow
           />
         </div>
@@ -57,7 +55,6 @@
                 dark
                 outlined
                 dense
-                square
                 class="flex-1 dashboard-no-label-field"
               />
               <q-btn

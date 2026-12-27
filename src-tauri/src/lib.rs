@@ -1026,6 +1026,8 @@ pub fn run() {
             #[cfg(target_os = "linux")]
             native_call::native_call_support,
             #[cfg(target_os = "linux")]
+            native_call::native_call_status,
+            #[cfg(target_os = "linux")]
             native_call::native_call_microphones,
             #[cfg(target_os = "linux")]
             native_call::native_call_open,

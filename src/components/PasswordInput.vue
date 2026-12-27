@@ -1,5 +1,5 @@
 <template>
-  <q-input v-model="model" :type="visible ? 'text' : 'password'" dense outlined square>
+  <q-input v-model="model" :type="visible ? 'text' : 'password'" dense outlined>
     <template #append>
       <button
         type="button"

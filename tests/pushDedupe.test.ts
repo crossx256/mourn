@@ -11,7 +11,11 @@ import {
   ARRIVAL_TTL_MS,
   arrivalKeyFor,
   createTtlDedupe,
+  foregroundPresentationFor,
+  isActiveConversationPush,
+  isCallPushEvent,
   notificationKeyFor,
+  pushDestinationFor,
 } from '../src/services/pushDedupe';
 
 describe('notificationKeyFor (stable per-conversation key)', () => {
@@ -72,6 +76,89 @@ describe('arrivalKeyFor (identity of one logical arrival)', () => {
     );
     expect(arrivalKeyFor({ event: 'WATCHER_ALERT' })).toBe('WATCHER_ALERT');
     expect(arrivalKeyFor({})).toBe('UNKNOWN');
+  });
+});
+
+describe('foreground presentation matrix', () => {
+  const base = { visible: true, activeConversation: false, muted: false, bannerEnabled: true };
+
+  it('treats active and muted conversations as reconcile-only, never banner/sound', () => {
+    for (const ctx of [
+      { ...base, activeConversation: true },
+      { ...base, muted: true },
+    ]) {
+      const decision = foregroundPresentationFor({ event: 'GROUP_MESSAGE_RECEIVED', groupId: 'g1' }, ctx);
+      expect(decision).toEqual({ mode: 'reconcile', banner: false, sound: false });
+    }
+  });
+
+  it('delegates direct messages to the decrypted Vault arrival path', () => {
+    expect(foregroundPresentationFor({ event: 'INCOMING_MESSAGE', linkId: 'l1' }, base)).toEqual({
+      mode: 'delegate',
+      banner: false,
+      sound: false,
+    });
+  });
+
+  it('gives non-active group messages one banner and lets GroupStore own the sound', () => {
+    expect(foregroundPresentationFor({ event: 'GROUP_MESSAGE_RECEIVED', groupId: 'g1' }, base)).toEqual({
+      mode: 'banner',
+      banner: true,
+      sound: false,
+    });
+  });
+
+  it('announces non-conversation events once with banner+sound and respects settings', () => {
+    expect(foregroundPresentationFor({ event: 'WATCHER_ALERT' }, base)).toEqual({
+      mode: 'banner',
+      banner: true,
+      sound: true,
+    });
+    expect(foregroundPresentationFor({ event: 'WATCHER_ALERT' }, { ...base, bannerEnabled: false })).toEqual({
+      mode: 'banner',
+      banner: false,
+      sound: true,
+    });
+  });
+
+  it('does nothing while hidden, for calls, or for control frames', () => {
+    expect(foregroundPresentationFor({ event: 'WATCHER_ALERT' }, { ...base, visible: false }).mode).toBe('none');
+    expect(foregroundPresentationFor({ event: 'INCOMING_CALL', callId: 'c1' }, base).mode).toBe('none');
+    expect(isCallPushEvent({ event: 'INCOMING_CALL' })).toBe(true);
+    expect(foregroundPresentationFor({ event: 'GROUP_MLS_WELCOME' }, base).mode).toBe('none');
+  });
+
+  it('detects the active conversation from raw ids or conversationKey', () => {
+    expect(isActiveConversationPush(
+      { event: 'INCOMING_MESSAGE', conversationKey: 'link:l1' },
+      { activeLinkId: 'l1', activeGroupId: null },
+    )).toBe(true);
+    expect(isActiveConversationPush(
+      { event: 'GROUP_MESSAGE_RECEIVED', groupId: 'g1' },
+      { activeLinkId: 'l1', activeGroupId: 'g1' },
+    )).toBe(true);
+    expect(isActiveConversationPush(
+      { event: 'INCOMING_MESSAGE', linkId: 'l2' },
+      { activeLinkId: 'l1', activeGroupId: null },
+    )).toBe(false);
+  });
+});
+
+describe('pushDestinationFor (explicit tap destinations)', () => {
+  it('routes security/account events to explicit dashboard tabs', () => {
+    expect(pushDestinationFor({ event: 'WATCHER_ALERT' })).toEqual({ kind: 'dashboard', tab: 'watcher' });
+    expect(pushDestinationFor({ event: 'SUSPICIOUS_ACTIVITY' })).toEqual({ kind: 'dashboard', tab: 'security' });
+    expect(pushDestinationFor({ event: 'LOGIN_SUCCESS' })).toEqual({ kind: 'dashboard', tab: 'security' });
+    expect(pushDestinationFor({ event: 'ACCOUNT_LOGIN' })).toEqual({ kind: 'dashboard', tab: 'security' });
+  });
+
+  it('routes conversations to their link/group and falls back to messages', () => {
+    expect(pushDestinationFor({ event: 'INCOMING_MESSAGE', linkId: 'l1' })).toEqual({ kind: 'link', id: 'l1' });
+    expect(pushDestinationFor({ event: 'INCOMING_MESSAGE', conversationKey: 'link:l2' })).toEqual({ kind: 'link', id: 'l2' });
+    expect(pushDestinationFor({ event: 'GROUP_MESSAGE_RECEIVED', groupId: 'g1' })).toEqual({ kind: 'group', id: 'g1' });
+    expect(pushDestinationFor({ event: 'LINK_REQUEST', linkId: 'pending-link' })).toEqual({ kind: 'messages' });
+    expect(pushDestinationFor({ event: 'GROUP_INVITE', groupId: 'g-invite' })).toEqual({ kind: 'messages' });
+    expect(pushDestinationFor({ event: 'UNKNOWN_EVENT' })).toEqual({ kind: 'messages' });
   });
 });
 

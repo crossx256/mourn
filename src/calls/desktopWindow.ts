@@ -1,4 +1,5 @@
 import type { ClientCallState, EndReason, QualityBucket } from 'src/calls/types';
+import type { Appearance } from 'src/theme/preferences';
 
 /** Serializable call state mirrored from the main window into the Tauri call window. */
 export interface DesktopCallSnapshot {
@@ -22,6 +23,8 @@ export interface DesktopCallSnapshot {
   reason: EndReason | null;
   canCall: boolean;
   android: boolean;
+  /** Validated device appearance only; never the full theme store. */
+  appearance?: Appearance;
 }
 
 /** Commands the call window may send back to the window that owns the call engine. */

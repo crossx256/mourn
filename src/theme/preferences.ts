@@ -3,6 +3,31 @@ import { isAllowedAccent } from './ramp';
 export const MAX_PERSONAL_PRESETS = 3;
 // Already-saved lists from older releases may contain up to five snapshots.
 const LEGACY_MAX_PERSONAL_PRESETS = 5;
+export type Appearance = 'modern' | 'legacy';
+export const DEFAULT_APPEARANCE: Appearance = 'modern';
+// Device-scoped, independent of the account-synced palette preferences.
+// Mirror in public/theme-prepaint.js.
+export const APPEARANCE_STORAGE_KEY = 'mourn_device_appearance';
+export const normalizeAppearance = (value: unknown): Appearance =>
+  value === 'legacy' ? 'legacy' : DEFAULT_APPEARANCE;
+export function readAppearancePreference(): Appearance {
+  try {
+    if (typeof localStorage === 'undefined') return DEFAULT_APPEARANCE;
+    return normalizeAppearance(localStorage.getItem(APPEARANCE_STORAGE_KEY));
+  } catch {
+    return DEFAULT_APPEARANCE;
+  }
+}
+export function writeAppearancePreference(value: unknown): Appearance {
+  const appearance = normalizeAppearance(value);
+  try {
+    if (typeof localStorage !== 'undefined')
+      localStorage.setItem(APPEARANCE_STORAGE_KEY, appearance);
+  } catch {
+    /* storage is optional */
+  }
+  return appearance;
+}
 export type Density = 'compact' | 'comfortable' | 'spacious';
 export type BackdropPattern =
   | 'none'

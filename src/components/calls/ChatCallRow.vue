@@ -70,6 +70,7 @@ const disabled = computed(() => !props.callable || props.disabled === true);
   min-height: var(--ctl-h-sm);
   padding: 0 var(--sp-3);
   border: 1px solid var(--dash-border);
+  border-radius: var(--m-radius-control);
   background: var(--dash-panel);
   color: var(--dash-muted);
   font-size: var(--fs-xs);

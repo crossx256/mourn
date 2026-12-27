@@ -23,6 +23,17 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
 
+            <!-- Registration activation links: https://mourn.live/register?token=... -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data
+                    android:scheme="https"
+                    android:host="mourn.live"
+                    android:path="/register" />
+            </intent-filter>
+
         </activity>
 
         <service android:name=".calls.CallForegroundService"
@@ -48,9 +59,9 @@
         </provider>
 
         <!-- Push display defaults. The channel id must match ANDROID_CHANNEL_ID in
-             src/services/mobilePush.ts (created at runtime) and the channel_id the
-             backend sends. The icon is a white-on-transparent status-bar glyph;
-             Android tints it. -->
+             src/services/mobilePush.ts, PushChannels.DEFAULT_CHANNEL_ID in native
+             MainActivity, and the channel_id the backend sends. The icon is a
+             white-on-transparent status-bar glyph; Android tints it. -->
         <meta-data
             android:name="com.google.firebase.messaging.default_notification_icon"
             android:resource="@drawable/ic_stat_mourn" />
@@ -76,6 +87,8 @@
          The @capacitor/push-notifications plugin declares no permissions of its own,
          so targetSdk 36 without this line means silent, undeliverable notifications. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Direct signed-APK updates: Android still shows its own confirmation prompt. -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <!-- Without this Android puts the app in a restricted standby bucket after a
          period of no use and then delivers no FCM messages at all until the app is
          opened again (no background/killed notifications). -->

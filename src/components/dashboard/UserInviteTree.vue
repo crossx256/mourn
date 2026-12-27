@@ -7,7 +7,6 @@
           v-model="searchQuery"
           dense
           outlined
-          square
           placeholder="search user"
           aria-label="search user"
           class="tree-search"

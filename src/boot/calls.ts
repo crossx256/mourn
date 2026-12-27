@@ -202,10 +202,16 @@ export function installCalls() {
   );
   // Config polling makes the server kill switch effective without a new release.
   const poll = setInterval(() => {
-    if (auth.isLoggedIn && vault.deviceId) void calls.refreshConfig();
+    if (auth.isLoggedIn && vault.deviceId) {
+      void calls.refreshConfig();
+      void calls.refreshCallSupport?.();
+    }
   }, 30_000);
   const focus = () => {
-    if (auth.isLoggedIn && vault.deviceId) void calls.refreshConfig();
+    if (auth.isLoggedIn && vault.deviceId) {
+      void calls.refreshConfig();
+      void calls.refreshCallSupport?.();
+    }
   };
   window.addEventListener('focus', focus);
   if (import.meta.hot)

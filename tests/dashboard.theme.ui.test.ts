@@ -292,4 +292,16 @@ describe('Dashboard theme save and leave controls', () => {
     unmounts.pop()!();
     expect(ui.theme.cancel).toHaveBeenCalledOnce();
   });
+  it('keeps appearance as an immediate device preference outside the saved theme snapshot', async () => {
+    const source = readFileSync(
+      new URL('../src/components/dashboard/ThemeTab.vue', import.meta.url),
+      'utf8',
+    );
+    expect(source).toContain('data-field="theme-appearance"');
+    expect(source).toContain('data-field="theme-appearance-preview"');
+    expect(source).toContain('theme.setAppearance(appearance)');
+    expect(source).toContain('var(--m-radius-dialog)');
+    const { defaults } = await import('../src/theme/preferences');
+    expect(defaults()).not.toHaveProperty('appearance');
+  });
 });

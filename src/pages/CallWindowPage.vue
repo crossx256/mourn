@@ -18,6 +18,7 @@
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
 import type { DesktopCallSnapshot, CallWindowCommand } from 'src/calls/desktopWindow';
 import CallPanel from 'src/components/calls/CallPanel.vue';
+import { applyAppearance } from 'src/theme/apply';
 
 type InvokeFn = <T = unknown>(cmd: string, args?: Record<string, unknown>) => Promise<T>;
 
@@ -25,6 +26,11 @@ const snapshot = ref<DesktopCallSnapshot | null>(null);
 const compact = ref(false);
 let invokeFn: InvokeFn | null = null;
 let unlisteners: Array<() => void> = [];
+
+function adoptSnapshot(next: DesktopCallSnapshot | null) {
+  if (next?.appearance) applyAppearance(next.appearance);
+  snapshot.value = next;
+}
 
 const live = computed(
   () => snapshot.value !== null && !['IDLE', 'ENDED'].includes(snapshot.value.phase),
@@ -58,7 +64,7 @@ onMounted(async () => {
     invokeFn = invoke as InvokeFn;
     unlisteners = [
       await event.listen<DesktopCallSnapshot>('call-window-state', (payload) => {
-        if (payload.payload) snapshot.value = payload.payload;
+        if (payload.payload) adoptSnapshot(payload.payload);
       }),
       // Alt+F4 and friends: shrink a live call, close a finished one.
       await event.listen('call-window-close-requested', () => {
@@ -69,7 +75,7 @@ onMounted(async () => {
     const initial = await invokeFn<DesktopCallSnapshot | null>('get_call_window_state').catch(
       () => null,
     );
-    if (initial) snapshot.value = initial;
+    if (initial) adoptSnapshot(initial);
     await invokeFn('call_window_ready').catch(() => {});
   } catch (err) {
     console.warn('[CallWindow] Failed to bind call window bridge', err);
@@ -89,6 +95,7 @@ onUnmounted(() => {
   box-sizing: border-box;
   overflow: hidden;
   border: 1px solid var(--dash-border-hover);
+  border-radius: var(--m-radius-panel);
   background: rgb(var(--m-bg-rgb));
 }
 .call-window__loading {

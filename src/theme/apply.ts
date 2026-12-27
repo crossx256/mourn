@@ -1,7 +1,7 @@
 import { setCssVar } from 'quasar';
 import { DEFAULT_THEME, type ColorToken } from './tokens';
 import { PRESETS } from './presets';
-import type { ThemePrefs } from './preferences';
+import { normalizeAppearance, type Appearance, type ThemePrefs } from './preferences';
 // Tokens that carry a page's own brand ink (leaderboard) must follow the active
 // accent, otherwise those surfaces stay crimson under every preset. Mirror any
 // change here in public/theme-prepaint.js: the pre-hydration paint must agree.
@@ -122,10 +122,15 @@ export function applyFrosted(enabled: boolean) {
   document.body?.classList.toggle('theme-frosted', enabled);
 }
 const brandBefore = new Map<string, string>();
-export function applyTheme(p: ThemePrefs) {
+export function applyAppearance(appearance: Appearance) {
+  const root = typeof document === 'undefined' ? undefined : document.documentElement;
+  if (root?.dataset) root.dataset.appearance = normalizeAppearance(appearance);
+}
+export function applyTheme(p: ThemePrefs, appearance: Appearance = 'modern') {
   const root = document.documentElement,
     colors = resolveTheme(p),
     d = deriveAccent(colors.accent);
+  applyAppearance(appearance);
   for (const [key, value] of Object.entries(colors))
     root.style.setProperty(`--m-${key}-rgb`, hexToTriplet(value));
   for (const key of ['hover', 'active'] as const)
@@ -185,6 +190,7 @@ export function clearTheme() {
     'chatDensity',
     'font',
     'frosted',
+    'appearance',
   ])
     delete root.dataset[key];
 }

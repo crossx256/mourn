@@ -73,11 +73,15 @@ function mount({
   });
   const theme = Vue.reactive({
     prefs: preferences.defaults(),
+    appearance: 'modern' as preferences.Appearance,
     dirty: false,
     pending: false,
     error: '',
     preview: vi.fn((p: preferences.ThemePrefs) => {
       theme.prefs = preferences.clone(p);
+    }),
+    setAppearance: vi.fn((value: preferences.Appearance) => {
+      theme.appearance = value;
     }),
     cancel: vi.fn(),
     reset: vi.fn(),
@@ -150,6 +154,25 @@ const payload = () => ({
 });
 
 describe('ThemeTab interactions', () => {
+  it('switches Modern/Legacy immediately as a device preference with a live preview', async () => {
+    const ui = mount();
+    const choice = ui.field('theme-appearance');
+    const modern = ui.all(choice).find((n) => n.type === 'q-btn' && n.props.label === 'Modern')!;
+    const legacy = ui.all(choice).find((n) => n.type === 'q-btn' && n.props.label === 'Legacy')!;
+    expect(modern.props['aria-pressed']).toBe(true);
+    expect(legacy.props['aria-pressed']).toBe(false);
+    expect(ui.field('theme-appearance-preview')).toBeTruthy();
+    await legacy.props.onClick();
+    await Vue.nextTick();
+    expect(ui.theme.setAppearance).toHaveBeenCalledWith('legacy');
+    expect(ui.theme.appearance).toBe('legacy');
+    expect(ui.theme.preview).not.toHaveBeenCalled();
+    expect(
+      ui.all(choice).find((n) => n.type === 'q-btn' && n.props.label === 'Legacy')!.props[
+        'aria-pressed'
+      ],
+    ).toBe(true);
+  });
   it('keeps the selected color in the native picker and explains accessible rendering', async () => {
     const ui = mount({ mobile: true });
     const accent = ui.field('theme-accent-picker');

@@ -48,6 +48,7 @@ fn main() {
             "set_badge_count",
             // Linux only; see src/native_call.
             "native_call_support",
+            "native_call_status",
             "native_call_microphones",
             "native_call_open",
             "native_call_offer",

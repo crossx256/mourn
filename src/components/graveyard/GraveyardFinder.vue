@@ -155,7 +155,7 @@ defineExpose({ openSearch });
   font-family: inherit;
   font-weight: 300;
   cursor: pointer;
-  border-radius: 0; // Mourn: never round corners
+  border-radius: var(--m-radius-control); // Mourn: never round corners
   transition:
     background 0.3s,
     color 0.3s;
@@ -189,7 +189,7 @@ defineExpose({ openSearch });
   font-family: inherit;
   font-size: var(--fs-sm);
   letter-spacing: var(--ls-tight);
-  border-radius: 0;
+  border-radius: var(--m-radius-control);
   outline: none;
   transition: border-color 0.2s;
 

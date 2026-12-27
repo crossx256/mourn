@@ -85,17 +85,13 @@
                 <span v-if="device.suspicious" class="suspicion-dot" aria-hidden="true" />
                 <span class="sec-name">{{ device.deviceName || 'unnamed device' }}</span>
                 <span class="sec-tags">
-                  <q-badge v-if="device.isCurrent" square color="primary" text-color="white">
+                  <q-badge v-if="device.isCurrent" color="primary" text-color="white">
                     current
                   </q-badge>
-                  <q-badge
-                    square
-                    :color="device.isTrusted ? 'positive' : 'grey-8'"
-                    text-color="white"
-                  >
+                  <q-badge :color="device.isTrusted ? 'positive' : 'grey-8'" text-color="white">
                     {{ device.isTrusted ? 'trusted' : 'not trusted' }}
                   </q-badge>
-                  <q-badge v-if="device.suspicious" square color="negative" text-color="white">
+                  <q-badge v-if="device.suspicious" color="negative" text-color="white">
                     suspicious
                   </q-badge>
                 </span>
@@ -133,22 +129,19 @@
                 <span v-if="session.suspicious" class="suspicion-dot" aria-hidden="true" />
                 <span class="sec-name">{{ session.deviceName || 'unnamed session' }}</span>
                 <span class="sec-tags">
-                  <q-badge v-if="session.isCurrent" square color="primary" text-color="white">
+                  <q-badge v-if="session.isCurrent" color="primary" text-color="white">
                     current
                   </q-badge>
-                  <q-badge square color="positive" text-color="white"> active </q-badge>
+                  <q-badge color="positive" text-color="white"> active </q-badge>
                   <q-badge
                     v-if="session.isRegisteredDevice"
-                    square
                     :color="session.isTrusted ? 'positive' : 'grey-8'"
                     text-color="white"
                   >
                     {{ session.isTrusted ? 'trusted' : 'not trusted' }}
                   </q-badge>
-                  <q-badge v-else square color="grey-8" text-color="white">
-                    unregistered device
-                  </q-badge>
-                  <q-badge v-if="session.suspicious" square color="negative" text-color="white">
+                  <q-badge v-else color="grey-8" text-color="white"> unregistered device </q-badge>
+                  <q-badge v-if="session.suspicious" color="negative" text-color="white">
                     suspicious
                   </q-badge>
                 </span>
@@ -185,7 +178,6 @@
           <q-badge
             v-for="badge in detailsBadges"
             :key="badge.label"
-            square
             :color="badge.color"
             text-color="white"
           >
@@ -642,7 +634,7 @@ onBeforeUnmount(() => {
   height: 0.4rem;
   flex: 0 0 auto;
   background: var(--dash-error);
-  border-radius: 0;
+  border-radius: var(--m-radius-sm);
 }
 
 /* --- Details popup --- */
@@ -652,7 +644,7 @@ onBeforeUnmount(() => {
   color: var(--dash-muted);
   background: var(--dash-bg);
   border: 1px solid var(--dash-border);
-  border-radius: 0;
+  border-radius: var(--m-radius-panel);
   font-size: var(--fs-sm);
   text-align: center;
 }

@@ -10,6 +10,7 @@ import type {
 } from './types';
 import { END_REASONS, toEndInputReason } from './codec';
 import type { CallStats } from './media/browserMedia';
+import { recordCallStage } from './diagnostics';
 export type QualityReport = Pick<CallStats, 'relayed' | 'qualityBucket'>;
 export function callErrorCode(error: unknown): string {
   const responseCode = (error as { response?: { data?: { code?: unknown } } } | null)?.response?.data?.code;
@@ -312,6 +313,7 @@ export class CallManager {
       if (state.role !== 'callee') return;
       if (body.attempt < state.attempt || body.attempt > state.attempt + 1) return;
       this.offers.set(body.dev, body);
+      recordCallStage('OFFER_RECEIVED', { attempt: body.attempt });
       await this.dispatch({
         type: 'OFFER',
         callId: body.cid,
@@ -321,6 +323,7 @@ export class CallManager {
     } else if (body.t === 'answer') {
       if (state.role !== 'caller') return;
       this.answers.set(body.dev, body);
+      recordCallStage('ANSWER_RECEIVED', { attempt: body.attempt });
       if (!state.winnerDeviceId) {
         const call = await this.options.api.get(body.cid);
         if (generation !== this.generation || !this.busy || this.call?.id !== body.cid) return;
@@ -462,10 +465,21 @@ export class CallManager {
   private newMedia(target: string): CallMedia {
     const generation = this.generation;
     const current = () => generation === this.generation && this.busy && this.media.get(target) === media;
+    let reportedRoute: 'direct' | 'relay' | null = null;
+    let reportedAudio = false;
     const media = this.options.createMedia({
       onStats: stats => {
         if (!current() || this.state.phase !== 'ACTIVE') return;
         if (this.state.role === 'caller' && this.state.winnerDeviceId !== target) return;
+        const route = stats.relayed ? 'relay' : 'direct';
+        if (reportedRoute !== route) {
+          reportedRoute = route;
+          recordCallStage(route === 'relay' ? 'MEDIA_ROUTE_RELAY' : 'MEDIA_ROUTE_DIRECT');
+        }
+        if (!reportedAudio && stats.level > 0) {
+          reportedAudio = true;
+          recordCallStage('MEDIA_AUDIO_RECEIVED');
+        }
         const rank = { good: 0, fair: 1, poor: 2 };
         const qualityBucket = this.quality && rank[this.quality.qualityBucket] > rank[stats.qualityBucket] ? this.quality.qualityBucket : stats.qualityBucket;
         this.quality = { relayed: !!stats.relayed || !!this.quality?.relayed, qualityBucket };
@@ -488,6 +502,9 @@ export class CallManager {
       onConnectionState: (value, attempt) => {
         if (!current() || this.state.phase === 'IDLE' || this.state.phase === 'ENDED') return;
         if (this.state.role === 'caller' && this.state.winnerDeviceId !== target) return;
+        if (value === 'connected') recordCallStage('MEDIA_CONNECTED', { attempt });
+        else if (value === 'disconnected') recordCallStage('MEDIA_DISCONNECTED', { attempt });
+        else if (value === 'failed') recordCallStage('MEDIA_FAILED', { attempt });
         const type =
           value === 'connected'
             ? 'MEDIA_CONNECTED'
@@ -500,6 +517,7 @@ export class CallManager {
       },
       onError: (code: string) => {
         if (current() && this.state.phase !== 'IDLE' && this.state.phase !== 'ENDED') {
+          recordCallStage('MEDIA_ERROR', { attempt: this.state.attempt, code });
           this.options.onError?.(code);
           void this.dispatch({
             type: 'MEDIA_ERROR',
@@ -540,6 +558,7 @@ export class CallManager {
       const offer = { ...this.base(attempt), t: 'offer' as const, media: 'audio' as const, sdp, ts: Date.now() };
       this.outgoingOffers.set(target, offer);
       await this.send(target, offer);
+      recordCallStage('OFFER_SENT', { attempt });
     } catch (error) {
       const state = this.state;
       // A valid answer can retire this fork or supersede its negotiation while
@@ -606,6 +625,7 @@ export class CallManager {
     if (effect.type === 'REPORT_END') {
       if (this.call) this.ended.add(this.call.id);
       if (this.ended.size > 256) this.ended.delete(this.ended.values().next().value!);
+      recordCallStage('CALL_ENDED', { code: effect.reason.toUpperCase().replace(/-/g, '_') });
       this.options.onEnded?.(effect.reason);
       return;
     }
@@ -759,6 +779,7 @@ export class CallManager {
         sdp,
         ts: Date.now(),
       });
+      recordCallStage('ANSWER_SENT', { attempt: effect.attempt });
       return;
     }
     if (effect.type === 'APPLY_ANSWER') {

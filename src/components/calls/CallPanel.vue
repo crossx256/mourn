@@ -228,6 +228,7 @@ const levelStyle = computed(() => {
   height: var(--ctl-h-sm);
   padding: 0;
   border: 0;
+  border-radius: var(--m-radius-control);
   background: transparent;
   color: var(--dash-muted);
   cursor: pointer;
@@ -253,6 +254,7 @@ const levelStyle = computed(() => {
   width: 112px;
   height: 112px;
   border: 1px solid var(--dash-border-hover);
+  border-radius: var(--m-radius-panel);
   outline: 0 solid rgb(var(--m-accent-rgb) / 0.5);
   background: var(--dash-panel);
   font-size: var(--fs-3xl);
@@ -321,6 +323,7 @@ const levelStyle = computed(() => {
   width: 56px;
   height: 56px;
   border: 1px solid var(--dash-border-hover);
+  border-radius: var(--m-radius-control);
   background: var(--dash-panel);
   transition:
     background 0.15s ease,

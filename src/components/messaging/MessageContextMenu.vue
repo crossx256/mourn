@@ -175,6 +175,7 @@ defineEmits<{
   min-width: 180px;
   padding: 4px 0;
   border: 1px solid #1a1a1a;
+  border-radius: var(--m-radius-panel);
   background: #0c0c0c;
   box-shadow: 0 8px 32px rgba(0, 0, 0, 0.8);
 }
@@ -191,7 +192,7 @@ defineEmits<{
   align-items: center;
   justify-content: center;
   border: 0;
-  border-radius: 0;
+  border-radius: var(--m-radius-control);
   background: none;
   cursor: pointer;
   transition: background 0.1s;

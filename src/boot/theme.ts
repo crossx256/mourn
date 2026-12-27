@@ -3,6 +3,7 @@ import { watch } from 'vue';
 import { useAuthStore } from 'src/stores/auth';
 import { useDevicePreferencesStore } from 'src/stores/devicePreferences';
 import { THEME_ENABLED, useThemeStore } from 'src/stores/theme';
+import { APPEARANCE_STORAGE_KEY } from 'src/theme/preferences';
 export default defineBoot(({ router }) => {
   if (typeof window === 'undefined') return;
   try {
@@ -10,11 +11,15 @@ export default defineBoot(({ router }) => {
   } catch {
     /* optional cache */
   }
+  const theme = useThemeStore();
+  theme.hydrateAppearance();
   if (!THEME_ENABLED) return;
-  const theme = useThemeStore(),
-    auth = useAuthStore(),
+  const auth = useAuthStore(),
     device = useDevicePreferencesStore();
   device.hydrate();
+  window.addEventListener('storage', (event) => {
+    if (event.key === null || event.key === APPEARANCE_STORAGE_KEY) theme.reloadAppearance();
+  });
   watch(
     () =>
       [router.currentRoute.value, device.performanceMode, theme.prefs.extras.reduceMotion] as const,

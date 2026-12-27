@@ -20,7 +20,6 @@
         <q-input
           v-model="filter"
           outlined
-          square
           dense
           clearable
           placeholder="search icons"
@@ -70,7 +69,6 @@
         <q-file
           v-model="uploadFile"
           outlined
-          square
           dense
           accept="image/png,image/jpeg,image/webp,image/gif"
           label="png, jpeg, webp or gif"

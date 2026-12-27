@@ -1,10 +1,25 @@
 :root {
+  // Appearance radius policy. Modern is the default; Legacy derives from the
+  // pre-Modern square surfaces. Components consume these roles instead of
+  // hard-coded literal corners.
+  --m-radius-sm: 4px;
+  --m-radius-control: 8px;
+  --m-radius-panel: 12px;
+  --m-radius-dialog: 16px;
+
   // Historical utility colors are intentionally independent of client palettes.
   --m-legacyBg-rgb: 13 17 23;
   --m-legacyBorder-rgb: 48 54 61;
   --m-legacyWarning-rgb: 210 153 34;
   --m-legacyAccentDark-rgb: 65 1 1;
   --m-legacyVaultMuted-rgb: 119 119 119;
+}
+
+:root[data-appearance='legacy'] {
+  --m-radius-sm: 0px;
+  --m-radius-control: 0px;
+  --m-radius-panel: 0px;
+  --m-radius-dialog: 0px;
 }
 
 // Defaults must exist even when the client theme is OFF (VITE_CLIENT_THEMES unset):

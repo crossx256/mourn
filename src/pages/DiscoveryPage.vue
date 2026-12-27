@@ -146,7 +146,7 @@
       <q-card
         v-if="selectedUser"
         class="bg-dash-panel text-dash-text border border-dash-border"
-        style="min-width: 380px; max-width: 440px; border-radius: 0"
+        style="min-width: 380px; max-width: 440px; border-radius: var(--m-radius-dialog)"
       >
         <q-card-section class="flex flex-col items-center gap-4 pt-8 pb-4">
           <q-avatar size="80px" class="border-2 border-dash-border">
@@ -336,7 +336,7 @@ function formatDate(dateStr: string) {
 .discovery-card {
   background: #0d0d0d; /* --dash-panel */
   border: 1px solid #1a1a1a; /* --dash-border */
-  border-radius: 0; /* Mourn: square corners */
+  border-radius: var(--m-radius-panel);
   cursor: pointer;
   transition: all 0.15s ease;
 }

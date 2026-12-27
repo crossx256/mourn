@@ -1806,7 +1806,7 @@ async function pickReaction(emoji: string) {
   :deep(.group-input-field .q-field__control) {
     border: 0 !important;
     background: rgba(255, 255, 255, 0.05) !important;
-    border-radius: 0 !important;
+    border-radius: var(--m-radius-control) !important;
     min-height: 40px !important;
     padding: 0 14px !important;
   }
@@ -2105,7 +2105,7 @@ async function pickReaction(emoji: string) {
   min-height: var(--suite-composer-height) !important;
   padding: 0 12px !important;
   border: 1px solid rgb(var(--m-border-rgb)) !important;
-  border-radius: 0 !important;
+  border-radius: var(--m-radius-control) !important;
   background: #111 !important;
 }
 :deep(.group-input-field .q-field__control::before),
@@ -2359,7 +2359,7 @@ async function pickReaction(emoji: string) {
   margin-bottom: 6px;
   max-width: 320px;
   border: 1px solid rgb(var(--m-border-rgb));
-  border-radius: 0;
+  border-radius: var(--m-radius-panel);
   overflow: hidden;
   background: #000;
   line-height: 0;
@@ -2370,7 +2370,7 @@ async function pickReaction(emoji: string) {
   display: block;
   max-width: 100%;
   border: 0;
-  border-radius: 0;
+  border-radius: var(--m-radius-panel);
 }
 
 .vault-blob-media--image img {
@@ -2420,7 +2420,7 @@ async function pickReaction(emoji: string) {
   color: rgb(var(--m-text-rgb));
   background: rgba(0, 0, 0, 0.6);
   border: 1px solid rgba(255, 255, 255, 0.15);
-  border-radius: 0;
+  border-radius: var(--m-radius-control);
   cursor: pointer;
   opacity: 0;
   transition:
@@ -2445,7 +2445,7 @@ async function pickReaction(emoji: string) {
   max-width: 320px;
   padding: 6px 10px;
   border: 1px solid rgb(var(--m-border-rgb));
-  border-radius: 0;
+  border-radius: var(--m-radius-panel);
   background: rgba(255, 255, 255, 0.03);
 }
 
@@ -2505,7 +2505,7 @@ async function pickReaction(emoji: string) {
   max-width: 320px;
   padding: 8px 10px;
   border: 1px solid rgb(var(--m-border-rgb));
-  border-radius: 0;
+  border-radius: var(--m-radius-panel);
   background: rgba(255, 255, 255, 0.03);
 }
 
@@ -2551,7 +2551,7 @@ async function pickReaction(emoji: string) {
 .vault-audio-track {
   position: relative;
   height: 4px;
-  border-radius: 0;
+  border-radius: var(--m-radius-sm);
   background: rgba(255, 255, 255, 0.14);
   cursor: pointer;
 }
@@ -2566,7 +2566,7 @@ async function pickReaction(emoji: string) {
 .vault-audio-fill {
   position: absolute;
   inset: 0 auto 0 0;
-  border-radius: 0;
+  border-radius: var(--m-radius-sm);
   background: rgb(var(--m-accent-rgb, 255 0 0));
   transition: width 0.08s linear;
 }

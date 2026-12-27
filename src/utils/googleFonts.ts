@@ -147,10 +147,35 @@ export function applyUploadedFont(fontUrl: string | null | undefined): 'uploaded
     existing?.remove();
     return 'clear';
   }
-  const safeUrl = sanitizeFontUrl(trimmed);
+  // Only http(s) font assets are accepted. A malformed/unsupported URL must
+  // leave the rest of the profile usable instead of creating a broken @font-face
+  // that some WebViews fail to recover from.
+  let safeUrl: string;
+  try {
+    const parsed = new URL(trimmed, window.location.origin);
+    if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') {
+      existing?.remove();
+      return 'clear';
+    }
+    safeUrl = sanitizeFontUrl(parsed.href);
+  } catch {
+    existing?.remove();
+    return 'clear';
+  }
+  if (!safeUrl) {
+    existing?.remove();
+    return 'clear';
+  }
+  const format = /\.woff2(\?|$)/i.test(safeUrl)
+    ? 'woff2'
+    : /\.woff(\?|$)/i.test(safeUrl)
+      ? 'woff'
+      : /\.(otf)(\?|$)/i.test(safeUrl)
+        ? 'opentype'
+        : 'truetype';
   const css =
     `@font-face{font-family:'${UPLOADED_FONT_FAMILY}';` +
-    `src:url('${safeUrl}') format('truetype');` +
+    `src:url('${safeUrl}') format('${format}');` +
     `font-display:swap;}`;
   if (existing) {
     existing.textContent = css;

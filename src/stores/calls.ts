@@ -6,12 +6,13 @@ import type { MachineState } from 'src/calls/callMachine';
 import type { CallBody, EndReason, ServerCall, ServerCallState } from 'src/calls/types';
 import { END_REASONS } from 'src/calls/codec';
 import type { CallStats } from 'src/calls/media/browserMedia';
-import { BrowserMedia, browserMediaSupport } from 'src/calls/media/browserMedia';
-import { NativeMedia, isNativeCallShell, nativeMediaSupport, nativeMicrophones } from 'src/calls/media/nativeMedia';
+import { BrowserMedia } from 'src/calls/media/browserMedia';
+import { NativeMedia, isNativeCallShell, nativeMicrophones } from 'src/calls/media/nativeMedia';
+import { resolveCallSupport, type CallSupport } from 'src/calls/media/selection';
+import { recordCallStage } from 'src/calls/diagnostics';
 import { callsApi } from 'src/calls/api';
 import { AndroidCalls, isAndroidCallsPlatform } from 'src/calls/android';
 import { callErrorMessage, isMissedCall } from 'src/components/calls/presentation';
-import { mobilePlatform } from 'src/utils/platform';
 
 // Vault owns encryption and live-only delivery. No offline replay or fallback signalling here.
 let transport: CallTransport | null = null;
@@ -30,6 +31,8 @@ export const useCallsStore = defineStore('calls', () => {
   const call = shallowRef<ServerCall | null>(null);
   const enabled = ref(false);
   const supported = ref(false);
+  const supportCode = ref<string | null>(null);
+  const mediaBackend = shallowRef<'native' | 'browser' | null>(null);
   const startupComplete = ref(false);
   const error = ref<string | null>(null);
   const history = shallowRef<ServerCall[]>([]);
@@ -66,8 +69,13 @@ export const useCallsStore = defineStore('calls', () => {
           .map((row, index) => ({ label: row.label || `Microphone ${index + 1}`, value: row.deviceId }));
       if (current !== epoch) return;
       microphones.value = rows;
-    } catch {
-      if (current === epoch) microphoneError.value = 'Microphone list unavailable. Allow microphone access during a call, then refresh.';
+    } catch (cause) {
+      if (current === epoch) {
+        const code = cause instanceof Error ? cause.message : typeof cause === 'string' ? cause : '';
+        microphoneError.value = nativeCalls && ['UNAVAILABLE', 'SOUND_SERVER_UNAVAILABLE'].includes(code)
+          ? 'Audio server unavailable. Check that PulseAudio or PipeWire is running.'
+          : 'Microphone list unavailable. Allow microphone access during a call, then refresh.';
+      }
     } finally { if (current === epoch) microphoneLoading.value = false; }
   }
   function setRingtone(value: 'system' | 'silent') {
@@ -133,7 +141,38 @@ export const useCallsStore = defineStore('calls', () => {
   let lastAccountId = '';
   let teardown: Promise<void> = Promise.resolve();
   let nativeQueue: Promise<void> = Promise.resolve();
+  let supportProbe: Promise<void> | null = null;
   let configRevision = 0;
+  function applySupport(support: CallSupport) {
+    nativeCalls = support.native;
+    supported.value = support.supported;
+    supportCode.value = support.code;
+    mediaBackend.value = support.backend;
+  }
+  // A sound server can start or recover after login. Retry only when the
+  // native shell is present and calls are currently unavailable.
+  async function refreshCallSupport() {
+    const current = epoch;
+    const active = manager.value;
+    if (!accountId || !active || busy.value || supported.value || !isNativeCallShell() || supportProbe) {
+      return supportProbe ?? undefined;
+    }
+    recordCallStage('NATIVE_SUPPORT_REPROBE');
+    supportProbe = (async () => {
+      try {
+        const support = await resolveCallSupport();
+        if (current !== epoch || active !== manager.value || busy.value) return;
+        if (support.backend === mediaBackend.value && support.supported === supported.value && support.code === supportCode.value) return;
+        applySupport(support);
+        if (enabled.value && supported.value) await active.setEnabled(true);
+      } catch {
+        /* Keep the previous bounded status; the next focus or poll retries. */
+      } finally {
+        supportProbe = null;
+      }
+    })();
+    return supportProbe;
+  }
   function nativeFor(current: number, action: () => Promise<unknown>) {
     nativeQueue = nativeQueue.catch(() => {}).then(async () => {
       if (current === epoch) await action();
@@ -170,10 +209,9 @@ export const useCallsStore = defineStore('calls', () => {
     if (current !== epoch) return;
     accountId = userId;
     lastAccountId = userId;
-    const native = isNativeCallShell() && await nativeMediaSupport();
+    const support = await resolveCallSupport();
     if (current !== epoch) return;
-    nativeCalls = native;
-    supported.value = native || (browserMediaSupport().available && mobilePlatform() !== 'ios');
+    applySupport(support);
     loadMissedSeen();
     try {
       alwaysRelay.value = localStorage.getItem(relayKey()) === 'true';
@@ -501,6 +539,9 @@ export const useCallsStore = defineStore('calls', () => {
     linkHistoryStatus.value = {};
     linkHistoryRequests.clear();
     enabled.value = false;
+    supported.value = false;
+    supportCode.value = null;
+    mediaBackend.value = null;
     error.value = null;
     muted.value = false;
     focusMuted = false;
@@ -533,6 +574,8 @@ export const useCallsStore = defineStore('calls', () => {
     call,
     enabled,
     supported,
+    supportCode,
+    mediaBackend,
     error,
     history,
     linkHistory,
@@ -562,6 +605,7 @@ export const useCallsStore = defineStore('calls', () => {
     initialize,
     destroy,
     refreshConfig,
+    refreshCallSupport,
     dial,
     receiveSignal,
     discardInterruptedCalls,

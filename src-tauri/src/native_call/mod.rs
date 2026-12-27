@@ -68,6 +68,11 @@ pub async fn native_call_support() -> bool {
 }
 
 #[tauri::command]
+pub async fn native_call_status() -> pulse::Status {
+    pulse::status().await
+}
+
+#[tauri::command]
 pub async fn native_call_microphones() -> Result<Vec<Microphone>, &'static str> {
     pulse::microphones().await
 }

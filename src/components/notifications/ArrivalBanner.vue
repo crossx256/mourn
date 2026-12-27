@@ -38,6 +38,7 @@
 import { useRouter } from 'vue-router';
 import { useArrivalBanner } from 'src/composables/useArrivalBanner';
 import { useVaultStore } from 'src/stores/vault';
+import { pushDestinationFor } from 'src/services/pushDedupe';
 
 const { banner, dismissArrivalBanner } = useArrivalBanner();
 const router = useRouter();
@@ -62,9 +63,10 @@ function onTouchEnd(event: TouchEvent): void {
 }
 
 /**
- * Tapping the banner opens the conversation it announced, the way Discord does.
- * Selecting the link is what drives the chat open (MessagingPage watches
- * `activeLinkId`); the route push only guarantees we are on the messages surface.
+ * Tapping the banner opens the destination it announced, the way Discord does.
+ * Conversation arrivals recheck local membership before selecting the thread;
+ * security/account arrivals route to their explicit dashboard tab; anything
+ * stale falls back to the messages surface.
  */
 async function openConversation(): Promise<void> {
   if (touchHandled) {
@@ -76,11 +78,44 @@ async function openConversation(): Promise<void> {
   if (!current) return;
   dismissArrivalBanner(current.id);
 
-  if (current.linkId) {
+  const destination = pushDestinationFor({
+    event: current.event ?? undefined,
+    linkId: current.linkId ?? undefined,
+    groupId: current.groupId ?? undefined,
+  });
+
+  if (destination.kind === 'dashboard') {
     try {
-      useVaultStore().activeLinkId = current.linkId;
+      await router.push({ path: '/dashboard', query: { tab: destination.tab } });
     } catch {
-      /* store unavailable — the route push below still lands somewhere sane */
+      /* nothing else to do */
+    }
+    return;
+  }
+
+  if (destination.kind === 'link') {
+    try {
+      const { useLinksStore } = await import('src/stores/links');
+      const link = useLinksStore().links.find((row) => row.id === destination.id);
+      if (link && !['SEVERED', 'DECLINED', 'REJECTED', 'CANCELLED'].includes(String(link.status))) {
+        const vault = useVaultStore();
+        if (typeof vault.setActiveLink === 'function') vault.setActiveLink(destination.id);
+        else vault.activeLinkId = destination.id;
+      }
+    } catch {
+      /* store unavailable — still land on messages below */
+    }
+  } else if (destination.kind === 'group') {
+    try {
+      const { useGroupStore } = await import('src/stores/groupStore');
+      const groupStore = useGroupStore();
+      const group = groupStore.groups?.get(destination.id);
+      if (group && !group.isLeft) {
+        if (typeof groupStore.setActiveGroup === 'function') groupStore.setActiveGroup(destination.id);
+        else groupStore.activeGroupId = destination.id;
+      }
+    } catch {
+      /* store unavailable — still land on messages below */
     }
   }
 
@@ -108,7 +143,7 @@ async function openConversation(): Promise<void> {
   z-index: 9500;
   background: #232428;
   border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 0;
+  border-radius: var(--m-radius-panel);
   box-shadow:
     0 10px 30px rgba(0, 0, 0, 0.55),
     0 2px 6px rgba(0, 0, 0, 0.4);

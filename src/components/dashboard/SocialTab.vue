@@ -57,7 +57,6 @@
             placeholder="https://example.com/you"
             dark
             outlined
-            square
             dense
             :error="!!inputError"
             hide-bottom-space
@@ -80,7 +79,6 @@
             autogrow
             dark
             outlined
-            square
             dense
             placeholder="one per line&#10;title | https://link"
             class="mt-2"
@@ -207,7 +205,6 @@
             placeholder="example.com"
             dark
             outlined
-            square
             dense
             :error="!!domainError"
             hide-bottom-space
@@ -266,7 +263,6 @@
               aria-label="layout"
               dark
               outlined
-              square
               dense
               emit-value
               map-options
@@ -280,7 +276,6 @@
               aria-label="position on page"
               dark
               outlined
-              square
               dense
               emit-value
               map-options
@@ -294,7 +289,6 @@
               aria-label="icon position"
               dark
               outlined
-              square
               dense
               emit-value
               map-options
@@ -308,7 +302,6 @@
               aria-label="hover effect"
               dark
               outlined
-              square
               dense
               emit-value
               map-options
@@ -459,7 +452,6 @@
             placeholder="https://example.com/you"
             dark
             outlined
-            square
             dense
             :error="!!socialInputError"
             hide-bottom-space
@@ -538,7 +530,6 @@
               :options="classicHoverOptions"
               dark
               outlined
-              square
               dense
               class="dashboard-no-label-field"
               emit-value
@@ -1061,7 +1052,7 @@ function clearSocialLink(key: string) {
   text-align: left;
   padding: 12px 14px;
   border: 1px solid var(--dash-border);
-  border-radius: 0;
+  border-radius: var(--m-radius-panel);
   background: transparent;
   color: var(--dash-text);
   cursor: pointer;
@@ -1143,7 +1134,7 @@ function clearSocialLink(key: string) {
   margin-right: -4px;
   padding: 0;
   border: none;
-  border-radius: 0;
+  border-radius: var(--m-radius-sm);
   background: transparent;
   color: var(--dash-muted);
   font-size: var(--fs-lg);
@@ -1170,7 +1161,7 @@ function clearSocialLink(key: string) {
   position: relative;
   z-index: 2;
   border-bottom-color: transparent;
-  border-radius: 0;
+  border-radius: var(--m-radius-panel);
   background: rgba(255, 0, 0, 0.06);
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
 }
@@ -1205,7 +1196,7 @@ function clearSocialLink(key: string) {
   width: 18px;
   height: 18px;
   object-fit: contain;
-  border-radius: 0;
+  border-radius: var(--m-radius-sm);
 }
 
 .link-row-text {
@@ -1241,7 +1232,7 @@ function clearSocialLink(key: string) {
   font-size: var(--fs-sm);
   padding: 1px 5px;
   border: 1px solid var(--dash-border-hover);
-  border-radius: 0;
+  border-radius: var(--m-radius-sm);
   color: var(--dash-muted);
 }
 
@@ -1249,7 +1240,7 @@ function clearSocialLink(key: string) {
   width: 1em;
   height: 1em;
   object-fit: contain;
-  border-radius: 0;
+  border-radius: var(--m-radius-sm);
 }
 
 .domain-host {
