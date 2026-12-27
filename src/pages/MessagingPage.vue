@@ -978,7 +978,7 @@
               </div>
 
               <!-- Empty chat -->
-              <div v-else-if="chatTimeline.length === 0" class="vault-messages-empty">
+              <div v-else-if="chatTimeline.length === 0 && !unreadableCount" class="vault-messages-empty">
                 <div class="vault-lock-icon">
                   <q-icon
                     :name="vaultEnrollmentNeeded ? 'mdi-shield-lock-outline' : 'mdi-lock-outline'"
@@ -1542,6 +1542,10 @@
                     </div>
                   </div>
                 </template>
+                <p v-if="unreadableCount" class="vault-unreadable">
+                  {{ unreadableCount }} {{ unreadableCount === 1 ? 'message' : 'messages' }} couldn't
+                  be decrypted. the sender was told.
+                </p>
               </div>
 
               <!-- Jump to latest -->
@@ -3163,6 +3167,7 @@ import { useLinksStore } from 'stores/links';
 import { useCallsStore } from 'src/stores/calls';
 import { canOfferVoiceCall } from 'src/calls/eligibility';
 import DialogCard from 'src/components/DialogCard.vue';
+import { initialAvatar } from 'src/utils/initialAvatar';
 import CallSettings from 'src/components/calls/CallSettings.vue';
 import ChatCallRow from 'src/components/calls/ChatCallRow.vue';
 import type { ServerCall } from 'src/calls/types';
@@ -3952,6 +3957,17 @@ const messagesReady = computed(() => {
   if (!id) return false;
   return vaultStore.messageLoadState[id] === 'ready';
 });
+
+watch(
+  () => (messagesReady.value ? (selectedLink.value?.id ?? null) : null),
+  (linkId) => {
+    if (linkId) void vaultStore.checkRecentFailures(linkId).catch(() => {});
+  },
+);
+
+const unreadableCount = computed(
+  () => vaultStore.unreadableByLink[selectedLink.value?.id ?? '']?.length ?? 0,
+);
 
 const vaultMessages = computed<VaultMsgView[]>(() => {
   if (!selectedLink.value) return [];
@@ -7308,20 +7324,20 @@ function normalizeProfilePicture(url?: string | null): string | null {
 
 const myAvatar = computed(() => {
   if (!selectedLink.value || !myId.value) {
-    return `https://ui-avatars.com/api/?background=222&color=fff&name=${myUsername.value}`;
+    return initialAvatar(myUsername.value);
   }
   const me =
     selectedLink.value.senderId === myId.value
       ? selectedLink.value.sender
       : selectedLink.value.receiver;
   if (!me) {
-    return `https://ui-avatars.com/api/?background=222&color=fff&name=${myUsername.value}`;
+    return initialAvatar(myUsername.value);
   }
   const f = normalizeProfilePicture(me?.profile?.profilePicture);
   if (f) {
     return f;
   }
-  return `https://ui-avatars.com/api/?background=222&color=fff&name=${myUsername.value}`;
+  return initialAvatar(myUsername.value);
 });
 
 // The documented fingerprint is the peer's device public key, not a derived hash.
@@ -7347,17 +7363,17 @@ const partnerUsername = computed(() => {
 });
 
 const partnerAvatar = computed(() => {
-  if (!selectedLink.value) return 'https://ui-avatars.com/api/?background=222&color=fff&name=?';
+  if (!selectedLink.value) return initialAvatar(null);
   const other =
     selectedLink.value.senderId === myId.value
       ? selectedLink.value.receiver
       : selectedLink.value.sender;
-  if (!other) return 'https://ui-avatars.com/api/?background=222&color=fff&name=?';
+  if (!other) return initialAvatar(null);
   const f = normalizeProfilePicture(other?.profile?.profilePicture);
   if (f) {
     return f;
   }
-  return 'https://ui-avatars.com/api/?background=222&color=fff&name=' + (other?.username ?? '?');
+  return initialAvatar(other?.username);
 });
 
 // ── Day-separator helpers ────────────────────────────────────────────────
@@ -10312,21 +10328,11 @@ $vault-warning: #ffaa00;
   }
 }
 
-.vault-remote-media-consent {
-  margin-top: 6px;
-  padding: 5px 8px;
-  border: 1px solid $vault-border;
-  border-radius: 0;
-  background: transparent;
-  color: $vault-muted;
-  font: inherit;
+.vault-unreadable {
+  padding: var(--sp-2) var(--sp-4);
   font-size: var(--fs-xs);
-  cursor: pointer;
-
-  &:hover {
-    border-color: $vault-border-hi;
-    color: $vault-text;
-  }
+  text-align: center;
+  opacity: 0.55;
 }
 
 .vault-msg-images {
