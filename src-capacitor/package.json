@@ -22,11 +22,12 @@
     "@capacitor/android": "8.6.2",
     "@capacitor/core": "8.6.2",
     "@capacitor/ios": "8.6.2",
-    "rimraf": "^6.1.4",
+    "rimraf": "^6.1.7",
+    "glob": "^15.0.20",
     "cross-spawn": "^7.1.0",
     "semver": "^7.8.6",
     "minimatch": "^11.0.31",
-    "tar": "^8.0.0",
+    "tar": "^8.2.3",
     "plist": "^5.0.1"
   }
 }
