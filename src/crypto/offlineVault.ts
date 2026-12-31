@@ -202,7 +202,7 @@ export async function isOfflineModeAuthorized(): Promise<OfflineModeState> {
   // online boot); fall back to the persisted saved-accounts store (IndexedDB,
   // no network) so a returning "stay logged in" user is recognized even when
   // the app STARTS fully offline and checkSession() can't reach the server.
-  let username: string | null = null;
+  let username: string | null;
   const { useAuthStore } = await import('src/stores/auth');
   const authStore = useAuthStore();
   if (authStore.isLoggedIn && authStore.user?.username) {

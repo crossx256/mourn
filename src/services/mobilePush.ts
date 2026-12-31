@@ -191,12 +191,7 @@ function parseStoredTokenRecord(raw: string | null): StoredTokenRecord | null {
 async function readStoredTokenForScope(scope: PushScope): Promise<string | null> {
   const storage = getSecureStorage();
   if (!storage || typeof storage.get !== 'function') return null;
-  let raw: string | null = null;
-  try {
-    raw = await storage.get(PUSH_TOKEN_SLOT);
-  } catch {
-    return null;
-  }
+  const raw = await storage.get(PUSH_TOKEN_SLOT).catch(() => null);
   const record = parseStoredTokenRecord(raw);
   if (!record) return null;
   if (
@@ -912,12 +907,7 @@ export async function syncMobilePushRegistration(): Promise<void> {
     }
 
     // A genuinely rotated/rejected cached token must not block native refresh.
-    let storedToken: string | null = null;
-    try {
-      storedToken = await readStoredTokenForScope(scope);
-    } catch {
-      storedToken = null;
-    }
+    const storedToken = await readStoredTokenForScope(scope).catch(() => null);
     if (storedToken) {
       try {
         await registerTokenWithBackend(storedToken, scope);
@@ -976,12 +966,7 @@ export async function resetMobilePushForAccountChange(): Promise<void> {
   resetMobilePushState();
   const storage = getSecureStorage();
   if (!storage || typeof storage.get !== 'function') return;
-  let raw: string | null = null;
-  try {
-    raw = await storage.get(PUSH_TOKEN_SLOT);
-  } catch {
-    raw = null;
-  }
+  const raw = await storage.get(PUSH_TOKEN_SLOT).catch(() => null);
   if (!raw) return;
   await removeStoredToken(storage);
   try {
@@ -1030,13 +1015,14 @@ export async function clearDeliveredPushForConversation(conversationKey: string)
 export async function unregisterMobilePushToken(): Promise<void> {
   if (!isMobileAuthRuntime()) return;
   const storage = getSecureStorage();
-  let record: StoredTokenRecord | null = null;
-  try {
-    const raw = await storage?.get?.(PUSH_TOKEN_SLOT);
-    record = parseStoredTokenRecord(raw ?? null);
-  } catch {
-    record = null;
-  }
+  const record = await (async (): Promise<StoredTokenRecord | null> => {
+    try {
+      const raw = await storage?.get?.(PUSH_TOKEN_SLOT);
+      return parseStoredTokenRecord(raw ?? null);
+    } catch {
+      return null;
+    }
+  })();
   const platform =
     (record?.platform === 'ANDROID' || record?.platform === 'IOS'
       ? (record.platform as BackendPlatform)

@@ -73,7 +73,7 @@ Each row’s metadata evidence is `<installed directory>/package.json`. “Notic
 
 | Package | Requested | Installed | Observed license declaration | Notices |
 | --- | --- | --- | --- | --- |
-| @eslint/js | ^9.14.0 | 9.39.5 | MIT | `node_modules/@eslint/js/LICENSE` |
+| @eslint/js | ^10.0.1 | 10.0.1 | MIT | `node_modules/@eslint/js/LICENSE` |
 | @quasar/app-vite | ^3.10.3 | 3.10.3 | MIT | `node_modules/@quasar/app-vite/LICENSE` |
 | @tauri-apps/cli | ^2.10.1 | 2.12.4 | Apache-2.0 OR MIT | `node_modules/@tauri-apps/cli/LICENSE-APACHE-2.0`; `node_modules/@tauri-apps/cli/LICENSE-MIT` |
 | @types/libsodium-wrappers | ^0.8.2 | 0.8.2 | MIT | `node_modules/@types/libsodium-wrappers/LICENSE` |
@@ -82,12 +82,12 @@ Each row’s metadata evidence is `<installed directory>/package.json`. “Notic
 | @types/vanilla-tilt | ^1.6.2 | 1.6.2 | MIT | `node_modules/@types/vanilla-tilt/LICENSE` |
 | @unocss/preset-uno | ^66.12.0 | 66.12.0 | MIT |  |
 | @vitejs/plugin-vue | ^6.0.10 | 6.0.10 | MIT | `node_modules/@vitejs/plugin-vue/LICENSE` |
-| @vue/eslint-config-prettier | ^10.1.0 | 10.2.0 | MIT | `node_modules/@vue/eslint-config-prettier/LICENSE` |
-| @vue/eslint-config-typescript | ^14.4.0 | 14.9.0 | MIT | `node_modules/@vue/eslint-config-typescript/LICENSE` |
+| @vue/eslint-config-prettier | ^10.2.0 | 10.2.0 | MIT | `node_modules/@vue/eslint-config-prettier/LICENSE` |
+| @vue/eslint-config-typescript | ^14.9.0 | 14.9.0 | MIT | `node_modules/@vue/eslint-config-typescript/LICENSE` |
 | autoprefixer | ^10.4.2 | 10.6.2 | MIT | `node_modules/autoprefixer/LICENSE` |
-| eslint | ^9.14.0 | 9.39.5 | MIT | `node_modules/eslint/LICENSE` |
-| eslint-plugin-vue | ^10.12.0 | 10.12.0 | MIT | `node_modules/eslint-plugin-vue/LICENSE` |
-| globals | ^16.4.0 | 16.5.0 | MIT | `node_modules/globals/license` |
+| eslint | ^10.17.0 | 10.17.0 | MIT | `node_modules/eslint/LICENSE` |
+| eslint-plugin-vue | ^10.14.0 | 10.14.0 | MIT | `node_modules/eslint-plugin-vue/LICENSE` |
+| globals | ^17.15.1 | 17.15.1 | MIT | `node_modules/globals/license` |
 | prettier | ^3.3.3 | 3.9.10 | MIT | `node_modules/prettier/LICENSE` |
 | typescript | ^5.9.2 | 5.9.3 | Apache-2.0 | `node_modules/typescript/LICENSE.txt` |
 | unocss | ^66.12.0 | 66.12.0 | MIT |  |

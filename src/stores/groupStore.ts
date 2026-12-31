@@ -1116,7 +1116,7 @@ export const useGroupStore = defineStore('groups', {
         // Acceptance may promote a checkpoint even when a later Welcome fails.
         // Never leave a pre-acceptance client cached across that failure.
         mlsClients.delete(groupOperationKey(operation, groupId));
-        let outcome: boolean | 'superseded' = false;
+        let outcome: boolean | 'superseded';
         try {
           outcome = await operation.wait(() => groupCheckpoints.recoverAdd(groupId, operation, {
             publish: async (commit, epoch) => {

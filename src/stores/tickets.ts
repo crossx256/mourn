@@ -147,7 +147,7 @@ export const useTicketsStore = defineStore('tickets', {
       } catch (error) {
         const message = requestError(error, 'ticket submission failed');
         this.error = message;
-        throw new Error(message);
+        throw new Error(message, { cause: error });
       } finally {
         this.submitting = false;
       }

@@ -125,7 +125,7 @@ export class BrowserMedia {
       return pc;
     } catch (error) {
       await this.close();
-      throw new Error(errorCode(error));
+      throw new Error(errorCode(error), { cause: error });
     }
   }
   private async local(description: RTCSessionDescriptionInit): Promise<string> {

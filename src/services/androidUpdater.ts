@@ -882,7 +882,6 @@ export function createAndroidUpdater(options: AndroidUpdaterOptions): AndroidUpd
           return fail('VERIFICATION_FAILED', 'Downloaded update did not pass native verification', metadata);
         }
         if (removeListener) removeListener();
-        removeListener = null;
         emit({
           status: 'ready-to-install',
           manual,
@@ -893,7 +892,6 @@ export function createAndroidUpdater(options: AndroidUpdaterOptions): AndroidUpd
       } catch (error) {
         activeDownload = false;
         if (removeListener) removeListener();
-        removeListener = null;
         const code = nativeErrorCode(error);
         const message = nativeErrorMessage(error);
         if (code === 'CANCELLED') {
@@ -970,12 +968,7 @@ export function createAndroidUpdater(options: AndroidUpdaterOptions): AndroidUpd
       return emit({ status: 'deferred', manual, metadata, deferredReason: blocked });
     }
 
-    let pending = false;
-    try {
-      pending = await pendingMatches(metadata);
-    } catch {
-      pending = false;
-    }
+    const pending = await pendingMatches(metadata).catch(() => false);
 
     if (!pending) {
       let system: SystemUpdateState;
@@ -1026,13 +1019,10 @@ export function createAndroidUpdater(options: AndroidUpdaterOptions): AndroidUpd
         if (decision !== 'retry' && decision !== 'continue') {
           return snooze(metadata, now());
         }
-        let stillLow = true;
-        try {
-          const refreshed = await native.getSystemState();
-          stillLow = refreshed.freeStorageBytes < requiredStorageBytes(metadata.sizeBytes);
-        } catch {
-          stillLow = true;
-        }
+        const stillLow = await native
+          .getSystemState()
+          .then((refreshed) => refreshed.freeStorageBytes < requiredStorageBytes(metadata.sizeBytes))
+          .catch(() => true);
         if (stillLow) {
           return fail('INSUFFICIENT_STORAGE', 'Not enough free storage for the update', metadata);
         }
@@ -1195,18 +1185,10 @@ export function createAndroidUpdater(options: AndroidUpdaterOptions): AndroidUpd
 
   async function onResumeInternal(): Promise<AndroidUpdaterSnapshot> {
     const previous = snapshot;
-    let installed: InstalledAppInfo | null = null;
-    try {
-      installed = await native.getInstalledInfo();
-    } catch {
-      installed = null;
-    }
-    let pending: PendingDownloadInfo = { exists: false };
-    try {
-      pending = await native.getPendingState();
-    } catch {
-      pending = { exists: false };
-    }
+    const installed = await native.getInstalledInfo().catch(() => null);
+    const pending = await native.getPendingState().catch(
+      (): PendingDownloadInfo => ({ exists: false }),
+    );
     if (
       installed &&
       pending?.exists &&

@@ -379,7 +379,7 @@ export const useLinksStore = defineStore('links', {
             (err as any).response?.data?.error) ||
           (err as Error).message;
         this.error = message;
-        throw new Error(message);
+        throw new Error(String(message), { cause: err });
       }
     },
 
