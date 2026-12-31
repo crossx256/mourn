@@ -34,6 +34,9 @@ const OPUS: &str = "audio/opus";
 const OPUS_PAYLOAD: u8 = 111;
 const STATS_EVERY: Duration = Duration::from_secs(2);
 const MAX_QUEUED_ICE: usize = 256;
+/// A stalled transport during an ICE restart must not block the microphone
+/// task forever; live audio skips the frame and resumes on the next one.
+const WRITE_TIMEOUT: Duration = Duration::from_millis(100);
 
 /// Dropping it stops the microphone and the speaker.
 pub type Device = Box<dyn Send>;
@@ -511,8 +514,9 @@ async fn send_audio(
             },
             payload: payload.into(),
         };
-        // Refused until the connection is up. Audio is only worth sending live.
-        let _ = track.write_rtp(packet).await;
+        // Refused until the connection is up, and can stall across an ICE
+        // restart. Audio is only worth sending live, so never block on it.
+        let _ = tokio::time::timeout(WRITE_TIMEOUT, track.write_rtp(packet)).await;
     }
 }
 
@@ -752,7 +756,11 @@ pub(super) mod tests {
         let before = caller.ice;
         connect(&mut caller, &mut callee, 2).await;
         assert!(caller.ice > before, "restarting gathered nothing new");
-        assert!(hears(&callee).await, "silent after reconnecting");
+        assert!(
+            hears(&callee).await,
+            "silent after reconnecting (loudness {})",
+            loudness(&callee)
+        );
         let stats = caller.stats.clone().unwrap();
         // Loss was checked before this: reconnecting itself drops a few packets.
         assert!(!stats.relayed && stats.level > 0.02, "{stats:?}");
